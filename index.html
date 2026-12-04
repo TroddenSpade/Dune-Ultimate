@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e3b85a%22/><circle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%230b0a08%22/></svg>"/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cinzel.woff2" crossorigin/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope.woff2" crossorigin/>
-<link rel="stylesheet" href="styles.css?v=10"/>
+<link rel="stylesheet" href="styles.css?v=11"/>
 </head>
 <body>
 <div id="app">
@@ -22,6 +22,9 @@
         <h1>DUNE<span>IMPERIUM</span></h1>
         <p class="tagline">Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game</p>
       </header>
+
+      <div class="field-label pick-label">Choose your game</div>
+      <div id="gameSelect" class="game-select"></div>
 
       <div class="start-grid">
         <div class="start-col">
@@ -67,8 +70,9 @@
   <div id="modal" hidden><div id="modalbox"></div></div>
   <div id="toast"></div>
 </div>
-<script src="data.js?v=10"></script>
-<script src="engine.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="data-uprising.js?v=11"></script>
+<script src="engine.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

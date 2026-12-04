@@ -433,4 +433,26 @@ main{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr) 316px;gap:0;m
   .zone-council .spaces{grid-template-columns:repeat(2,minmax(0,1fr))}
   .leader-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   .start-brand h1{font-size:38px}
+  .game-select{grid-template-columns:1fr}
 }
+
+/* ---------- game variant picker ---------- */
+.pick-label{text-align:center;margin:2px 0 10px}
+.game-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 24px}
+.game-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(34,26,15,.7),rgba(15,11,7,.85));cursor:pointer;transition:.2s;color:inherit;font:inherit;text-align:center}
+.game-tile img{width:100%;height:170px;object-fit:contain;filter:saturate(.85) brightness(.85);transition:.2s}
+.game-tile .gt-name{font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:.04em;color:var(--sand)}
+.game-tile .gt-sub{font-size:10.5px;color:var(--muted);max-width:34ch}
+.game-tile:hover{border-color:var(--line2)}
+.game-tile:hover img{filter:saturate(1) brightness(1)}
+.game-tile.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,184,90,.55),0 0 26px rgba(227,184,90,.3);background:linear-gradient(180deg,rgba(58,44,20,.75),rgba(20,15,8,.9))}
+.game-tile.on img{filter:saturate(1.05) brightness(1.02)}
+.game-tile.on .gt-name{color:var(--gold2)}
+.game-tile.on::after{content:"\2713";position:absolute;top:8px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1c1406;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+/* ---------- Uprising board bits ---------- */
+.zone-spies .spybox{padding:8px 10px}
+.spyrow{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:2px 0;border-bottom:1px dashed var(--line)}
+.spyrow .spyname{color:var(--muted)}
+.spyown{color:var(--gold);font-weight:700}
+.spymeta{margin-top:6px;font-size:11px;color:var(--muted)}

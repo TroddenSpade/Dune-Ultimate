@@ -23,22 +23,37 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1';
 const DATA_SRC = fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8');
+const UPRISING_SRC = fs.readFileSync(path.join(ROOT, 'data-uprising.js'), 'utf8');
 const ENGINE_SRC = fs.readFileSync(path.join(ROOT, 'engine.js'), 'utf8');
 
 /* ------------------------------------------------------------------ */
-/* catalog: load data.js once and share the immutable definitions      */
+/* catalog: load both game variants once and share definitions         */
 /* ------------------------------------------------------------------ */
 const catalogCtx = {};
 catalogCtx.window = catalogCtx;
 catalogCtx.globalThis = catalogCtx;
 vm.createContext(catalogCtx, { name: 'catalog' });
 vm.runInContext(DATA_SRC, catalogCtx, { filename: 'data.js' });
+vm.runInContext(UPRISING_SRC, catalogCtx, { filename: 'data-uprising.js' });
 const DATA = catalogCtx.window.DATA;
+const DATA_VARIANTS = catalogCtx.window.DATA_VARIANTS;
 
-const CARD_BY_ID = new Map(DATA.CARDS.map((c) => [c.id, c]));
-const INTRIGUE_BY_ID = new Map(DATA.INTRIGUES.map((c) => [c.id, c]));
-const SPACE_BY_ID = new Map(DATA.SPACES.map((s) => [s.id, s]));
-const LEADER_BY_ID = new Map(DATA.LEADERS.map((l) => [l.id, l]));
+function makeCatalog(dat) {
+  return {
+    DATA: dat,
+    CARD_BY_ID: new Map(dat.CARDS.map((c) => [c.id, c])),
+    INTRIGUE_BY_ID: new Map(dat.INTRIGUES.map((c) => [c.id, c])),
+    SPACE_BY_ID: new Map(dat.SPACES.map((s) => [s.id, s])),
+    LEADER_BY_ID: new Map(dat.LEADERS.map((l) => [l.id, l])),
+  };
+}
+const CATALOGS = {};
+for (const [name, dat] of Object.entries(DATA_VARIANTS)) CATALOGS[name] = makeCatalog(dat);
+
+const CARD_BY_ID = CATALOGS.imperium.CARD_BY_ID;
+const INTRIGUE_BY_ID = CATALOGS.imperium.INTRIGUE_BY_ID;
+const SPACE_BY_ID = CATALOGS.imperium.SPACE_BY_ID;
+const LEADER_BY_ID = CATALOGS.imperium.LEADER_BY_ID;
 
 const STARTING_DECK = [
   'convincing-argument', 'convincing-argument',
@@ -178,33 +193,29 @@ function makeUI(game) {
     },
     acquireChoice(p, actor) {
       const S = game.engine.getState();
+      const cat = game.catalog;
+      const idMap = { liaison: 'liaison', monopoly: 'monopoly', foldspace: 'foldspace-card' };
       const options = [];
       S.imperiumRow.forEach((c, i) => {
-        const def = CARD_BY_ID.get(c.id);
+        const def = cat.CARD_BY_ID.get(c.id);
         const cost = game.engine.cardCost(p, def);
         options.push({
           kind: 'row', rowIndex: i, cardId: c.id, name: def.name,
           cost, affordable: cost <= p.persuasion, engineValue: 'row:' + i,
         });
       });
-      if (S.reserve.liaison > 0) {
-        options.push({
-          kind: 'reserve', which: 'liaison', cardId: 'liaison',
-          name: CARD_BY_ID.get('liaison').name, cost: 2,
-          affordable: p.persuasion >= 2, engineValue: 'res:liaison',
-        });
-      }
-      if (S.reserve.monopoly > 0) {
-        const def = CARD_BY_ID.get('monopoly');
+      for (const [which, left] of Object.entries(S.reserve || {})) {
+        if (!(left > 0) || which === 'foldspace') continue;
+        const def = cat.CARD_BY_ID.get(idMap[which] || which);
+        if (!def) continue;
         const cost = game.engine.cardCost(p, def);
         options.push({
-          kind: 'reserve', which: 'monopoly', cardId: 'monopoly',
-          name: def.name, cost, affordable: p.persuasion >= cost,
-          engineValue: 'res:monopoly',
+          kind: 'reserve', which, cardId: def.id, name: def.name,
+          cost, affordable: p.persuasion >= cost, engineValue: 'res:' + which,
         });
       }
       if (p.manipCard) {
-        const def = CARD_BY_ID.get(p.manipCard);
+        const def = cat.CARD_BY_ID.get(p.manipCard);
         if (def) {
           const cost = game.engine.cardCost(p, def);
           options.push({
@@ -262,6 +273,8 @@ function raiseDecision(game, spec) {
 /* ------------------------------------------------------------------ */
 function createGame(body) {
   body = body || {};
+  const variant = body.variant === 'uprising' ? 'uprising' : 'imperium';
+  const cat = CATALOGS[variant];
   const playerCount = clampInt(body.playerCount, 1, 4, 2);
   const rawSeats = Array.isArray(body.seats) ? body.seats : [];
   const rawLeaders = Array.isArray(body.leaders) ? body.leaders : [];
@@ -274,8 +287,8 @@ function createGame(body) {
     const raw = rawSeats[i] || {};
     const type = raw.type === 'ai' || raw.type === 'AI' ? 'ai' : 'external';
     let leaderId = raw.leader || rawLeaders[i] || null;
-    if (!leaderId || !LEADER_BY_ID.has(leaderId) || used.has(leaderId)) {
-      const pool = DATA.LEADERS.filter((l) => !used.has(l.id));
+    if (!leaderId || !cat.LEADER_BY_ID.has(leaderId) || used.has(leaderId)) {
+      const pool = cat.DATA.LEADERS.filter((l) => !used.has(l.id));
       leaderId = pool[Math.floor(rng() * pool.length)].id;
     }
     used.add(leaderId);
@@ -308,6 +321,8 @@ function createGame(body) {
     chain: Promise.resolve(),
     seed: seed === undefined ? null : seed,
     baronChoices: Array.isArray(body.baronChoices) ? body.baronChoices.slice(0, 2) : null,
+    variant,
+    catalog: cat,
   };
 
   bootEngine(game);
@@ -326,8 +341,10 @@ function bootEngine(game) {
   sandbox.clearInterval = clearInterval;
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
-  sandbox.DATA = DATA;
-  sandbox.window.DATA = DATA;
+  sandbox.DATA_VARIANTS = DATA_VARIANTS;
+  sandbox.DATA = game.catalog.DATA;
+  sandbox.window.DATA = game.catalog.DATA;
+  sandbox.window.DATA_VARIANTS = DATA_VARIANTS;
   if (game.seed !== null && game.seed !== undefined) {
     const m = Object.create(Math);
     m.random = mulberry32(hashSeed(String(game.seed) + ':engine'));
@@ -347,6 +364,7 @@ function startEngine(game) {
     isAI: game.seats.map((s) => s.type === 'ai'),
     leaders: game.seats.map((s) => s.leaderId),
     baronChoices: game.baronChoices,
+    variant: game.variant,
   };
   game.activity = Date.now();
   let started;
@@ -432,6 +450,12 @@ function sanitizePlayer(p, seat) {
     persuasion: p.persuasion,
     combatSwords: p.combatSwords,
     troopsInConflict: p.troopsInConflict,
+    sandwormsInConflict: p.sandwormsInConflict || 0,
+    spies: p.spies,
+    spySupply: p.spySupply,
+    makerHooks: !!p.makerHooks,
+    objective: p.objective ? { id: p.objective.id, name: p.objective.name, text: p.objective.text } : null,
+    completedContracts: p.completedContracts || 0,
     strength: p.strength,
     revealWater: p.revealWater,
     acquiredTop: p.acquiredTop,
@@ -476,6 +500,8 @@ function sanitizeState(S, seat) {
     reserve: Object.assign({}, S.reserve),
     spaces: S.spaces,
     control: Object.assign({}, S.control),
+    posts: Object.assign({}, S.posts),
+    shieldWall: S.shieldWall,
     mentatOnBoard: S.mentatOnBoard,
     lastRewards: S.lastRewards,
     players: S.players.map((p) => sanitizePlayer(p, seat)),
@@ -552,10 +578,11 @@ function legalActions(game, seat) {
   if (!p || p.done || p.isAI) return [];
 
   const actions = [];
+  const cat = game.catalog;
   for (const c of p.hand) {
-    const def = CARD_BY_ID.get(c.id);
+    const def = cat.CARD_BY_ID.get(c.id);
     if (!def) continue;
-    for (const sp of DATA.SPACES) {
+    for (const sp of cat.DATA.SPACES) {
       if (game.engine.canPlace(p, def, sp.id)) {
         actions.push({
           type: 'playAgent', cardUid: c.uid, cardId: c.id, spaceId: sp.id,
@@ -565,8 +592,8 @@ function legalActions(game, seat) {
   }
   actions.push({ type: 'takeReveal' });
   for (const id of p.intrigue) {
-    const def = INTRIGUE_BY_ID.get(id);
-    if (def && def.type === 'plot') actions.push({ type: 'playIntrigue', cardId: id });
+    const def = cat.INTRIGUE_BY_ID.get(id);
+    if (def && (def.type === 'plot' || (def.plot && def.plot.length))) actions.push({ type: 'playIntrigue', cardId: id });
   }
   return actions;
 }
@@ -846,7 +873,7 @@ async function handleApi(req, res, url) {
           }
           const card = p.hand.find((c) => c.uid === body.cardUid);
           if (!card) throw httpError(400, 'cardUid is not in your hand');
-          const def = CARD_BY_ID.get(card.id);
+          const def = game.catalog.CARD_BY_ID.get(card.id);
           if (!def || !game.engine.canPlace(p, def, body.spaceId)) {
             throw httpError(400, 'that card cannot be placed on that space');
           }
@@ -855,10 +882,10 @@ async function handleApi(req, res, url) {
           runEngine(game, () => game.engine.takeReveal());
         } else if (type === 'playIntrigue') {
           if (typeof body.cardId !== 'string') throw httpError(400, 'playIntrigue needs cardId');
-          const def = INTRIGUE_BY_ID.get(body.cardId);
+          const def = game.catalog.INTRIGUE_BY_ID.get(body.cardId);
           if (!def) throw httpError(400, 'unknown Intrigue');
           if (!p.intrigue.includes(body.cardId)) throw httpError(400, 'that Intrigue is not in your hand');
-          if (def.type !== 'plot') {
+          if (!(def.type === 'plot' || (def.plot && def.plot.length))) {
             throw httpError(409, 'combat and endgame Intrigues are played through decisions, not actions');
           }
           runEngine(game, () => game.engine.playIntrigue(body.cardId));

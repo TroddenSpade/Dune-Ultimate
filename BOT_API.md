@@ -152,6 +152,7 @@ Body:
 | Field | Required | Notes |
 |---|---|---|
 | `playerCount` | no | 1–4, default 2. |
+| `variant` | no | `"imperium"` (default) or `"uprising"` — which game to run. |
 | `seats` | no | Array of `{name, type, leader}`. Missing seats default to `external` with a random unused leader. |
 | `leaders` | no | Alternative array of leader ids, one per seat. |
 | `seed` | no | Number or string. Makes setup and engine shuffles deterministic. |

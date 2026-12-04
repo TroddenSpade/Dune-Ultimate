@@ -4022,3 +4022,6 @@ DATA.INTRIGUES = [
   "special": "urgentMission"
  }
 ];
+window.DATA.VARIANT = window.DATA.VARIANT || 'imperium';
+window.DATA_VARIANTS = window.DATA_VARIANTS || {};
+window.DATA_VARIANTS.imperium = window.DATA;

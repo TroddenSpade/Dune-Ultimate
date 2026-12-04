@@ -78,13 +78,28 @@ values/icons, option-space costs, Kwisatz Haderach, and more — see Part 5 of t
 guide). A full four-persona playtest (Baron Harkonnen, Paul Atreides, Ariana,
 Ilban) is written up in [`LLM_GAME_REPORT.md`](LLM_GAME_REPORT.md).
 
+## Game variants
+
+The start screen lets you pick either **Dune: Imperium** (base game) or
+**Dune: Imperium – Uprising** by clicking its box image; the selected game is
+highlighted and the leader gallery switches to that game's leaders.
+
+Uprising is implemented as a full standalone variant in the same engine: its own
+board spaces and observation posts, the four Factions, Spies, Sandworms, the
+Shield Wall, Maker Hooks, battle-icon Victory Points, sandworm reward doubling,
+Objectives, and the *Prepare the Way* / *The Spice Must Flow* reserve. Its
+component data lives in `data-uprising.js` and its official card/board art in
+`assets/uprising/`.
+
 ## Project layout
 
 | Path | Purpose |
 |---|---|
 | `index.html`, `app.js`, `styles.css` | Redesigned browser UI |
 | `engine.js` | Rules engine (shared by UI and server) |
-| `data.js` | Base-game component data |
+| `data.js` | Base-game (Imperium) component data |
+| `data-uprising.js` | Dune: Imperium – Uprising component data |
+| `assets/uprising/` | Official Uprising card, leader, conflict and board art |
 | `server.js` | Dependency-free HTTP API + static server |
 | `BOT_API.md`, `docs.html` | Bot documentation |
 | `examples/bot.js` | Runnable example bot |

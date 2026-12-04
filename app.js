@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const D = window.DATA;
+  let D = window.DATA;
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -47,15 +47,32 @@
   function cardHasKwisatz(def) { return !!(def && (def.agent || []).some((e) => e.kind === 'kwisatz')); }
 
   /* Every card face comes from a downloaded image; bookkeeping data lives in data.js. */
+  function upAsset(img) { return img ? 'assets/uprising/' + img : ''; }
   function cardImage(def) {
     if (!def) return '';
+    if (def.img) return upAsset(def.img);
     const kind = def.kind || 'imperium';
     return `assets/cards/${kind}/${def.id}.webp`;
   }
-  function leaderImage(id) { return `assets/cards/leader/${id}.webp`; }
-  function intrigueImage(id) { return `assets/cards/intrigue/${id}.webp`; }
-  function conflictImage(c) { return `assets/cards/conflict/${c.id}.webp`; }
-  function spaceImage(id) { return `assets/spaces/${id}.webp`; }
+  function leaderImage(id) {
+    const l = (D.LEADERS || []).find((x) => x.id === id);
+    if (l && l.img) return upAsset(l.img);
+    return `assets/cards/leader/${id}.webp`;
+  }
+  function intrigueImage(id) {
+    const c = (D.INTRIGUES || []).find((x) => x.id === id);
+    if (c && c.img) return upAsset(c.img);
+    return `assets/cards/intrigue/${id}.webp`;
+  }
+  function conflictImage(c) {
+    if (c && c.img) return upAsset(c.img);
+    return `assets/cards/conflict/${c.id}.webp`;
+  }
+  function spaceImage(id) {
+    const s = (D.SPACES || []).find((x) => x.id === id);
+    if (s && s.img) return upAsset(s.img);
+    return `assets/spaces/${id}.webp`;
+  }
   function imgTag(src, alt, cls) {
     return `<img class="${cls || ''}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
   }
@@ -270,25 +287,21 @@
           </div>
         </button>`;
       });
-      const liaison = D.CARDS.find((c) => c.id === 'liaison');
-      const tsmf = D.CARDS.find((c) => c.id === 'monopoly');
-      const tsmfCost = costOf(tsmf);
-      html += `<button class="opt acq ${p.persuasion >= 2 && S.reserve.liaison > 0 ? '' : 'off'}" data-val="res:liaison">
-        ${imgTag(cardImage(liaison), liaison.name, 'acq-img')}
-        <div class="acq-info">
-          <span class="cn">Arrakis Liaison <span class="tag">Reserve</span></span>
-          <span class="cost">2 Persuasion</span>
-          <small>${S.reserve.liaison} left · ${icons(liaison.icons)} · Reveal: ${effList(liaison.reveal)}</small>
-        </div>
-      </button>`;
-      html += `<button class="opt acq ${p.persuasion >= tsmfCost && S.reserve.monopoly > 0 ? '' : 'off'}" data-val="res:monopoly">
-        ${imgTag(cardImage(tsmf), tsmf.name, 'acq-img')}
-        <div class="acq-info">
-          <span class="cn">The Spice Must Flow <span class="tag">Reserve</span></span>
-          <span class="cost">${tsmfCost} Persuasion</span>
-          <small>${S.reserve.monopoly} left · Reveal: ${effList(tsmf.reveal)} · Acquire: ${effList(tsmf.acquire)}</small>
-        </div>
-      </button>`;
+      for (const [which, left] of Object.entries(S.reserve || {})) {
+        if (!(left > 0) || which === 'foldspace') continue;
+        const def = D.CARDS.find((c) => c.id === which);
+        if (!def) continue;
+        const cost = costOf(def);
+        const can = cost <= p.persuasion;
+        html += `<button class="opt acq ${can ? '' : 'off'}" data-val="res:${which}">
+          ${imgTag(cardImage(def), def.name, 'acq-img')}
+          <div class="acq-info">
+            <span class="cn">${esc(def.name)} <span class="tag">Reserve</span></span>
+            <span class="cost">${cost} Persuasion</span>
+            <small>${left} left · ${icons(def.icons)} · Reveal: ${effList(def.reveal)}${def.acquire && def.acquire.length ? ' · Acquire: ' + effList(def.acquire) : ''}</small>
+          </div>
+        </button>`;
+      }
       if (p.manipCard) {
         const md = D.CARDS.find((c) => c.id === p.manipCard);
         const mc = costOf(md);
@@ -605,6 +618,7 @@
   }
 
   function renderBoard(S) {
+    if (D.VARIANT === 'uprising') return renderBoardUprising(S);
     const h = humanPlayer();
     const yourTurn = isYourTurn();
     const selDef = (selectedUid && h) ? (() => {
@@ -667,6 +681,51 @@
     $('#board').querySelectorAll('.space').forEach((el) => {
       el.onclick = () => onSpaceClick(el.dataset.space);
     });
+    const cc = $('#board').querySelector('.cc-art');
+    if (cc) cc.onclick = () => { if (S.conflict) openCardModal({ type: 'conflict', data: S.conflict }); };
+  }
+
+  function spyBoxHTML(S) {
+    const rows = (D.POSTS || []).map((post) => {
+      const owner = S.posts ? S.posts[post.id] : null;
+      const who = owner === null || owner === undefined ? '—' : (S.players[owner] ? S.players[owner].name : '?');
+      const names = post.spaces.map((id) => { const s = D.SPACES.find((x) => x.id === id); return s ? s.name : id; }).join(', ');
+      return `<div class="spyrow"><span class="spyname">${esc(names)}</span><span class="spyown ${owner === null || owner === undefined ? 'dim' : ''}">${esc(who)}</span></div>`;
+    }).join('');
+    return `<div class="spybox">${rows}<div class="spymeta">Shield Wall: <b>${S.shieldWall ? 'standing' : 'breached'}</b></div></div>`;
+  }
+
+  function renderBoardUprising(S) {
+    const h = humanPlayer();
+    const yourTurn = isYourTurn();
+    const selDef = (selectedUid && h) ? (() => { const c = h.hand.find((x) => x.uid === selectedUid); return c ? cardDef(c) : null; })() : null;
+    const ctx = { S, h, yourTurn, selDef };
+    const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
+    const zone = (area, title, sub) => {
+      const sp = D.SPACES.filter((s) => s.area === area);
+      if (!sp.length) return '';
+      return `<section class="zone zone-${area}"><div class="zone-head"><h3>${title}</h3>${sub ? `<span class="zh-sub">${sub}</span>` : ''}</div><div class="spaces">${sp.map((s) => spaceHTML(s, ctx)).join('')}</div></section>`;
+    };
+    $('#board').innerHTML = `
+      <div class="board">
+        <div class="rail">${rail}</div>
+        <div class="field">
+          ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
+          ${zone('emperor', 'Emperor')}
+          ${zone('guild', 'Spacing Guild')}
+          ${zone('bg', 'Bene Gesserit')}
+          ${zone('city', 'Cities of Arrakis', 'Combat & control')}
+          ${zone('spice', 'Spice Trade', 'Harvest & contracts')}
+          ${zone('fremen', 'Fremen', 'Desert power')}
+          <div class="conflict-slot">${conflictHTML(S)}</div>
+          <div class="field-side">
+            <section class="zone zone-vp"><div class="zone-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div><div class="track">${vpTrack(S)}</div></section>
+            <section class="zone zone-phase"><div class="zone-head"><h3>Round</h3></div><div class="phase-list">${phaseList(S)}</div></section>
+            <section class="zone zone-spies"><div class="zone-head"><h3>Spies</h3></div>${spyBoxHTML(S)}</section>
+          </div>
+        </div>
+      </div>`;
+    $('#board').querySelectorAll('.space').forEach((el) => { el.onclick = () => onSpaceClick(el.dataset.space); });
     const cc = $('#board').querySelector('.cc-art');
     if (cc) cc.onclick = () => { if (S.conflict) openCardModal({ type: 'conflict', data: S.conflict }); };
   }
@@ -966,17 +1025,24 @@
   /* ---------------- start screen ---------------- */
   let chosenLeader = 'paul';
   let chosenCount = 4;
+  let chosenVariant = 'imperium';
+
+  const VARIANT_META = {
+    imperium: { name: 'Dune: Imperium', sub: 'The original deck-building & worker-placement game', img: 'assets/DuneImperium_BoxArtKey.webp' },
+    uprising: { name: 'Dune: Imperium – Uprising', sub: 'Standalone: spies, sandworms & the Shield Wall', img: 'assets/uprising/uprising_box.webp' },
+  };
 
   function initStart() {
-    const gallery = $('#leaderGallery');
-    gallery.innerHTML = D.LEADERS.map((l) =>
-      `<button type="button" class="leader-chip" data-id="${l.id}">
-        <img src="${leaderImage(l.id)}" alt="${esc(l.name)}">
-        <span class="lc-name">${esc(l.name)}<br><span class="lc-house">${esc(l.house)}</span></span>
-      </button>`).join('');
-    gallery.querySelectorAll('.leader-chip').forEach((b) => {
-      b.onclick = () => selectLeader(b.dataset.id);
-    });
+    const grid = $('#gameSelect');
+    if (grid) {
+      grid.innerHTML = Object.entries(VARIANT_META).map(([id, m]) =>
+        `<button type="button" class="game-tile" data-variant="${id}">
+          <img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy">
+          <span class="gt-name">${esc(m.name)}</span>
+          <span class="gt-sub">${esc(m.sub)}</span>
+        </button>`).join('');
+      grid.querySelectorAll('.game-tile').forEach((b) => { b.onclick = () => selectVariant(b.dataset.variant); });
+    }
 
     $('#playerCount').querySelectorAll('button').forEach((b) => {
       b.onclick = () => {
@@ -985,8 +1051,30 @@
       };
     });
 
-    selectLeader(chosenLeader);
+    selectVariant(chosenVariant);
     $('#startBtn').onclick = startGame;
+  }
+
+  function selectVariant(v) {
+    chosenVariant = v;
+    D = window.DATA_VARIANTS[v] || window.DATA;
+    const grid = $('#gameSelect');
+    if (grid) grid.querySelectorAll('.game-tile').forEach((b) => b.classList.toggle('on', b.dataset.variant === v));
+    const tag = document.querySelector('.start-brand .tagline');
+    if (tag) tag.innerHTML = D.VARIANT === 'uprising'
+      ? 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Uprising'
+      : 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game';
+    const gallery = $('#leaderGallery');
+    if (gallery) {
+      gallery.innerHTML = D.LEADERS.map((l) =>
+        `<button type="button" class="leader-chip" data-id="${l.id}">
+          <img src="${leaderImage(l.id)}" alt="${esc(l.name)}" loading="lazy">
+          <span class="lc-name">${esc(l.name)}<br><span class="lc-house">${esc(l.house)}</span></span>
+        </button>`).join('');
+      gallery.querySelectorAll('.leader-chip').forEach((b) => { b.onclick = () => selectLeader(b.dataset.id); });
+    }
+    if (D.LEADERS[0]) chosenLeader = D.LEADERS[0].id;
+    selectLeader(chosenLeader);
   }
 
   function selectLeader(id) {
@@ -1006,6 +1094,7 @@
   async function startGame() {
     const count = chosenCount;
     const chosen = chosenLeader;
+    D = window.DATA_VARIANTS[chosenVariant] || window.DATA;
     let baronChoices = null;
     if (chosen === 'baron') {
       const factionOpts = FACTIONS.map((f) => ({ label: `${D.FACTIONS[f].name}`, value: f }));
@@ -1024,7 +1113,7 @@
     $('#start').hidden = true;
     $('#game').hidden = false;
     selectedUid = null; inspect = null; busy = false; promptText = '';
-    window.Game.start({ playerCount: count, names, isAI, leaders, baronChoices }).catch((err) => {
+    window.Game.start({ playerCount: count, names, isAI, leaders, baronChoices, variant: chosenVariant }).catch((err) => {
       console.error(err);
       window.UI.toast('Startup error: ' + err.message);
     });
