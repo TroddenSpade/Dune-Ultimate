@@ -1,0 +1,13 @@
+{
+  "name": "dune-imperium-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dune: Imperium base game web UI and HTTP bot engine",
+  "scripts": {
+    "start": "node server.js",
+    "bot": "node examples/bot.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

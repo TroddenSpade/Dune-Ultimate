@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dune: Imperium</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e3b85a%22/><circle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%230b0a08%22/></svg>"/>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cinzel.woff2" crossorigin/>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope.woff2" crossorigin/>
+<link rel="stylesheet" href="styles.css?v=10"/>
+</head>
+<body>
+<div id="app">
+  <!-- ============ START SCREEN ============ -->
+  <section id="start">
+    <div class="start-stars"></div>
+    <div class="start-inner">
+      <header class="start-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="1"/><path d="M32 6c9 7 14 16 14 26s-5 19-14 26c-9-7-14-16-14-26S23 13 32 6z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+        </div>
+        <h1>DUNE<span>IMPERIUM</span></h1>
+        <p class="tagline">Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game</p>
+      </header>
+
+      <div class="start-grid">
+        <div class="start-col">
+          <div class="field-label">Players</div>
+          <div class="seg" id="playerCount">
+            <button type="button" data-count="2">2<small>+1 AI</small></button>
+            <button type="button" data-count="3">3<small>+2 AI</small></button>
+            <button type="button" data-count="4" class="on">4<small>+3 AI</small></button>
+          </div>
+          <div id="leaderInfo" class="leader-detail"></div>
+        </div>
+        <div class="start-col grow">
+          <div class="field-label">Choose your Leader</div>
+          <div id="leaderGallery" class="leader-gallery"></div>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn-primary big">Begin the Struggle</button>
+      <p class="fine">All opponents are played by an AI using the normal rules. First player is chosen at random.<br>Building a bot? <a href="docs.html" target="_blank" rel="noopener">Read the Engine API docs</a>.</p>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" hidden>
+    <header id="topbar"></header>
+    <main>
+      <aside id="players" class="rail-left"></aside>
+      <section id="center">
+        <div id="board"></div>
+        <section id="rowwrap" class="panel">
+          <header class="panel-head"><h2>Imperium Row</h2><span class="phead-sub">Acquire with Persuasion</span></header>
+          <div id="row"></div>
+        </section>
+      </section>
+      <aside id="right" class="rail-right">
+        <div id="inspector"></div>
+        <div id="logwrap" class="panel"><header class="panel-head"><h2>Chronicle</h2></header><div id="log"></div></div>
+      </aside>
+    </main>
+    <footer id="handbar"></footer>
+  </section>
+
+  <div id="modal" hidden><div id="modalbox"></div></div>
+  <div id="toast"></div>
+</div>
+<script src="data.js?v=10"></script>
+<script src="engine.js?v=10"></script>
+<script src="app.js?v=10"></script>
+</body>
+</html>

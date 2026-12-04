@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dune: Imperium — Bot Engine API</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e3b85a%22/><circle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%230b0a08%22/></svg>"/>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cinzel.woff2" crossorigin/>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope.woff2" crossorigin/>
+<style>
+  @font-face{font-family:'Cinzel';src:url('/assets/fonts/cinzel.woff2') format('woff2');font-weight:400 900;font-display:swap}
+  @font-face{font-family:'Manrope';src:url('/assets/fonts/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
+  :root{
+    --bg:#0a0906;--bg2:#121009;--panel:#16130c;--panel2:#1d1910;
+    --line:#332b1b;--line2:#4a3d24;--gold:#e3b85a;--gold2:#f3d792;
+    --text:#efe6d2;--muted:#a99b7f;--dim:#7d715a;
+    --emperor:#c9a227;--guild:#4f8fbf;--bgf:#7a5fb0;--fremen:#3f8f7a;
+    --ok:#6fbf8f;--warn:#e0a050;--bad:#d06a5a;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#241d10 0%,transparent 60%),var(--bg);color:var(--text);font-family:'Manrope',system-ui,sans-serif;line-height:1.65;font-size:15px}
+  a{color:var(--gold2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(20,17,10,.96),rgba(10,9,6,.85));backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+  .top-inner{display:flex;align-items:center;gap:16px;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:12px;font-family:'Cinzel',serif;letter-spacing:.16em;font-size:15px;color:var(--gold2);text-transform:uppercase}
+  .brand svg{width:30px;height:30px;color:var(--gold)}
+  .brand small{display:block;font-family:'Manrope',sans-serif;letter-spacing:.22em;font-size:9px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+  .top-links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .top-links a{border:1px solid var(--line2);background:#15120b;color:var(--text);padding:7px 12px;border-radius:8px;font-size:12px;letter-spacing:.04em}
+  .top-links a:hover{border-color:var(--gold);color:var(--gold2);text-decoration:none}
+  .hero{padding:58px 0 30px;border-bottom:1px solid var(--line)}
+  .hero h1{font-family:'Cinzel',serif;font-weight:600;font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:.02em}
+  .hero h1 span{color:var(--gold)}
+  .hero p{max-width:760px;color:var(--muted);font-size:16px;margin:0}
+  .hero .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .badge{border:1px solid var(--line2);border-radius:999px;padding:5px 11px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#14110b}
+  .badge.gold{color:var(--gold2);border-color:#6a5426}
+  .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px;padding:36px 0 80px}
+  nav.toc{position:sticky;top:80px;align-self:start;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),#100e08);padding:14px}
+  nav.toc h4{margin:4px 8px 10px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+  nav.toc a{display:block;padding:6px 9px;border-radius:7px;color:var(--muted);font-size:12.5px;border-left:2px solid transparent}
+  nav.toc a:hover{background:#1d1810;color:var(--text);text-decoration:none;border-left-color:var(--gold)}
+  main{min-width:0}
+  section{margin-bottom:38px;scroll-margin-top:82px}
+  h2{font-family:'Cinzel',serif;font-weight:600;font-size:24px;margin:0 0 6px;color:var(--gold2);letter-spacing:.01em}
+  h3{font-size:15px;margin:24px 0 8px;color:var(--text);letter-spacing:.02em}
+  p{margin:8px 0;color:#d8cdb7}
+  .lead{color:var(--muted)}
+  .card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),#100e08);padding:18px 20px;margin:14px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{border:1px solid var(--line);border-radius:12px;background:#121009;padding:14px}
+  .stat b{display:block;font-family:'Cinzel',serif;font-size:22px;color:var(--gold2);line-height:1.2}
+  .stat span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  code{font-family:var(--mono);font-size:.92em;background:#211b10;border:1px solid #352b19;border-radius:5px;padding:1px 5px;color:var(--gold2)}
+  pre{position:relative;background:#0d0b07;border:1px solid var(--line);border-radius:12px;padding:16px 16px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:#d9d0bd;margin:12px 0}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  pre .k{color:#d9a95c}.pre .s{color:#8fbf8a}
+  .method{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:5px;margin-right:7px;vertical-align:2px}
+  .get{background:#153a2c;color:#8fe0b8;border:1px solid #235f47}
+  .post{background:#3a2c12;color:#f0c878;border:1px solid #6a5426}
+  .del{background:#3a1715;color:#e79a8f;border:1px solid #6a2a25}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+  td code{white-space:nowrap}
+  .pill{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:1px 8px;font-size:10.5px;color:var(--muted)}
+  .note{border-left:3px solid var(--gold);background:#17130b;padding:12px 15px;border-radius:0 10px 10px 0;color:#d8cdb7}
+  .warn{border-left-color:var(--warn)}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}.muted{color:var(--muted)}.dim{color:var(--dim)}
+  .tester{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  button{font-family:'Manrope',sans-serif;font-size:13px;cursor:pointer;border:1px solid var(--line2);background:#1a160e;color:var(--text);border-radius:8px;padding:9px 14px}
+  button:hover{border-color:var(--gold);color:var(--gold2)}
+  #health{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--dim);font-size:12px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}nav.toc{display:none}.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="19"/><path d="M32 6c9 7 14 16 14 26s-5 19-14 26c-9-7-14-16-14-26S23 13 32 6z"/><circle cx="32" cy="32" r="4" fill="currentColor"/></svg>
+      <span>Dune: Imperium<small>Bot Engine API</small></span>
+    </div>
+    <div class="top-links">
+      <a href="/">Open Game UI</a>
+      <a href="/BOT_API.md">Raw Markdown</a>
+      <a href="#quickstart">Quick Start</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <h1>Play Dune: Imperium <span>with code.</span></h1>
+  <p>A dependency-free HTTP engine for the base game. Bots create or join a game, read a private seat view, submit actions, and answer the engine’s decisions. The browser UI at <code>/</code> runs the same rules engine locally.</p>
+  <div class="badges">
+    <span class="badge gold">Base game only</span>
+    <span class="badge">REST + JSON</span>
+    <span class="badge">2–4 players</span>
+    <span class="badge">External bots vs AI</span>
+    <span class="badge">Per-seat hidden information</span>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <nav class="toc">
+    <h4>Contents</h4>
+    <a href="#quickstart">Quick start</a>
+    <a href="#concepts">Core concepts</a>
+    <a href="#lifecycle">Game lifecycle</a>
+    <a href="#endpoints">Endpoints</a>
+    <a href="#state">State shape</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#actions">Actions</a>
+    <a href="#example">Example bot</a>
+    <a href="#errors">Errors</a>
+    <a href="#rules">Rules notes</a>
+  </nav>
+
+  <main>
+    <section id="quickstart">
+      <h2>Quick start</h2>
+      <p class="lead">Run the server from the project directory, then create a game.</p>
+      <pre><code>cd /path/to/dune
+node server.js
+# API:  http://127.0.0.1:8787/api
+# Game: http://127.0.0.1:8787/
+# Docs: http://127.0.0.1:8787/docs</code></pre>
+      <div class="note">
+        <strong>Remote bots.</strong> The server binds to <code>127.0.0.1</code> by default. To accept bots from other machines, run <code>HOST=0.0.0.0 PORT=8787 node server.js</code> and use your machine’s address as the base URL. Seat tokens protect private views, but the server has no TLS or rate limiting — keep it on a trusted network or put it behind a reverse proxy.
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Create a two-bot game</h3>
+        <pre><code>curl -s -X POST http://127.0.0.1:8787/api/games \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "playerCount": 2,
+    "seed": 42,
+    "seats": [
+      { "name": "Bot A", "type": "external", "leader": "paul" },
+      { "name": "Bot B", "type": "external", "leader": "baron" }
+    ]
+  }'</code></pre>
+        <p>The response contains a <code>gameId</code> and one <code>token</code> per seat. Keep each token secret: it unlocks that seat’s private view.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Read a seat view</h3>
+        <pre><code>curl -s "http://127.0.0.1:8787/api/games/&lt;gameId&gt;/state?seat=0&amp;token=&lt;token&gt;"</code></pre>
+        <p>The view has <code>state</code>, <code>pending</code>, <code>legalActions</code>, <code>version</code>, and <code>you</code>. If <code>pending.mine</code> is true, answer it before sending another action.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Live check</h3>
+        <p class="muted">Ping the running server and load the catalog size. This check needs the Node server (<code>node server.js</code>); the static-only option has no API.</p>
+        <div class="tester">
+          <button id="testBtn">Test this server</button>
+          <span id="health">Not checked yet.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="concepts">
+      <h2>Core concepts</h2>
+      <div class="grid3">
+        <div class="stat"><b>Game</b><span>isolated engine VM</span><p class="muted" style="font-size:12.5px;margin:8px 0 0">Every game gets its own rules-engine context, so many games can run at once.</p></div>
+        <div class="stat"><b>Seat</b><span>external or ai</span><p class="muted" style="font-size:12.5px;margin:8px 0 0">External seats wait for HTTP. AI seats are played by the engine’s built-in AI.</p></div>
+        <div class="stat"><b>Token</b><span>private view key</span><p class="muted" style="font-size:12.5px;margin:8px 0 0">Each seat gets a random token at creation. Send it in the query, body, or <code>X-Seat-Token</code>.</p></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-top:0">Actions</h3>
+          <p>Normal turn commands: <code>playAgent</code>, <code>takeReveal</code>, and <code>playIntrigue</code> (Plot cards only).</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Decisions</h3>
+          <p>Questions the engine asks: confirm, choose, chooseNumber, chooseFaction, and acquire. Answer them with <code>POST /decisions</code>.</p>
+        </div>
+      </div>
+      <div class="note warn">While a decision is pending, the engine rejects new actions with HTTP 409. Resolve the decision first.</div>
+    </section>
+
+    <section id="lifecycle">
+      <h2>Game lifecycle</h2>
+      <table>
+        <thead><tr><th>Step</th><th>Call</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><span class="method post">POST</span><code>/api/games</code></td><td>Create a game, get seat tokens and a public snapshot.</td></tr>
+          <tr><td>2</td><td><span class="method get">GET</span><code>/api/games/:id/wait</code></td><td>Block until the version changes or your seat must decide.</td></tr>
+          <tr><td>3</td><td><span class="method post">POST</span><code>/api/games/:id/actions</code></td><td>Take a turn action when it is your turn.</td></tr>
+          <tr><td>4</td><td><span class="method post">POST</span><code>/api/games/:id/decisions</code></td><td>Answer a pending engine decision.</td></tr>
+          <tr><td>5</td><td><span class="method get">GET</span><code>/api/games/:id/spectate</code></td><td>Observe the game with all private zones hidden.</td></tr>
+          <tr><td>6</td><td><span class="method del">DELETE</span><code>/api/games/:id</code></td><td>Remove the game from memory.</td></tr>
+        </tbody>
+      </table>
+      <p>Use the <code>version</code> field as a cursor. Pass it as <code>since</code> to <code>/wait</code> to avoid re-processing unchanged states.</p>
+    </section>
+
+    <section id="endpoints">
+      <h2>Endpoints</h2>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/health</code></td><td>Server status and game count.</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/catalog</code></td><td>All spaces, cards, leaders, intrigues, conflicts, factions, and the starting deck.</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/api/games</code></td><td>Create a game. Body: <code>playerCount</code>, optional <code>seats</code>, <code>leaders</code>, <code>seed</code>, <code>baronChoices</code>.</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/games</code></td><td>List games.</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/games/:id</code></td><td>Public game summary.</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/games/:id/state</code></td><td>Private seat view. Needs <code>seat</code> + <code>token</code>.</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/games/:id/wait</code></td><td>Long-poll. Needs <code>seat</code> + <code>token</code>; optional <code>since</code>, <code>timeout</code> (max 30000).</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/games/:id/spectate</code></td><td>Public snapshot, all hands hidden.</td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/games/:id/log</code></td><td>Public game log.</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/api/games/:id/actions</code></td><td>Submit <code>playAgent</code>, <code>takeReveal</code>, or <code>playIntrigue</code>.</td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/api/games/:id/decisions</code></td><td>Answer the current decision with <code>decisionId</code> + <code>index</code> or <code>value</code>.</td></tr>
+          <tr><td><span class="method del">DELETE</span></td><td><code>/api/games/:id</code></td><td>Delete a game.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="state">
+      <h2>State shape</h2>
+      <p>The <code>state</code> object is the engine state filtered for your seat. Public fields include the round, phase, current seat, conflict, Imperium Row, reserves, board spaces, control markers, and all players’ resources, influence, troops, Agents, and public played cards.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-top:0">Your private information</h3>
+          <p><code>hand</code>, <code>discard</code>, <code>intrigue</code>, <code>setAside</code>, <code>manipCard</code>, and <code>baronChoices</code>.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Hidden from opponents</h3>
+          <p>Hands, decks, discards, and Intrigue cards. Deck order is never revealed for any seat. Opponents expose counts instead.</p>
+        </div>
+      </div>
+      <pre><code>{
+  "round": 3,
+  "phase": "playerTurns",
+  "current": 0,
+  "first": 2,
+  "conflict": { "id": "skirmish", "name": "Skirmish", "level": 1, "...": "..." },
+  "imperiumRow": [ { "uid": "c81", "id": "carryall" } ],
+  "reserve": { "liaison": 7, "monopoly": 9, "foldspace": 5 },
+  "spaces": { "arrakeen": { "agents": [0], "bonusSpice": 0, "voiceBlock": null } },
+  "control": { "arrakeen": 0, "carthag": null, "imperial-basin": null },
+  "players": [ "..." ],
+  "log": [ { "msg": "Bot A sends an Agent to Arrakeen.", "cls": "" } ]
+}</code></pre>
+      <p>Player fields include <code>vp</code>, <code>spice</code>, <code>solari</code>, <code>water</code>, <code>garrison</code>, <code>supplyTroops</code>, <code>influence</code>, <code>alliance</code>, <code>agentsAvail</code>, <code>agentsTotal</code>, <code>swordmaster</code>, <code>council</code>, <code>hasMentat</code>, <code>persuasion</code>, <code>combatSwords</code>, <code>troopsInConflict</code>, <code>strength</code>, <code>done</code>, and card counts.</p>
+    </section>
+
+    <section id="decisions">
+      <h2>Decisions</h2>
+      <p>Every decision has an <code>id</code>, a <code>seat</code>, a <code>type</code>, a <code>title</code>, and <code>mine</code>. Answer with <code>POST /api/games/:id/decisions</code>.</p>
+      <table>
+        <thead><tr><th>Type</th><th>Answer</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>confirm</code></td><td><code>value: true|false</code></td><td><code>{ "decisionId":"d7", "value":true }</code></td></tr>
+          <tr><td><code>choose</code></td><td><code>index</code> (recommended) or exact <code>value</code></td><td><code>{ "decisionId":"d8", "index":0 }</code></td></tr>
+          <tr><td><code>chooseNumber</code></td><td><code>value</code> within <code>min..max</code></td><td><code>{ "decisionId":"d9", "value":3 }</code></td></tr>
+          <tr><td><code>chooseFaction</code></td><td><code>index</code> or Faction id</td><td><code>{ "decisionId":"d10", "value":"fremen" }</code></td></tr>
+          <tr><td><code>acquire</code></td><td><code>index</code>, <code>engineValue</code>, or structured value; repeat until <code>done</code></td><td><code>{ "decisionId":"d11", "value":"done" }</code></td></tr>
+        </tbody>
+      </table>
+      <div class="note">The <code>acquire</code> decision repeats after every purchase with updated persuasion and row options. Un affordable options are rejected with HTTP 400.</div>
+    </section>
+
+    <section id="actions">
+      <h2>Actions</h2>
+      <pre><code>{ "seat": 0, "token": "...", "type": "playAgent", "cardUid": "c12", "spaceId": "arrakeen" }
+{ "seat": 0, "token": "...", "type": "takeReveal" }
+{ "seat": 0, "token": "...", "type": "playIntrigue", "cardId": "ambush" }</code></pre>
+      <p><code>legalActions</code> in the state view lists every currently legal <code>playAgent</code> pair, the reveal action, and playable Plot Intrigues. The list already accounts for icons, occupancy, requirements, and costs.</p>
+      <p>Combat and endgame Intrigues are offered by the engine as decisions during those phases, not as actions.</p>
+    </section>
+
+    <section id="example">
+      <h2>Example bot</h2>
+      <p>The repository includes a complete example with a simple heuristic. Demo mode creates a two-seat external game and plays both seats; join mode plays one seat of an existing game.</p>
+      <pre><code># Demo: both seats played by the example bot
+node examples/bot.js
+
+# Join an existing game
+DUNE_API=http://127.0.0.1:8787 \
+GAME_ID=g1-abc123 SEAT=0 TOKEN=9d1f... \
+node examples/bot.js</code></pre>
+      <h3>Core loop</h3>
+      <pre><code>while (true) {
+  const view = await get(`/api/games/${gameId}/wait?${q}&amp;since=${version}`);
+  version = view.version;
+
+  if (view.over) break;
+
+  if (view.pending?.mine) {
+    await post(`/api/games/${gameId}/decisions`, {
+      seat, token, decisionId: view.pending.id,
+      ...answerFor(view.pending),
+    });
+  } else if (view.state.current === seat &amp;&amp; view.legalActions.length) {
+    await post(`/api/games/${gameId}/actions`, {
+      seat, token, ...chooseAction(view),
+    });
+  }
+}</code></pre>
+    </section>
+
+    <section id="errors">
+      <h2>Errors</h2>
+      <table>
+        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>400</code></td><td>Malformed body, invalid option, unaffordable acquisition, or illegal card/space.</td></tr>
+          <tr><td><code>401</code></td><td>Missing or wrong seat token.</td></tr>
+          <tr><td><code>403</code></td><td>Seat is AI-controlled, or a forbidden path.</td></tr>
+          <tr><td><code>404</code></td><td>Game or route not found.</td></tr>
+          <tr><td><code>409</code></td><td>Wrong phase, not your turn, action while a decision is pending, or another seat’s decision.</td></tr>
+          <tr><td><code>500</code></td><td>Engine error. The message is returned in the response.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="rules">
+      <h2>Rules notes for bot authors</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-top:0">Winning</h3>
+          <p>Reach 10 VP or finish the Conflict deck. Tiebreak: spice, then Solari, then water, then garrison troops.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Turn shape</h3>
+          <p>Play one card + Agent space, or take a Reveal turn. Reveal resolves remaining cards and spends Persuasion.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Combat</h3>
+          <p>Strength = 2 per troop in the Conflict + card bonuses. Ties take the lower place’s reward. Third place only rewards in 4-player games.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Influence</h3>
+          <p>2 influence = 1 VP. 4 influence = Faction bonus + Alliance token (+1 VP). Alliances can be taken by a rival with more influence.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Makers</h3>
+          <p>Unoccupied Maker spaces bank +1 spice each round. The next harvester gets the banked spice too.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Control</h3>
+          <p>Control Arrakeen, Carthag, or the Imperial Basin by winning the right Conflict. Gain its bonus whenever any player sends an Agent there.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">Dune: Imperium base game engine · <a href="/">Game UI</a> · <a href="/BOT_API.md">BOT_API.md</a> · <a href="/api/catalog">Catalog JSON</a></div>
+</footer>
+
+<script>
+  document.getElementById('testBtn').addEventListener('click', async () => {
+    const out = document.getElementById('health');
+    out.textContent = 'Checking…';
+    out.className = '';
+    try {
+      const [h, c] = await Promise.all([
+        fetch('/api/health').then((r) => r.json()),
+        fetch('/api/catalog').then((r) => r.json()),
+      ]);
+      out.innerHTML = '<span class="ok">OK</span> · ' + h.games + ' game(s) · ' +
+        c.spaces.length + ' spaces · ' + c.cards.length + ' cards · ' +
+        c.leaders.length + ' leaders · ' + c.intrigues.length + ' intrigues · ' +
+        c.conflicts.length + ' conflicts';
+    } catch (err) {
+      out.innerHTML = '<span class="bad">Failed:</span> ' + err.message;
+    }
+  });
+</script>
+</body>
+</html>

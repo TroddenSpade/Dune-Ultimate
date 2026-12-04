@@ -1,0 +1,1035 @@
+/* Dune: Imperium — browser UI (renders window.Game state) */
+(function () {
+  'use strict';
+
+  const D = window.DATA;
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const FACTIONS = ['emperor', 'guild', 'bg', 'fremen'];
+  const FACTION_SHORT = { emperor: 'Emperor', guild: 'Guild', bg: 'B.G.', fremen: 'Fremen' };
+  const ICONS = {
+    emperor: { sym: '♛', label: 'Emperor', color: 'var(--emperor)' },
+    guild:   { sym: '∞', label: 'Spacing Guild', color: 'var(--guild)' },
+    bg:      { sym: '◈', label: 'Bene Gesserit', color: 'var(--bgf)' },
+    fremen:  { sym: '⌁', label: 'Fremen', color: 'var(--fremen)' },
+    landsraad: { sym: '⚖', label: 'Landsraad', color: 'var(--landsraad)' },
+    city:    { sym: '▣', label: 'City', color: 'var(--city)' },
+    spice:   { sym: '✦', label: 'Spice', color: 'var(--desert)' },
+  };
+  const AREA_LABEL = {
+    emperor: 'House Corrino', guild: 'Spacing Guild', bg: 'Bene Gesserit',
+    fremen: 'Fremen', landsraad: 'Landsraad Council', choam: 'CHOAM',
+    city: 'Cities of Arrakis', desert: 'Deep Desert',
+  };
+
+  let selectedUid = null;
+  let inspect = null;
+  let busy = false;
+  let promptText = '';
+  let toastTimer = null;
+
+  /* ---------------- helpers ---------------- */
+  function humanPlayer() {
+    const S = window.Game.getState();
+    if (!S) return null;
+    return S.players.find((p) => !p.isAI) || S.players[0];
+  }
+  function isYourTurn() {
+    const S = window.Game.getState();
+    const h = humanPlayer();
+    return !!(S && h && S.phase === 'playerTurns' && S.current === h.idx && !h.done && !S.over);
+  }
+  function cardDef(c) { return window.Game.cardById(c.id || c); }
+  function spaceDef(id) { return window.Game.spaceById(id); }
+  function cardHasKwisatz(def) { return !!(def && (def.agent || []).some((e) => e.kind === 'kwisatz')); }
+
+  /* Every card face comes from a downloaded image; bookkeeping data lives in data.js. */
+  function cardImage(def) {
+    if (!def) return '';
+    const kind = def.kind || 'imperium';
+    return `assets/cards/${kind}/${def.id}.webp`;
+  }
+  function leaderImage(id) { return `assets/cards/leader/${id}.webp`; }
+  function intrigueImage(id) { return `assets/cards/intrigue/${id}.webp`; }
+  function conflictImage(c) { return `assets/cards/conflict/${c.id}.webp`; }
+  function spaceImage(id) { return `assets/spaces/${id}.webp`; }
+  function imgTag(src, alt, cls) {
+    return `<img class="${cls || ''}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
+  }
+
+  function icon(f) {
+    const i = ICONS[f];
+    if (!i) return esc(f);
+    return `<span class="ico ico-${f}" title="${esc(i.label)}">${i.sym}</span>`;
+  }
+  function icons(list) {
+    if (!list || !list.length) return '<span class="dim">none</span>';
+    return list.map(icon).join(' ');
+  }
+  function pip(kind) {
+    const k = String(kind || '').toLowerCase();
+    const cls = ['spice', 'water', 'solari', 'troops', 'troop'].includes(k) ? (k === 'troops' ? 'troop' : k) : 'resource';
+    return `<i class="pip pip-${cls}"></i>`;
+  }
+  function resource(name, n) {
+    return `<span class="res">${pip(name)}<b>${n}</b> ${name}</span>`;
+  }
+  function bonusText(b) {
+    if (!b) return '';
+    const n = b.n || 1;
+    const names = { troops: 'Troop', solari: 'Solari', water: 'Water', spice: 'Spice', intrigue: 'Intrigue', vp: 'VP' };
+    return `+${n} ${names[b.kind] || b.kind}`;
+  }
+
+  function effText(e) {
+    if (!e) return '';
+    const n = e.n || 1;
+    switch (e.kind) {
+      case 'persuasion': return `+${n} Persuasion`;
+      case 'swords': return `+${n} Strength`;
+      case 'spice': return `+${n} Spice`;
+      case 'solari': return `+${n} Solari`;
+      case 'water': return `+${n} Water`;
+      case 'troops': return `+${n} Troop${n > 1 ? 's' : ''}`;
+      case 'troopsin': return `+${n} Troops to Conflict`;
+      case 'draw': return `Draw ${n}`;
+      case 'intrigue': return `Gain ${n} Intrigue`;
+      case 'vp': return `+${n} Victory Point${n > 1 ? 's' : ''}`;
+      case 'inf': return `+${n} ${D.FACTIONS[e.arg] ? D.FACTIONS[e.arg].short : e.arg} Influence`;
+      case 'infany': return `+${n} Influence (any)`;
+      case 'perfaction': return `+${n} Influence per ${e.arg} card`;
+      case 'trash': return 'Trash a card';
+      case 'trashself': return 'Trash this card';
+      case 'trashacq': return 'Trash the acquired card';
+      case 'deploy': return `Deploy ${n} troop${n > 1 ? 's' : ''}`;
+      case 'deployx': return `Deploy up to ${n} troop${n > 1 ? 's' : ''}`;
+      case 'retreat': return `Retreat up to ${n} troop${n > 1 ? 's' : ''}`;
+      case 'mentat': return 'Take the Mentat';
+      case 'signet': return 'Use your Signet ability';
+      case 'control': return `Control ${D.CONTROL[e.arg] ? D.CONTROL[e.arg].name : e.arg}`;
+      case 'if': return `If ${condText(e.arg)}: ${effList(e.then)}`;
+      case 'or': return (e.or || []).map(effList).join(' / ');
+      case 'pay': return `Pay ${costText(e.cost)}: ${effList(e.then)}`;
+      case 'oppgarrison': return 'An opponent loses a garrison troop';
+      case 'oppdiscard': return `An opponent discards ${n}`;
+      case 'oppchoose': return 'Test of Humanity';
+      case 'smf': return `${n} Persuasion off each Spice Must Flow`;
+      case 'voice': return 'Bar a board space (The Voice)';
+      case 'kwisatz': return 'Take an extra Agent turn';
+      case 'spaceinf': return 'Gain the space’s Influence';
+      case 'secrets': return 'Steal 1 Intrigue';
+      case 'carryall': return 'Move troops / harvest (Carryall)';
+      case 'foldspace': return 'Acquire a Foldspace card';
+      case 'council': return 'Take a High Council seat';
+      case 'swordmaster': return 'Gain the Swordmaster';
+      case 'bgdiscard': return 'Discard a Bene Gesserit card';
+      default: return e.kind || '';
+    }
+  }
+  function effList(list) { return (list || []).map(effText).filter(Boolean).join(', ') || '—'; }
+  function condText(c) {
+    if (!c) return '';
+    const p = String(c).split(':');
+    if (p[0] === 'card') return `you played a ${p[1]} card`;
+    if (p[0] === 'ally') return `${p[1]} Alliance`;
+    if (p[0] === 'inf') return `${p[1]} Influence ${p[2]}+`;
+    return c;
+  }
+  function costText(cost) {
+    return (cost || []).map((c) => `${c.n} ${c.k || c.kind}`).join(' + ') || 'nothing';
+  }
+  function rewardText(rewards) {
+    return (rewards || []).map((r) => {
+      switch (r.k) {
+        case 'vp': return `+${r.n} VP`;
+        case 'spice': return `+${r.n} Spice`;
+        case 'solari': return `+${r.n} Solari`;
+        case 'water': return `+${r.n} Water`;
+        case 'troops': return `+${r.n} Troops`;
+        case 'intrigue': return `Draw ${r.n} Intrigue`;
+        case 'inf': return `+${r.n} ${D.FACTIONS[r.arg] ? D.FACTIONS[r.arg].short : r.arg} Influence`;
+        case 'infany': return `+${r.n} Influence (any)`;
+        case 'influence2': return '+2 Influence (any)';
+        case 'mentat': return 'Take the Mentat';
+        case 'trash': return 'Trash a card';
+        case 'control': return `Control ${D.CONTROL[r.arg] ? D.CONTROL[r.arg].name : r.arg}`;
+        case 'choice': return (r.options || []).map(effList).join(' / ');
+        case 'choosetwo': return 'Choose two: ' + (r.options || []).map(effList).join(' / ');
+        default: return effText(r) || r.k;
+      }
+    }).join(', ');
+  }
+  function spaceEffectText(sp) {
+    if (sp.maker) {
+      const base = sp.id === 'imperial-basin' ? 1 : sp.id === 'hagga' ? 2 : 3;
+      return `Harvest ${base} spice (+ bonus)`;
+    }
+    const parts = [];
+    if (sp.gain && sp.gain.length) parts.push(effList(sp.gain));
+    if (sp.options && sp.options.length) parts.push(sp.options.map((o) => o.label).join(' / '));
+    return parts.join(' · ') || '—';
+  }
+  function spaceCostText(sp) {
+    const c = sp.cost || [];
+    if (!c.length) return '';
+    return c.map((x) => `${x.n} ${x.kind}`).join(' + ');
+  }
+  function spaceCostHTML(sp) {
+    const c = sp.cost || [];
+    if (!c.length) return '';
+    return `<span class="sp-cost">${c.map((x) => `${pip(x.kind)}${x.n}`).join(' ')}</span>`;
+  }
+
+  /* ---------------- modal ---------------- */
+  const modal = $('#modal');
+  const modalbox = $('#modalbox');
+
+  function openModal(html) { modalbox.innerHTML = html; modal.hidden = false; }
+  function closeModal() { modal.hidden = true; modalbox.innerHTML = ''; }
+  function modalButtons(handler) {
+    modalbox.querySelectorAll('button[data-val]').forEach((b) => {
+      b.addEventListener('click', () => handler(b.dataset.val));
+    });
+  }
+
+  function uiChoose(title, options, optional) {
+    return new Promise((resolve) => {
+      let html = `<h3>${esc(title)}</h3>`;
+      options.forEach((o, i) => {
+        html += `<button class="opt" data-val="${i}">${o.label}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`;
+      });
+      if (optional) html += `<button class="opt" data-val="cancel"><small>Cancel</small></button>`;
+      openModal(html);
+      modalButtons((v) => {
+        closeModal();
+        if (v === 'cancel') resolve(undefined);
+        else resolve(options[+v].value);
+      });
+    });
+  }
+
+  function uiConfirm(title) {
+    return new Promise((resolve) => {
+      openModal(`<h3>${esc(title)}</h3>
+        <button class="opt" data-val="yes">Yes</button>
+        <button class="opt" data-val="no">No</button>`);
+      modalButtons((v) => { closeModal(); resolve(v === 'yes'); });
+    });
+  }
+
+  function uiChooseNumber(title, min, max, def) {
+    return new Promise((resolve) => {
+      openModal(`<h3>${esc(title)}</h3>
+        <div class="numrow"><input id="numInput" type="range" min="${min}" max="${max}" value="${def}" />
+        <b id="numVal">${def}</b></div>
+        <button class="opt" data-val="ok">Confirm</button>`);
+      const inp = $('#numInput');
+      const out = $('#numVal');
+      inp.addEventListener('input', () => { out.textContent = inp.value; });
+      modalButtons(() => {
+        const v = parseInt(inp.value, 10);
+        closeModal();
+        resolve(isNaN(v) ? def : v);
+      });
+    });
+  }
+
+  function uiChooseFaction(title, list) {
+    return new Promise((resolve) => {
+      let html = `<h3>${esc(title)}</h3>`;
+      list.forEach((f) => {
+        const fac = D.FACTIONS[f] || { name: f, short: f, color: '#888' };
+        html += `<button class="opt" data-val="${f}" style="border-left:4px solid ${fac.color}">${esc(fac.name)}</button>`;
+      });
+      openModal(html);
+      modalButtons((v) => { closeModal(); resolve(v); });
+    });
+  }
+
+  function uiAcquireChoice(p) {
+    return new Promise((resolve) => {
+      const costOf = (def) => window.Game.cardCost(p, def);
+      let html = `<h3>Acquire Cards</h3>
+        <p class="acqinfo">You have <b>${p.persuasion}</b> Persuasion to spend. Acquisitions go to your discard pile (or top of deck if an effect says so).</p>`;
+      html += `<div class="acqlist">`;
+      const S = window.Game.getState();
+      S.imperiumRow.forEach((c, i) => {
+        const def = cardDef(c);
+        const cost = costOf(def);
+        const can = cost <= p.persuasion;
+        html += `<button class="opt acq ${can ? '' : 'off'}" data-val="row:${i}">
+          ${imgTag(cardImage(def), def.name, 'acq-img')}
+          <div class="acq-info">
+            <span class="cn">${esc(def.name)}</span>
+            <span class="cost">${cost} Persuasion</span>
+            <small>${icons(def.icons)} · ${def.agent && def.agent.length ? 'Agent: ' + effList(def.agent) : 'No Agent effect'}
+            ${def.reveal && def.reveal.length ? ' · Reveal: ' + effList(def.reveal) : ''}</small>
+          </div>
+        </button>`;
+      });
+      const liaison = D.CARDS.find((c) => c.id === 'liaison');
+      const tsmf = D.CARDS.find((c) => c.id === 'monopoly');
+      const tsmfCost = costOf(tsmf);
+      html += `<button class="opt acq ${p.persuasion >= 2 && S.reserve.liaison > 0 ? '' : 'off'}" data-val="res:liaison">
+        ${imgTag(cardImage(liaison), liaison.name, 'acq-img')}
+        <div class="acq-info">
+          <span class="cn">Arrakis Liaison <span class="tag">Reserve</span></span>
+          <span class="cost">2 Persuasion</span>
+          <small>${S.reserve.liaison} left · ${icons(liaison.icons)} · Reveal: ${effList(liaison.reveal)}</small>
+        </div>
+      </button>`;
+      html += `<button class="opt acq ${p.persuasion >= tsmfCost && S.reserve.monopoly > 0 ? '' : 'off'}" data-val="res:monopoly">
+        ${imgTag(cardImage(tsmf), tsmf.name, 'acq-img')}
+        <div class="acq-info">
+          <span class="cn">The Spice Must Flow <span class="tag">Reserve</span></span>
+          <span class="cost">${tsmfCost} Persuasion</span>
+          <small>${S.reserve.monopoly} left · Reveal: ${effList(tsmf.reveal)} · Acquire: ${effList(tsmf.acquire)}</small>
+        </div>
+      </button>`;
+      if (p.manipCard) {
+        const md = D.CARDS.find((c) => c.id === p.manipCard);
+        const mc = costOf(md);
+        html += `<button class="opt acq ${mc <= p.persuasion ? '' : 'off'}" data-val="manip">
+          ${imgTag(cardImage(md), md.name, 'acq-img')}
+          <div class="acq-info">
+            <span class="cn">${esc(md.name)} <span class="tag">Set aside</span></span>
+            <span class="cost">${mc} Persuasion</span>
+            <small>${icons(md.icons)} · ${effList([...(md.agent || []), ...(md.reveal || [])])}</small>
+          </div>
+        </button>`;
+      }
+      html += `</div><button class="opt done" data-val="done">Done acquiring</button>`;
+      openModal(html);
+      modalButtons((v) => { closeModal(); resolve(v); });
+    });
+  }
+
+  /* ---------- Card modal for full view ---------- */
+  function openCardModal(data) {
+    let def, html;
+    if (data.type === 'card') {
+      def = D.CARDS.find((c) => c.id === data.id);
+      if (def) {
+        html = `<div class="modal-card">
+          ${imgTag(cardImage(def), def.name, 'full')}
+          <div class="ititle">${esc(def.name)}</div>
+          <div class="itext">
+            <div>${icons(def.icons)} ${def.faction ? `<span class="tag">${esc(D.FACTIONS[def.faction] ? D.FACTIONS[def.faction].name : def.faction)}</span>` : ''}</div>
+            <div>Cost: <b>${def.cost}</b> Persuasion · Copies: ${def.copies || 1}</div>
+            <div><b>Agent:</b> ${def.agent && def.agent.length ? effList(def.agent) : '—'}</div>
+            <div><b>Reveal:</b> ${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</div>
+            ${def.acquire && def.acquire.length ? `<div><b>Acquire:</b> ${effList(def.acquire)}</div>` : ''}
+          </div>
+        </div>`;
+      }
+    } else if (data.type === 'intrigue') {
+      def = D.INTRIGUES.find((c) => c.id === data.id);
+      if (def) {
+        html = `<div class="modal-card">
+          ${imgTag(intrigueImage(def.id), def.name, 'full')}
+          <div class="ititle">${esc(def.name)}</div>
+          <div class="itext"><div><b>Type:</b> ${esc(def.type)}</div><div>${esc(def.text)}</div></div>
+        </div>`;
+      }
+    } else if (data.type === 'leader') {
+      def = D.LEADERS.find((l) => l.id === data.id);
+      if (def) {
+        html = `<div class="modal-card">
+          ${imgTag(leaderImage(def.id), def.name, 'full')}
+          <div class="ititle">${esc(def.name)}</div>
+          <div class="itext">
+            <div><b>House:</b> ${esc(def.house)}</div>
+            <div><b>Ability:</b> ${esc(def.ability)}</div>
+            <div><b>Signet:</b> ${esc(def.signet)}</div>
+            <div>Complexity: ${'◆'.repeat(def.complexity)}</div>
+          </div>
+        </div>`;
+      }
+    } else if (data.type === 'conflict') {
+      const c = data.data;
+      if (c) {
+        html = `<div class="modal-card">
+          ${imgTag(conflictImage(c), c.name, 'full')}
+          <div class="ititle">${esc(c.name)}</div>
+          <div class="itext">
+            <div><b>Level:</b> ${['', 'I', 'II', 'III'][c.level] || c.level}</div>
+            ${(c.rewards || []).map((r, i) => `<div>${['1st', '2nd', '3rd'][i]} place: ${esc(rewardText(r))}</div>`).join('')}
+          </div>
+        </div>`;
+      }
+    }
+    if (html) openModal(html);
+  }
+
+  /* ---------------- public UI API ---------------- */
+  window.UI = {
+    render: render,
+    log: (msg, cls) => {
+      const S = window.Game.getState();
+      if (!S) return;
+      const el = $('#log');
+      if (!el) return;
+      const d = document.createElement('div');
+      if (cls) d.className = 'entry ' + cls; else d.className = 'entry';
+      d.textContent = msg;
+      el.appendChild(d);
+      el.scrollTop = el.scrollHeight;
+    },
+    toast: (msg) => {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    },
+    setPrompt: (text) => { promptText = text || ''; renderPrompt(); },
+    confirm: (title) => uiConfirm(title),
+    choose: (opts) => uiChoose(opts.title || 'Choose', opts.options || [], !!opts.optional),
+    chooseNumber: (title, min, max, def) => uiChooseNumber(title, min, max, def),
+    chooseFaction: (title, list) => uiChooseFaction(title, list),
+    acquireChoice: (p) => uiAcquireChoice(p),
+  };
+
+  /* ---------------- render ---------------- */
+  function render() {
+    const S = window.Game.getState();
+    if (!S) return;
+    if (!isYourTurn()) promptText = '';
+    renderTopbar(S);
+    renderPlayers(S);
+    renderBoard(S);
+    renderRow(S);
+    renderHand(S);
+    renderInspector(S);
+    renderLog(S);
+    renderPrompt();
+  }
+
+  function renderTopbar(S) {
+    const active = S.players[S.current];
+    const phaseNames = {
+      playerTurns: 'Player Turns', combat: 'Combat', makers: 'Makers',
+      recall: 'Recall', roundStart: 'Round Start', end: 'Game Over',
+    };
+    let extra = '';
+    if (S.over && S.winner) extra = `<span class="pill win">Winner: <b>${esc(S.winner.name)}</b></span>`;
+    $('#topbar').innerHTML = `
+      <span class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="10"/><path d="M12 2c3 3 4.5 6.4 4.5 10S15 19 12 22c-3-3-4.5-6.4-4.5-10S9 5 12 2z"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+        <span class="title">DUNE · IMPERIUM</span>
+      </span>
+      <span class="pill">Round <b>${S.round}</b></span>
+      <span class="pill">Phase <b>${phaseNames[S.phase] || S.phase}</b></span>
+      <span class="pill">First <b>${esc(S.players[S.first].name)}</b></span>
+      <span class="pill">Turn: <b>${esc(active ? active.name : '—')}</b></span>
+      <span class="pill">Conflicts <b>${S.conflictDeck.length}</b></span>
+      ${extra}
+      <span class="spacer"></span>
+      <span class="tb-right">
+        <a class="tb-link" href="docs.html" target="_blank" rel="noopener">Engine API</a>
+        <button data-act="help">How to Play</button>
+        <button data-act="newgame">New Game</button>
+      </span>`;
+    $('#topbar').querySelector('[data-act="help"]').onclick = showHelp;
+    $('#topbar').querySelector('[data-act="newgame"]').onclick = () => {
+      if (busy || modal.hidden === false) return;
+      if (confirmRestart()) { S.over = true; busy = false; $('#game').hidden = true; $('#start').hidden = false; selectedUid = null; inspect = null; }
+    };
+  }
+  function confirmRestart() { return window.confirm('Abandon this game and start over?'); }
+
+  function renderPlayers(S) {
+    const h = humanPlayer();
+    const html = S.players.map((p) => {
+      const cls = ['pcard'];
+      if (S.current === p.idx && !p.done && !S.over) cls.push('active');
+      if (p.done) cls.push('done');
+      const inf = FACTIONS.map((f) => {
+        const val = p.influence[f];
+        const alli = p.alliance[f] === p.idx;
+        const star = val >= 2;
+        return `<span class="icell${val > 0 ? ' has' : ''}${star ? ' star' : ''}${alli ? ' ally' : ''}" style="--fc:${D.FACTIONS[f].color}" title="${esc(D.FACTIONS[f].name)} influence: ${val}">
+          <span class="isym">${ICONS[f].sym}</span><span class="ival">${val}</span></span>`;
+      }).join('');
+      const badges = [
+        p.council ? '<span class="badge">Council</span>' : '',
+        p.swordmaster ? '<span class="badge">Swordmaster</span>' : '',
+        p.hasMentat ? '<span class="badge">Mentat</span>' : '',
+      ].filter(Boolean).join(' ');
+      return `<div class="${cls.join(' ')}" data-pidx="${p.idx}" style="--pc:${p.color}">
+        ${p.firstPlayer ? '<span class="pc-first">First Player</span>' : ''}
+        <div class="pc-top">
+          ${p.leader ? `<img class="pc-leader" src="${leaderImage(p.leader.id)}" alt="">` : ''}
+          <div class="pc-id">
+            <div class="pc-name"><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${p.isAI ? ' <span class="pc-ai">AI</span>' : ''}</div>
+            <div class="pc-lead">${esc(p.leader ? p.leader.name : '')}</div>
+          </div>
+          <div class="pc-vp">${p.vp}<small>VP</small></div>
+        </div>
+        <div class="pc-res">
+          ${resource('Solari', p.solari)} ${resource('Spice', p.spice)} ${resource('Water', p.water)}
+        </div>
+        <div class="pc-stats">
+          <span class="st">⚔ <b>${p.troopsInConflict}</b> conflict</span>
+          <span class="st">Garrison <b>${p.garrison}</b></span>
+          <span class="st">Agents <b>${p.agentsAvail}/${p.agentsTotal}</b></span>
+          <span class="st">Deck <b>${p.deck.length}</b></span>
+          <span class="st">Hand <b>${p.hand.length}</b></span>
+          <span class="st">Intrigue <b>${p.intrigue.length}</b></span>
+        </div>
+        <div class="pc-infl">${inf}</div>
+        ${badges ? `<div class="pc-badges">${badges}</div>` : ''}
+      </div>`;
+    }).join('');
+    $('#players').innerHTML = html;
+    $('#players').querySelectorAll('.pcard').forEach((el) => {
+      el.onclick = () => {
+        const p = S.players[+el.dataset.pidx];
+        inspect = { type: 'player', idx: p.idx };
+        renderInspector(S);
+      };
+    });
+  }
+
+  /* ---------- board components ---------- */
+  function spaceHTML(sp, ctx, style) {
+    const S = ctx.S, h = ctx.h, yourTurn = ctx.yourTurn, selDef = ctx.selDef;
+    const st = S.spaces[sp.id];
+    const valid = yourTurn && selDef && window.Game.canPlace(h, selDef, sp.id);
+    const cls = ['space', 't-' + sp.area];
+    if (valid) cls.push('valid');
+    if (st.agents.length && !valid) cls.push('busy');
+    if (st.voiceBlock != null) cls.push('barred');
+    const occ = st.agents.map((idx) =>
+      `<i class="sp-tok" style="background:${S.players[idx].color}" title="${esc(S.players[idx].name)}"></i>`).join('');
+    let flag = '';
+    if (D.CONTROL[sp.id]) {
+      const owner = Object.entries(S.control).find(([k, v]) => k === sp.id && v != null);
+      if (owner) {
+        const pl = S.players[owner[1]];
+        flag = `<span class="sp-flag" style="color:${pl.color}">⚑ ${esc(pl.name)}</span>`;
+      }
+    }
+    const bank = sp.maker && st.bonusSpice ? `<span class="sp-bank">✦ ${st.bonusSpice} banked</span>` : '';
+    const tags = [];
+    if (sp.combat) tags.push('<span class="tagchip combat">⚔ Combat</span>');
+    if (sp.maker) tags.push('<span class="tagchip maker">✦ Maker</span>');
+    if (sp.faction) tags.push(`<span class="tagchip" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>`);
+    if (sp.req) tags.push(`<span class="tagchip req">${sp.req === 'fremen2' ? '2 Fremen inf.' : 'once / game'}</span>`);
+    const stAttr = style ? ` style="${style}"` : '';
+    return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} title="${esc(sp.name)} — ${esc(spaceEffectText(sp))}">
+      <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')"></span>
+      ${spaceCostHTML(sp)}
+      ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
+      <span class="sp-body">
+        <span class="sp-name">${icon(sp.icon)} ${esc(sp.name)}</span>
+        <span class="sp-eff">${esc(spaceEffectText(sp))}</span>
+        ${tags.length ? `<span class="sp-tags">${tags.join('')}</span>` : ''}
+      </span>
+      ${flag}${bank}
+    </button>`;
+  }
+
+  function factionPanel(f, ctx) {
+    const S = ctx.S;
+    const spaces = D.SPACES.filter((s) => s.area === f);
+    const fac = D.FACTIONS[f];
+    const humanIdx = humanPlayer() ? humanPlayer().idx : -1;
+    const cells = [0, 1, 2, 3, 4].map((v) => {
+      const toks = S.players
+        .filter((p) => Math.min(4, p.influence[f]) === v)
+        .map((p) => `<i class="infl-tok${p.idx === humanIdx ? ' me' : ''}" style="background:${p.color}" title="${esc(p.name)}: ${p.influence[f]}"></i>`)
+        .join('');
+      const cls = ['infl-cell'];
+      if (v === 2) cls.push('vp');
+      if (v === 4) cls.push('ally');
+      return `<div class="${cls.join(' ')}" title="${v} influence">${v}<span class="infl-toks">${toks}</span></div>`;
+    }).join('');
+    return `<div class="faction f-${f}">
+      <div class="fac-head">
+        <span class="fac-emblem">${ICONS[f].sym}</span>
+        <span class="fac-name">${esc(fac.name)}</span>
+        <span class="fac-bonus">4◆ <b>${esc(bonusText(fac.bonus))}</b></span>
+      </div>
+      <div class="spaces">${spaces.map((s) => spaceHTML(s, ctx)).join('')}</div>
+      <div class="infl">${cells}</div>
+    </div>`;
+  }
+
+  function conflictHTML(S) {
+    const c = S.conflict;
+    if (!c) return '<div class="no-conflict">No active Conflict</div>';
+    const rewards = (c.rewards || []).map((r, i) =>
+      `<div class="reward"><div class="place">${['1st', '2nd', '3rd'][i] || 'Place'}</div><div class="rt">${esc(rewardText(r)) || '—'}</div></div>`).join('');
+    const strengths = S.players.filter((p) => p.troopsInConflict > 0 || p.combatSwords > 0).map((p) => {
+      const s = (p.troopsInConflict * 2) + (p.combatSwords || 0);
+      return `<span class="schip" style="border-color:${p.color}"><i class="dot" style="background:${p.color}"></i>${esc(p.name)} <b>${s}</b> <small>(${p.troopsInConflict}t${p.combatSwords ? ' +' + p.combatSwords : ''})</small></span>`;
+    }).join('');
+    return `<div class="conflict-card${S.phase === 'combat' ? ' combat' : ''}">
+      <div class="cc-art" data-conflict="1" title="View Conflict card">
+        <img src="${conflictImage(c)}" alt="${esc(c.name)}">
+        <span class="cc-lvl">${['', 'I', 'II', 'III'][c.level] || c.level}</span>
+      </div>
+      <div class="cc-main">
+        <div class="cc-name">${esc(c.name)} ${S.phase === 'combat' ? '<span class="badge gold">Combat</span>' : ''}</div>
+        <div class="cc-rewards">${rewards}</div>
+        <div class="cc-strengths">${strengths || '<span class="dim">No troops deployed to this Conflict yet.</span>'}</div>
+      </div>
+    </div>`;
+  }
+
+  function vpTrack(S) {
+    const humanIdx = humanPlayer() ? humanPlayer().idx : -1;
+    let rows = '';
+    for (let v = 12; v >= 0; v--) {
+      const toks = S.players.filter((p) => p.vp === v)
+        .map((p) => `<i class="vp-tok${p.idx === humanIdx ? ' me' : ''}" style="background:${p.color}" title="${esc(p.name)}"></i>`).join('');
+      rows += `<div class="vp-row${v === 10 ? ' goal' : ''}"><span class="n">${v}</span><span class="vp-toks">${toks}</span></div>`;
+    }
+    return rows;
+  }
+
+  function phaseList(S) {
+    const items = [
+      ['roundStart', '◐', 'Round Start'],
+      ['playerTurns', '☰', 'Player Turns'],
+      ['combat', '⚔', 'Combat'],
+      ['makers', '✦', 'Makers'],
+      ['recall', '↺', 'Recall'],
+    ];
+    return items.map(([k, sym, label]) =>
+      `<div class="phase-item${S.phase === k ? ' on' : ''}"><span class="pn">${sym}</span>${label}</div>`).join('');
+  }
+
+  function renderBoard(S) {
+    const h = humanPlayer();
+    const yourTurn = isYourTurn();
+    const selDef = (selectedUid && h) ? (() => {
+      const c = h.hand.find((x) => x.uid === selectedUid);
+      return c ? cardDef(c) : null;
+    })() : null;
+    const ctx = { S, h, yourTurn, selDef };
+
+    const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
+
+    const council = D.SPACES.filter((s) => s.area === 'landsraad');
+    const choam = D.SPACES.filter((s) => s.area === 'choam');
+    const byId = (id) => D.SPACES.find((s) => s.id === id);
+
+    const councilHTML = council.map((s) => spaceHTML(s, ctx)).join('');
+    const choamHTML = choam.map((s) => spaceHTML(s, ctx)).join('');
+
+    const worm = `<svg class="worm" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 40c14-18 30-24 46-14s22 26 40 18 22-22 30-24"/><path d="M4 50c16-14 28-18 42-10s24 20 40 14 24-16 32-18" opacity=".5"/></svg>`;
+
+    const mapHTML = `
+      <div class="terrain" style="grid-column:1 / span 2;grid-row:1">${worm}<span class="dim" style="position:absolute;left:8px;bottom:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase">Deep Desert</span></div>
+      <div style="grid-column:3;grid-row:1">${spaceHTML(byId('carthag'), ctx)}</div>
+      <div style="grid-column:4;grid-row:1">${spaceHTML(byId('arrakeen'), ctx)}</div>
+      <div style="grid-column:1;grid-row:2">${spaceHTML(byId('sietch'), ctx)}</div>
+      <div style="grid-column:2;grid-row:2">${spaceHTML(byId('research'), ctx)}</div>
+      <div style="grid-column:3;grid-row:2">${spaceHTML(byId('hagga'), ctx)}</div>
+      <div style="grid-column:4;grid-row:2">${spaceHTML(byId('imperial-basin'), ctx)}</div>
+      <div style="grid-column:1;grid-row:3">${spaceHTML(byId('great-flat'), ctx)}</div>
+      <div class="conflict-slot">${conflictHTML(S)}</div>`;
+
+    $('#board').innerHTML = `
+      <div class="board">
+        <div class="rail">${rail}</div>
+        <div class="field">
+          <section class="zone zone-council">
+            <div class="zone-head"><h3>Landsraad Council</h3><span class="zh-sub zh-accent">Influence &amp; offices</span></div>
+            <div class="spaces">${councilHTML}</div>
+          </section>
+          <section class="zone zone-map">
+            <div class="zone-head"><h3>Arrakis</h3><span class="zh-sub">Send Agents · Harvest spice</span></div>
+            <div class="map-inner"><div class="map-grid">${mapHTML}</div></div>
+          </section>
+          <div class="field-side">
+            <section class="zone zone-choam">
+              <div class="zone-head"><h3>CHOAM</h3></div>
+              <div class="spaces">${choamHTML}</div>
+            </section>
+            <section class="zone zone-vp">
+              <div class="zone-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div>
+              <div class="track">${vpTrack(S)}</div>
+            </section>
+            <section class="zone zone-phase">
+              <div class="zone-head"><h3>Round</h3></div>
+              <div class="phase-list">${phaseList(S)}</div>
+            </section>
+          </div>
+        </div>
+      </div>`;
+
+    $('#board').querySelectorAll('.space').forEach((el) => {
+      el.onclick = () => onSpaceClick(el.dataset.space);
+    });
+    const cc = $('#board').querySelector('.cc-art');
+    if (cc) cc.onclick = () => { if (S.conflict) openCardModal({ type: 'conflict', data: S.conflict }); };
+  }
+
+  function renderRow(S) {
+    $('#row').innerHTML = S.imperiumRow.map((c) => {
+      const def = cardDef(c);
+      return `<div class="icard" data-card="${esc(def.id)}" title="${esc(def.name)}">
+        ${imgTag(cardImage(def), def.name)}
+        <span class="cost">${def.cost}</span>
+        <div class="cn">${esc(def.name)}</div>
+        <div class="ic">${icons(def.icons)}</div>
+      </div>`;
+    }).join('') || '<span class="dim">The Imperium deck is empty.</span>';
+    $('#row').querySelectorAll('.icard').forEach((el) => {
+      el.onclick = () => { inspect = { type: 'card', id: el.dataset.card }; renderInspector(S); };
+    });
+  }
+
+  function renderHand(S) {
+    const h = humanPlayer();
+    if (!h) { $('#handbar').innerHTML = ''; return; }
+    const yourTurn = isYourTurn();
+    let cards = h.hand.map((c) => {
+      const def = cardDef(c);
+      const hasAgentOption = (def.icons && def.icons.length) || cardHasKwisatz(def);
+      const canPlay = yourTurn && hasAgentOption && (h.agentsAvail > 0 || cardHasKwisatz(def));
+      return `<div class="hcard${selectedUid === c.uid ? ' sel' : ''}${canPlay ? '' : ' noplay'}" data-uid="${esc(c.uid)}" title="${esc(def.name)}">
+        ${imgTag(cardImage(def), def.name)}
+        <div class="cn">${esc(def.name)}</div>
+        <div class="ic">${icons(def.icons)}</div>
+      </div>`;
+    }).join('') || '<span class="dim">No cards in hand.</span>';
+
+    const plotCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && c.type === 'plot');
+    const combatCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && (c.type === 'combat' || c.type === 'combo'));
+    const endCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && c.type === 'endgame');
+
+    let actions = '';
+    if (yourTurn) {
+      actions += `<button class="btn-primary" data-act="reveal">Take Reveal Turn</button>`;
+      actions += `<button data-act="intrigue" ${plotCards.length ? '' : 'disabled'}>Play Plot Intrigue (${plotCards.length})</button>`;
+    }
+    actions += `<button data-act="help">Rules</button>`;
+    if (busy) actions += '<span class="dim">Resolving…</span>';
+
+    let hint = '';
+    if (S.over) hint = 'The game has ended.';
+    else if (S.phase === 'combat') hint = 'Combat phase — play Combat Intrigue when prompted.';
+    else if (!yourTurn) hint = `Waiting for ${esc(S.players[S.current] ? S.players[S.current].name : 'other players')}…`;
+    else if (h.agentsAvail <= 0 && !h.hand.some((c) => cardHasKwisatz(cardDef(c)))) hint = 'You have no Agents left — take your Reveal turn.';
+    else if (selectedUid) hint = 'Now click a highlighted board space to send your Agent, or click the card again to deselect.';
+    else hint = "Select a card in your hand, then choose a space on the board. Playing the Signet Ring card activates your Leader's Signet ability.";
+
+    $('#handbar').innerHTML = `
+      <div class="hint">${esc(promptText || hint)}</div>
+      <div class="hrow">${cards}</div>
+      <div class="actions">
+        ${actions}
+        <span class="intr-summary">Intrigue — Plot: <b>${plotCards.length}</b>, Combat: <b>${combatCards.length}</b>, Endgame: <b>${endCards.length}</b></span>
+      </div>`;
+    $('#handbar').querySelectorAll('.hcard').forEach((el) => {
+      el.onclick = () => onCardClick(el.dataset.uid);
+    });
+    const a = (name) => $('#handbar').querySelector(`[data-act="${name}"]`);
+    if (a('reveal')) a('reveal').onclick = onReveal;
+    if (a('intrigue')) a('intrigue').onclick = () => openPlotIntrigue(plotCards);
+    if (a('help')) a('help').onclick = showHelp;
+  }
+
+  function renderInspector(S) {
+    const h = humanPlayer();
+    let html = '';
+    if (inspect && inspect.type === 'card') {
+      const def = D.CARDS.find((c) => c.id === inspect.id);
+      if (def) {
+        html = `<div class="inspector-card">
+          ${imgTag(cardImage(def), def.name, 'large')}
+          <div class="ititle">${esc(def.name)}</div>
+          <div class="itext">
+            <div>${icons(def.icons)} ${def.faction ? `<span class="tag">${esc(D.FACTIONS[def.faction] ? D.FACTIONS[def.faction].name : def.faction)}</span>` : ''}</div>
+            <div>Cost: <b>${def.cost}</b> Persuasion · Copies: ${def.copies || 1}${def.kind !== 'imperium' ? ' · ' + esc(def.kind) : ''}</div>
+            <div><b>Agent:</b> ${def.agent && def.agent.length ? effList(def.agent) : '—'}</div>
+            <div><b>Reveal:</b> ${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</div>
+            ${def.acquire && def.acquire.length ? `<div><b>Acquire:</b> ${effList(def.acquire)}</div>` : ''}
+          </div>
+        </div>`;
+      }
+    } else if (inspect && inspect.type === 'space') {
+      const sp = spaceDef(inspect.id);
+      if (sp) {
+        const st = S.spaces[sp.id];
+        html = `<div class="ihead">${icon(sp.icon)}<span class="ititle">${esc(sp.name)}</span></div>
+          <div class="itext">
+            <div>${esc(AREA_LABEL[sp.area] || sp.area)}</div>
+            <div>Cost: <b>${esc(spaceCostText(sp) || 'none')}</b></div>
+            <div><b>Effect:</b> ${esc(spaceEffectText(sp))}</div>
+            ${sp.faction ? `<div><b>Influence:</b> +1 ${esc(D.FACTIONS[sp.faction].name)}</div>` : ''}
+            ${sp.combat ? '<div><b>Combat space:</b> you may deploy troops here.</div>' : ''}
+            ${sp.maker ? `<div><b>Maker:</b> banked spice +${st.bonusSpice}. Unoccupied makers accumulate +1 spice each round.</div>` : ''}
+            ${sp.req ? `<div><b>Requirement:</b> ${esc(sp.req)}</div>` : ''}
+            ${sp.control ? `<div><b>Control:</b> ${esc(D.CONTROL[sp.id] ? D.CONTROL[sp.id].name : sp.control)}</div>` : ''}
+          </div>`;
+      }
+    } else if (inspect && inspect.type === 'player') {
+      const p = S.players[inspect.idx];
+      html = `<div class="ihead"><i class="dot" style="background:${p.color}"></i><span class="ititle">${esc(p.name)}</span></div>
+        <div class="itext">
+          <div><b>Leader:</b> ${esc(p.leader ? p.leader.name : '')}</div>
+          <div><b>Ability:</b> ${esc(p.leader ? p.leader.ability : '')}</div>
+          <div><b>Signet:</b> ${esc(p.leader ? p.leader.signet : '')}</div>
+          <div>Influence: ${FACTIONS.map((f) => `${FACTION_SHORT[f]} ${p.influence[f]}`).join(' · ')}</div>
+          <div>Alliances: ${FACTIONS.filter((f) => p.alliance[f] === p.idx).map((f) => D.FACTIONS[f].name).join(', ') || 'none'}</div>
+        </div>`;
+    } else if (inspect && inspect.type === 'leader') {
+      const l = D.LEADERS.find((x) => x.id === inspect.id);
+      if (l) {
+        html = `<div class="inspector-card">
+          ${imgTag(leaderImage(l.id), l.name, 'large')}
+          <div class="ititle">${esc(l.name)}</div>
+          <div class="itext">
+            <div><b>House:</b> ${esc(l.house)}</div>
+            <div><b>Ability:</b> ${esc(l.ability)}</div>
+            <div><b>Signet:</b> ${esc(l.signet)}</div>
+            <div>Complexity: ${'◆'.repeat(l.complexity)}</div>
+          </div>
+        </div>`;
+      }
+    } else if (inspect && inspect.type === 'intrigue') {
+      const c = D.INTRIGUES.find((x) => x.id === inspect.id);
+      if (c) {
+        html = `<div class="inspector-card">
+          ${imgTag(intrigueImage(c.id), c.name, 'large')}
+          <div class="ititle">${esc(c.name)}</div>
+          <div class="itext"><div><b>Type:</b> ${esc(c.type)}</div><div>${esc(c.text)}</div></div>
+        </div>`;
+      }
+    } else if (inspect && inspect.type === 'conflict') {
+      const c = S.conflict;
+      if (c) {
+        html = `<div class="inspector-card">
+          ${imgTag(conflictImage(c), c.name, 'large')}
+          <div class="ititle">${esc(c.name)}</div>
+          <div class="itext">
+            <div><b>Level:</b> ${['', 'I', 'II', 'III'][c.level] || c.level}</div>
+            ${(c.rewards || []).map((r, i) => `<div>${['1st', '2nd', '3rd'][i]} place: ${esc(rewardText(r))}</div>`).join('')}
+          </div>
+        </div>`;
+      }
+    } else {
+      const L = h ? h.leader : null;
+      const plots = h ? h.intrigue.length : 0;
+      html = `<div class="ihead"><span class="ititle">${esc(h ? h.name : '')}${L ? ` — ${esc(L.name)}` : ''}</span></div>
+        <div class="itext">
+          ${L ? `<div><b>Ability:</b> ${esc(L.ability)}</div><div><b>Signet:</b> ${esc(L.signet)}</div>` : ''}
+          <div>Intrigue cards held: ${plots}. Select a card or board space for details.</div>
+        </div>`;
+      if (h && h.intrigue.length) {
+        html += '<div class="intr-list">' + h.intrigue.map((id) => {
+          const c = D.INTRIGUES.find((x) => x.id === id);
+          if (!c) return '';
+          return `<button class="intr-item" data-intrigue="${esc(c.id)}"><b>${esc(c.name)} <span class="tag">${esc(c.type)}</span></b><div>${esc(c.text)}</div></button>`;
+        }).join('') + '</div>';
+      }
+      if (L) {
+        html += `<button class="intr-item" data-leader="${esc(L.id)}" style="margin-top:8px"><b>${esc(L.name)} <span class="tag">Leader</span></b><div>${esc(L.signet)}</div></button>`;
+      }
+    }
+    $('#inspector').innerHTML = html;
+    $('#inspector').querySelectorAll('[data-intrigue]').forEach((b) => {
+      b.onclick = () => { inspect = { type: 'intrigue', id: b.dataset.intrigue }; renderInspector(S); };
+    });
+    $('#inspector').querySelectorAll('[data-leader]').forEach((b) => {
+      b.onclick = () => { inspect = { type: 'leader', id: b.dataset.leader }; renderInspector(S); };
+    });
+  }
+
+  function renderLog(S) {
+    const el = $('#log');
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    el.innerHTML = S.log.map((e) => `<div class="entry ${esc(e.cls)}">${esc(e.msg)}</div>`).join('');
+    if (nearBottom) el.scrollTop = el.scrollHeight;
+  }
+
+  function renderPrompt() {
+    const el = $('#handbar .hint');
+    if (el && promptText) el.textContent = promptText;
+  }
+
+  /* ---------------- interactions ---------------- */
+  function onCardClick(uid) {
+    const S = window.Game.getState();
+    const h = humanPlayer();
+    if (!h) return;
+    const card = h.hand.find((c) => c.uid === uid);
+    if (!card) return;
+    inspect = { type: 'card', id: card.id };
+    if (!isYourTurn()) { renderInspector(S); return; }
+    if (selectedUid === uid) selectedUid = null;
+    else {
+      const def = cardDef(card);
+      const kw = cardHasKwisatz(def);
+      if ((!def.icons || !def.icons.length) && !kw) {
+        window.UI.toast('That card has no Agent icon, so it can only be used during your Reveal turn.');
+        selectedUid = null;
+      } else if (h.agentsAvail <= 0 && !kw) {
+        window.UI.toast('You have no Agents left. Take your Reveal turn.');
+        selectedUid = null;
+      } else {
+        selectedUid = uid;
+      }
+    }
+    render();
+  }
+
+  async function onSpaceClick(spaceId) {
+    const S = window.Game.getState();
+    const h = humanPlayer();
+    inspect = { type: 'space', id: spaceId };
+    const sp = spaceDef(spaceId);
+    if (!isYourTurn() || busy || !h) { renderInspector(S); return; }
+    if (!selectedUid) { window.UI.toast('Select a card from your hand first.'); renderInspector(S); return; }
+    const card = h.hand.find((c) => c.uid === selectedUid);
+    if (!card) { selectedUid = null; render(); return; }
+    const def = cardDef(card);
+    if (!window.Game.canPlace(h, def, spaceId)) {
+      window.UI.toast(`Cannot send an Agent to ${sp.name} with ${def.name}.`);
+      renderInspector(S);
+      return;
+    }
+    busy = true;
+    render();
+    try {
+      await window.Game.playAgent(card.uid, spaceId);
+      selectedUid = null;
+    } catch (err) {
+      console.error(err);
+      window.UI.toast('Error: ' + err.message);
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  async function onReveal() {
+    if (!isYourTurn() || busy) return;
+    const h = humanPlayer();
+    if (!h) return;
+    busy = true;
+    selectedUid = null;
+    render();
+    try {
+      await window.Game.takeReveal();
+    } catch (err) {
+      console.error(err);
+      window.UI.toast('Error: ' + err.message);
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  function openPlotIntrigue(plotCards) {
+    if (!plotCards.length) { window.UI.toast('No Plot Intrigue cards.'); return; }
+    const options = plotCards.map((c) => ({
+      label: `${imgTag(intrigueImage(c.id), c.name, 'modal-img')} <b>${esc(c.name)}</b>`,
+      sub: esc(c.text),
+      value: c.id,
+    }));
+    options.push({ label: 'Cancel', value: null });
+    uiChoose('Play a Plot Intrigue', options).then(async (id) => {
+      if (!id) return;
+      busy = true; render();
+      try { await window.Game.playIntrigue(id); }
+      catch (err) { console.error(err); window.UI.toast('Error: ' + err.message); }
+      finally { busy = false; render(); }
+    });
+  }
+
+  function showHelp() {
+    openModal(`<h3>How to Play</h3>
+      <div class="help">
+      <p><b>Goal:</b> first to 10 Victory Points (VP) wins. The game also ends after the Conflict deck is empty (10 rounds). Tiebreak: most spice, then Solari, then water, then troops in garrison.</p>
+      <p><b>Round:</b> Round Start (reveal Conflict, draw to 5) → Player Turns → Combat → Makers → Recall.</p>
+      <p><b>Agent turn:</b> play one card from your hand and send an Agent to a board space whose icon matches one of the card’s icons. Pay the space’s cost, resolve the space, then the card’s Agent effect. Combat spaces let you deploy troops recruited this turn plus up to 2 from your garrison.</p>
+      <p><b>Reveal turn:</b> when you have no Agents left (or choose to stop), reveal all remaining cards, resolve their Reveal effects, then spend Persuasion to acquire cards from the Imperium Row, Arrakis Liaison or The Spice Must Flow. Purchases go to your discard pile. Then set your combat strength and discard all played cards.</p>
+      <p><b>Combat:</b> strength = 2 per troop in the Conflict + bonus strength from cards. Highest wins; ties take the lower place’s reward. Third place is only rewarded in 4-player games. Troops return to your supply after Combat.</p>
+      <p><b>Influence:</b> reaching 2 Influence with a Faction gains 1 VP; reaching 4 gains that Faction’s bonus and the Alliance token (+1 VP). Bonus: Emperor +2 troops, Guild +3 Solari, Bene Gesserit +1 Intrigue, Fremen +1 water.</p>
+      <p><b>Makers:</b> unoccupied Maker spaces bank +1 spice each round; the next player to harvest there gains the banked spice too.</p>
+      <p><b>Control spaces:</b> win a Conflict that grants control of Arrakeen, Carthag or the Imperial Basin. While you control one, gain its bonus whenever any player sends an Agent there.</p>
+      <p><b>Intrigue:</b> Plot cards can be played during your turn; Combat cards during Combat; Endgame cards at the end.</p>
+      </div>
+      <button class="opt" data-val="close">Close</button>`);
+    modalButtons(() => closeModal());
+  }
+
+  /* ---------------- start screen ---------------- */
+  let chosenLeader = 'paul';
+  let chosenCount = 4;
+
+  function initStart() {
+    const gallery = $('#leaderGallery');
+    gallery.innerHTML = D.LEADERS.map((l) =>
+      `<button type="button" class="leader-chip" data-id="${l.id}">
+        <img src="${leaderImage(l.id)}" alt="${esc(l.name)}">
+        <span class="lc-name">${esc(l.name)}<br><span class="lc-house">${esc(l.house)}</span></span>
+      </button>`).join('');
+    gallery.querySelectorAll('.leader-chip').forEach((b) => {
+      b.onclick = () => selectLeader(b.dataset.id);
+    });
+
+    $('#playerCount').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        chosenCount = parseInt(b.dataset.count, 10);
+        $('#playerCount').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      };
+    });
+
+    selectLeader(chosenLeader);
+    $('#startBtn').onclick = startGame;
+  }
+
+  function selectLeader(id) {
+    chosenLeader = id;
+    $('#leaderGallery').querySelectorAll('.leader-chip').forEach((b) => {
+      b.classList.toggle('on', b.dataset.id === id);
+    });
+    const l = D.LEADERS.find((x) => x.id === id);
+    if (!l) return;
+    $('#leaderInfo').innerHTML = `
+      <div class="ld-name">${esc(l.name)}</div>
+      <div class="ld-house">${esc(l.house)} · <span class="ld-complex">${'◆'.repeat(l.complexity)}</span></div>
+      <div class="ld-row"><b>Ability:</b> ${esc(l.ability)}</div>
+      <div class="ld-row"><b>Signet:</b> ${esc(l.signet)}</div>`;
+  }
+
+  async function startGame() {
+    const count = chosenCount;
+    const chosen = chosenLeader;
+    let baronChoices = null;
+    if (chosen === 'baron') {
+      const factionOpts = FACTIONS.map((f) => ({ label: `${D.FACTIONS[f].name}`, value: f }));
+      const first = await uiChoose('Baron Masterstroke — choose your first secret Faction', factionOpts);
+      const second = await uiChoose('Baron Masterstroke — choose your second secret Faction',
+        factionOpts.filter((o) => o.value !== first));
+      baronChoices = [first, second];
+    }
+    const leaders = [chosen];
+    const pool = D.LEADERS.filter((l) => l.id !== chosen).map((l) => l.id);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    for (let i = 1; i < count; i++) leaders.push(pool[i - 1]);
+    const names = ['You'];
+    for (let i = 1; i < count; i++) names.push('AI ' + i);
+    const isAI = names.map((_, i) => i !== 0);
+    $('#start').hidden = true;
+    $('#game').hidden = false;
+    selectedUid = null; inspect = null; busy = false; promptText = '';
+    window.Game.start({ playerCount: count, names, isAI, leaders, baronChoices }).catch((err) => {
+      console.error(err);
+      window.UI.toast('Startup error: ' + err.message);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initStart);
+  if (document.readyState !== 'loading') initStart();
+})();
