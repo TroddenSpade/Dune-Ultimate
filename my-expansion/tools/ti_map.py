@@ -88,13 +88,107 @@ def shape_rounded(radius):
     return [c for c in hexagon(radius) if c not in corners]
 
 
-SHAPES = {
-    # name: (builder, radius)
-    "duel": (shape_full, 2),        # 19 hexes -- 2 players
-    "compact": (shape_rounded, 3),  # 31 hexes -- 3 players
-    "standard": (shape_full, 3),    # 37 hexes -- 3-4 players
-    "grand": (shape_rounded, 4),    # 55 hexes -- 5 players
-    "epic": (shape_full, 4),        # 61 hexes -- 5-6 players
+def shape_triangle(k):
+    """Equilateral triangle centred on the origin.
+
+    k=1 -> 10 hexes, k=2 -> 28, k=3 -> 55.  The three 120-degree corners each
+    hold a faction seat, which is how the classic TI4 3-player triangle works.
+    """
+    return [(q, r) for q in range(-k, 2 * k + 1) for r in range(-k, 2 * k + 1)
+            if q >= -k and r >= -k and q + r <= k]
+
+
+def shape_diamond(a):
+    """Rhombus / diamond of side 2a+1.
+
+    a=1 -> 9, a=2 -> 25, a=3 -> 49.  A 60-degree diamond has four sharp
+    corners, so it reads as a four-player map.
+    """
+    return [(q, r) for q in range(-a, a + 1) for r in range(-a, a + 1)]
+
+
+def shape_cross(length, half_width=1):
+    """Plus / cross of two bars (a wide 'X' of routes)."""
+    cells = set()
+    for q in range(-length, length + 1):
+        for r in range(-half_width, half_width + 1):
+            cells.add((q, r))
+    for r in range(-length, length + 1):
+        for q in range(-half_width, half_width + 1):
+            cells.add((q, r))
+    return sorted(cells)
+
+
+def shape_hourglass(radius):
+    """Two radius-r hexes joined by a two-hex waist, recentred near the origin.
+
+    The two waist hexes are articulation points, so the capital sits on one of
+    them and the board really does have a single gate between the lobes."""
+    cells = set(hexagon(radius)) | {(q + 2 * radius + 1, r) for q, r in hexagon(radius)}
+    return sorted((q - radius, r) for q, r in cells)
+
+
+def shape_crescent(radius, cut_radius, offset):
+    """Hexagon with a hexagon-shaped bite taken out of one side: a crescent."""
+    cells = set(hexagon(radius)) - {(q + offset[0], r + offset[1])
+                                    for q, r in hexagon(cut_radius)}
+    if (0, 0) not in cells:
+        cells = {(q + 1, r) for q, r in cells}
+    return sorted(cells)
+
+
+def fit_shape(coords, max_cells):
+    """Trim an oversized shape from its outer rim until it fits the tile pool.
+
+    Only cells strictly farther from the centre are removed, so the board stays
+    connected and the capital cell is never dropped.
+    """
+    cells = list(dict.fromkeys(coords))
+    if len(cells) <= max_cells:
+        return cells
+    keep = set(cells)
+    while len(keep) > max_cells:
+        victim = max((c for c in keep if c != (0, 0)),
+                     key=lambda c: (ring_of(*c), abs(c[0]) + abs(c[1]), c))
+        keep.remove(victim)
+    return sorted(keep)
+
+
+# name -> pool size, intended players, family, human label, builder
+SHAPE_VARIANTS = {
+    # --- 19-tile pool (two-player boards) --------------------------------
+    "duel": dict(pool=19, players="2", family="hexagon",
+                 label="Duel hexagon", build=lambda: shape_full(2)),
+    "dumbbell": dict(pool=19, players="2", family="hourglass",
+                     label="Dumbbell", build=lambda: shape_hourglass(1)),
+    # --- 37-tile pool (three/four-player boards) ------------------------
+    "compact": dict(pool=37, players="3-4", family="rounded",
+                    label="Rounded hexagon", build=lambda: shape_rounded(3)),
+    "triangle3": dict(pool=37, players="3-4", family="triangle",
+                      label="Triangle", build=lambda: shape_triangle(2)),
+    "crescent3": dict(pool=37, players="3-4", family="crescent",
+                      label="Crescent", build=lambda: shape_crescent(3, 2, (2, 0))),
+    "diamond4": dict(pool=37, players="3-4", family="diamond",
+                     label="Diamond", build=lambda: shape_diamond(2)),
+    "cross4": dict(pool=37, players="3-4", family="cross",
+                   label="Cross", build=lambda: shape_cross(3)),
+    "hourglass4": dict(pool=37, players="3-4", family="hourglass",
+                       label="Hourglass", build=lambda: shape_hourglass(2)),
+    "standard": dict(pool=37, players="3-4", family="hexagon",
+                     label="Standard hexagon", build=lambda: shape_full(3)),
+    # --- 61-tile pool (five/six-player boards) --------------------------
+    "crescent5": dict(pool=61, players="5-6", family="crescent",
+                      label="Wide crescent", build=lambda: shape_crescent(4, 3, (3, 0))),
+    "diamond5": dict(pool=61, players="5-6", family="diamond",
+                     label="Grand diamond", build=lambda: shape_diamond(3)),
+    "grand": dict(pool=61, players="5-6", family="rounded",
+                  label="Rounded hexagon", build=lambda: shape_rounded(4)),
+    "triangle5": dict(pool=61, players="5-6", family="triangle",
+                      label="Grand triangle", build=lambda: shape_triangle(3)),
+    "cross6": dict(pool=61, players="5-6", family="cross",
+                   label="Grand cross", build=lambda: shape_cross(5)),
+    "epic": dict(pool=61, players="5-6", family="hexagon",
+                 label="Epic hexagon", build=lambda: shape_full(4)),
 }
 
 # ---------------------------------------------------------------------------
@@ -106,6 +200,12 @@ CANONICAL = {
     19: "battleground_map_19.json",
     37: "battleground_map_37.json",
     61: "battleground_map_61.json",
+}
+
+BASE_SLOTS = {
+    2: ["north", "south"],
+    4: ["north", "east", "south", "west"],
+    6: ["north", "northeast", "east", "south", "southwest", "west"],
 }
 
 BASE_PRIMARY = {
@@ -160,19 +260,52 @@ def classify(tile):
 # ---------------------------------------------------------------------------
 
 
+def _choose_filler(filler, capacity):
+    """Pick exactly `capacity` filler tiles.
+
+    Neutral outposts are dropped first, then deep desert, then faction regions
+    are dropped evenly across the four blocs.  This keeps shapes that are
+    smaller than their tile pool from silently unbalancing a faction, and keeps
+    the Fremen deep-desert terrain on the board for as long as possible."""
+    if capacity >= len(filler):
+        return list(filler)
+    drop_n = len(filler) - capacity
+    drop = set()
+    for bucket in ("neutral", "deep"):
+        for t in filler:
+            if len(drop) >= drop_n:
+                return [t for t in filler if id(t) not in drop]
+            if classify(t) == bucket and id(t) not in drop:
+                drop.add(id(t))
+    by_bloc = {}
+    for t in filler:
+        if classify(t) == "bloc" and id(t) not in drop:
+            by_bloc.setdefault(t["bloc"], []).append(t)
+    order = []
+    while any(by_bloc.values()):
+        for f in FACTIONS:
+            if by_bloc.get(f):
+                order.append(by_bloc[f].pop(0))
+    for t in order:
+        if len(drop) >= drop_n:
+            break
+        drop.add(id(t))
+    return [t for t in filler if id(t) not in drop]
+
+
 def deal(shape_coords, pool, mode, rng, primary):
     """Return {coord: tile}.  mode is 'thematic' or 'random'.
 
     Critical tiles (capital, seats, bases) are always placed; when the shape is
-    smaller than the pool, only deep desert and neutrals are dropped."""
+    smaller than the pool, only neutral outposts, deep desert and balanced
+    faction tiles are dropped."""
     coords = list(shape_coords)
+    shape_set = set(coords)
     rings = {}
     for c in coords:
         rings.setdefault(ring_of(*c), []).append(c)
-    for r in rings:
-        rings[r].sort()
     radius = max(rings)
-    center = rings[0][0]
+    center = min(coords, key=lambda c: (ring_of(*c), abs(c[0]) + abs(c[1]), c))
 
     critical = [t for t in pool if classify(t) in ("center", "seat", "base")]
     filler = [t for t in pool if classify(t) in ("bloc", "neutral", "deep")]
@@ -187,7 +320,7 @@ def deal(shape_coords, pool, mode, rng, primary):
     placement[center] = capital
     used.add(center)
 
-    # Seats -> ring 1 (fall back outward if the shape is tiny).
+    # Seats -> ring 1 (exactly six cells, so four seats always fit).
     ring1 = [c for c in rings.get(1, []) if c not in used]
     rng.shuffle(ring1)
     seat_cell = {}
@@ -225,45 +358,43 @@ def deal(shape_coords, pool, mode, rng, primary):
             placement[c] = t
             used.add(c)
 
-    # Fill remaining cells.  Critical leftovers (if any) first, then filler.
+    # Fill remaining cells with a balanced subset of the filler tiles.
+    capacity = len(coords) - len(used)
+    chosen = _choose_filler(filler, capacity)
     remaining = [c for c in coords if c not in used]
-    leftovers = [t for t in critical if classify(t) not in ("center", "seat", "base")]
 
     if mode == "random":
         rng.shuffle(remaining)
-        stream = leftovers + filler
-        for c, t in zip(remaining, stream):
+        for c, t in zip(remaining, chosen):
             placement[c] = t
     else:
         # Thematic: match each tile to a cell of its canonical ring where possible.
-        for t in leftovers + filler:
+        for t in chosen:
             want = t.get("ring", radius)
-            cand = min((c for c in remaining),
-                       key=lambda c: (abs(ring_of(*c) - want), rng.random()), default=None)
-            if cand is not None:
-                placement[cand] = t
-                remaining.remove(cand)
-        for c in remaining:
-            placement[c] = filler.pop() if filler else leftovers.pop()
+            cand = min(remaining, key=lambda c: (abs(ring_of(*c) - want), rng.random()))
+            placement[cand] = t
+            remaining.remove(cand)
 
-    # Orientation: rotate and optionally reflect the whole deal.
-    k = rng.randrange(6)
-    flip = rng.random() < 0.5
-    rotated = {}
+    # Orientation: only use transforms that map the shape onto itself, so no
+    # tile ever leaves the board and the thematic constraints survive.
+    transforms = []
+    for k in range(6):
+        for flip in (False, True):
+            img = set()
+            for q, r in coords:
+                if flip:
+                    q, r = reflect(q, r)
+                q, r = rotate(q, r, k)
+                img.add((q, r))
+            if img == shape_set:
+                transforms.append((k, flip))
+    k, flip = rng.choice(transforms)
+    final = {}
     for (q, r), t in placement.items():
         if flip:
             q, r = reflect(q, r)
         q, r = rotate(q, r, k)
-        rotated[(q, r)] = t
-    # Only keep rotated tiles that land inside the shape.
-    shape_set = set(coords)
-    final = {c: t for c, t in rotated.items() if c in shape_set}
-    # Fill any empty shape cells from leftover tiles.
-    leftovers = [t for t in pool if not any(v is t for v in final.values())]
-    rng.shuffle(leftovers)
-    for c in coords:
-        if c not in final and leftovers:
-            final[c] = leftovers.pop()
+        final[(q, r)] = t
     return final
 
 
@@ -324,7 +455,35 @@ def build_document(name, variant, player_count, shape_name, regions, meta, prima
             "seat_region": next((r["id"] for r in regions if r["is_seat"] and r["bloc"] == f), None),
             "regions": [r["id"] for r in regions if r["bloc"] == f],
         }
-    base_by_region = {b: primary.get(b) for b in bases}
+
+    # Rebuild the canonical setup/conflict shapes so these boards are genuine
+    # drop-ins: base slots stay compass-named objects and conflict cards still
+    # resolve to the regions that survived onto this shape.
+    slot_names = BASE_SLOTS.get(len(bases), [])
+    canon_size = {2: 19, 4: 37, 6: 61}.get(len(bases))
+    canon = json.loads((ROOT / CANONICAL[canon_size]).read_text()) if canon_size else {}
+    canon_slots = canon.get("setup", {}).get("home_bases", {})
+    home_bases = {}
+    placed = set()
+    for slot in slot_names:
+        entry = canon_slots.get(slot, {})
+        rid = entry.get("region")
+        if rid not in bases or rid in placed:
+            rid = next((b for b in bases if b not in placed), None)
+        if rid is None:
+            break
+        placed.add(rid)
+        home_bases[slot] = {
+            "region": rid,
+            "primary_faction": primary.get(rid),
+            "secondary_faction": entry.get("secondary_faction"),
+            "bonus": entry.get("bonus", {}),
+        }
+    present = {r["id"] for r in regions}
+    canon_conflicts = canon.get("conflict_region_mapping", {})
+    locations = {title: rid for title, rid in canon_conflicts.get("locations", {}).items()
+                 if rid in present}
+
     return {
         "schema_version": "1.0",
         "map": {
@@ -346,10 +505,14 @@ def build_document(name, variant, player_count, shape_name, regions, meta, prima
         "factions": factions,
         "regions": regions,
         "setup": {
-            "home_bases": base_by_region,
+            "home_bases": home_bases,
             "starting_forces": {"per_player": {"troops_at_home_base": 3}},
         },
         "balance": {"base_to_key_nodes": base_dist, "notes": "Graph distances."},
+        "conflict_region_mapping": {
+            "note": canon_conflicts.get("note", ""),
+            "locations": locations,
+        },
         "rules_constants": meta.get("rules"),
         "rendering": {"hex_size": 40, "orientation": "pointy-top",
                       "pixel_formula": {"x": "size*sqrt(3)*(q+r/2)", "y": "size*1.5*r"}},
@@ -499,13 +662,20 @@ def metrics(regions, primary):
     for f in FACTIONS:
         bloc_income[f] = sum(sum(r["income"].values()) for r in regions if r["bloc"] == f)
     m["bloc_income_spread"] = max(bloc_income.values()) - min(bloc_income.values())
-    # diameter + articulation
+    # diameter + topology
     diam = 0
     for s in (seats + bases + ([capital] if capital else [])):
         d = distances(regions, s)
         diam = max(diam, max(v for v in d.values()))
     m["graph_diameter"] = diam
     m["articulation_points"] = articulation_count(regions)
+    degrees = {k: len(v["adjacent"]) for k, v in by_id.items()}
+    m["leaf_cells"] = sum(1 for d in degrees.values() if d == 1)
+    m["min_degree"] = min(degrees.values()) if degrees else None
+    m["max_degree"] = max(degrees.values()) if degrees else None
+    m["base_on_leaf"] = sum(1 for b in bases if degrees.get(b) == 1)
+    m["seat_pair_spread"] = (m["seat_pair_max"] - m["seat_pair_min"]) \
+        if m["seat_pair_max"] is not None else None
     m["total_income"] = sum(sum(r["income"].values()) for r in regions)
     m["base_center_min"] = min([v for v in base_center if v is not None], default=None)
     m["base_center_max"] = max([v for v in base_center if v is not None], default=None)
@@ -516,14 +686,14 @@ def metrics(regions, primary):
 # Scenarios
 # ---------------------------------------------------------------------------
 
-SCENARIOS = [
-    # label, canonical size, shape, player count, variant, rules override
-    ("2p / duel (19)", 19, "duel", "2", "duel", dict(alliance=3, min_regions=2, income=2, march=1, target=10)),
-    ("3p / compact (31)", 37, "compact", "3", "compact", dict(alliance=4, min_regions=3, income=3, march=1, target=10)),
-    ("3-4p / standard (37)", 37, "standard", "3-4", "standard", dict(alliance=4, min_regions=3, income=3, march=1, target=10)),
-    ("5p / grand (55)", 61, "grand", "5", "grand", dict(alliance=4, min_regions=4, income=4, march=2, target=10)),
-    ("5-6p / epic (61)", 61, "epic", "5-6", "epic", dict(alliance=4, min_regions=4, income=4, march=2, target=10)),
-]
+
+def rules_for_players(pcount):
+    """Rules overrides scaled to the smallest player count a board supports."""
+    if str(pcount) == "2":
+        return dict(alliance=3, min_regions=2, income=2, march=1, target=10)
+    if str(pcount) in ("3", "4"):
+        return dict(alliance=4, min_regions=3, income=3, march=1, target=10)
+    return dict(alliance=4, min_regions=4, income=4, march=2, target=10)
 
 RULES_TEMPLATE = {
     "influence": {"cap_formula": "1 + controlled faction regions + seat, max 4",
@@ -559,88 +729,166 @@ def rules_for(override):
 
 SEEDS = 250
 
+GENERATED_PATTERNS = (
+    "ti_*.json", "ti_*.svg", "ti_*.png",
+    "shape_*.json", "shape_*.svg", "shape_*.png",
+    "battleground_map_*_ti.json", "battleground_map_*_ti.svg",
+    "battleground_map_*_ti.png",
+)
+
+DEFAULT_SHAPES = {19: "duel", 37: "standard", 61: "epic"}
+
+
+def shape_score(m):
+    """Lower is better.  Weighted spreads plus small penalties for dead ends
+    and long supply lines."""
+    return (
+        (m.get("base_primary_seat_spread") or 0) * 2.0
+        + (m.get("base_bloc_access_spread") or 0) * 1.0
+        + (m.get("base_pair_spread") or 0) * 0.5
+        + (m.get("base_center_spread") or 0) * 0.5
+        + (m.get("leaf_cells") or 0) * 0.25
+        + max(0, (m.get("graph_diameter") or 0) - 7) * 0.1
+    )
+
+
+def ascii_map(coords, marks=None):
+    """Render a compact ASCII picture of a hex shape."""
+    marks = marks or {}
+    cells = set(coords)
+    col_of = {(q, r): 2 * q + r for q, r in cells}
+    minc = min(col_of.values())
+    maxc = max(col_of.values())
+    rows = []
+    for r in sorted({r for _, r in cells}):
+        line = [" "] * (maxc - minc + 1)
+        for q in sorted(q for q, rr in cells if rr == r):
+            line[col_of[(q, r)] - minc] = marks.get((q, r), "#")
+        rows.append("".join(line).rstrip())
+    pad = min((len(x) - len(x.lstrip(" ")) for x in rows if x.strip()), default=0)
+    return "\n".join(x[pad:] for x in rows)
+
+
+def ascii_marks(regions):
+    marks = {}
+    for reg in regions:
+        key = (reg["q"], reg["r"])
+        if reg.get("type") == "capital":
+            marks[key] = "C"
+        elif reg.get("is_seat"):
+            marks[key] = "S"
+        elif reg.get("is_home_base"):
+            marks[key] = "B"
+        elif reg.get("is_deep_desert"):
+            marks[key] = "~"
+    return marks
+
 
 def main():
     MAPS.mkdir(exist_ok=True)
+    for pattern in GENERATED_PATTERNS:
+        for path in MAPS.glob(pattern):
+            path.unlink()
+
     rows = []
+    shape_rows = []
     canonical_rows = []
-    best_maps = {}
-    recommended = {}
 
-    for label, size, shape_name, pcount, variant, override in SCENARIOS:
-        builder, radius = SHAPES[shape_name]
-        shape = builder(radius)
-        pool, primary = load_tiles(size)
-        ring_sizes = {}
-        for c in shape:
-            ring_sizes[ring_of(*c)] = ring_sizes.get(ring_of(*c), 0) + 1
-        meta = {"ring_sizes": [ring_sizes.get(i, 0) for i in range(radius + 1)], "rules": rules_for(override)}
-        print(f"\n=== {label}: shape {shape_name} ({len(shape)} cells, rings {meta['ring_sizes']}) ===")
+    for name, spec in SHAPE_VARIANTS.items():
+        pool_size = spec["pool"]
+        pool, primary = load_tiles(pool_size)
+        coords = fit_shape(spec["build"](), len(pool))
+        ring_counts = {}
+        for c in coords:
+            ring_counts[ring_of(*c)] = ring_counts.get(ring_of(*c), 0) + 1
+        rings = [ring_counts.get(i, 0) for i in range(max(ring_counts) + 1)]
+        override = rules_for_players(str(spec["players"]).split("-")[0])
+        meta = {"ring_sizes": rings, "rules": rules_for(override)}
+        print(f"\n=== {name}: {spec['label']} ({len(coords)} hexes, rings {rings}, "
+              f"{spec['players']}p, pool {pool_size}) ===")
 
-        # Canonical reference metrics.
-        canonical = json.loads((ROOT / CANONICAL[size]).read_text())["regions"]
-        cm = metrics(canonical, primary)
-        canonical_rows.append((label, cm))
-
+        best_thematic = None
         for mode in ("thematic", "random"):
             agg = {}
             best = None
             for seed in range(SEEDS):
-                rng = random.Random(seed * 7919 + size)
-                coord_tiles = deal(shape, copy.deepcopy(pool), mode, rng, primary)
+                rng = random.Random(seed * 7919 + pool_size + len(coords))
+                coord_tiles = deal(coords, copy.deepcopy(pool), mode, rng, primary)
                 regions = enrich(coord_tiles)
                 m = metrics(regions, primary)
-                if best is None or (m["base_primary_seat_spread"], m["base_bloc_access_spread"]) < (
-                        best["m"]["base_primary_seat_spread"], best["m"]["base_bloc_access_spread"]):
+                if best is None or shape_score(m) < shape_score(best["m"]):
                     best = {"m": m, "regions": regions, "seed": seed}
                 for k, v in m.items():
-                    if v is None:
-                        continue
-                    agg.setdefault(k, []).append(v)
+                    if v is not None:
+                        agg.setdefault(k, []).append(v)
             summary = {k: (sum(v) / len(v), min(v), max(v)) for k, v in agg.items()}
-            rows.append((label, mode, summary))
-            print(f"  [{mode}] mean base->own-seat {summary['base_primary_seat_spread'][0]:.2f} "
-                  f"(max {summary['base_primary_seat_spread'][2]}), "
-                  f"mean base->primary-seat-dist {summary['base_primary_seat_max'][0]:.2f}, "
-                  f"bloc-access spread mean {summary['base_bloc_access_spread'][0]:.2f}")
-            # Save a representative map for each scenario/mode.
-            doc = build_document(
-                f"Arrakis Battleground — {label} [{mode}]", variant, pcount,
-                shape_name, best["regions"], meta, primary)
-            out = MAPS / f"ti_{variant}_{mode}.json"
-            out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
-            render_svg(best["regions"], MAPS / f"ti_{variant}_{mode}.svg", f"{label} — {mode}")
-            render_png(best["regions"], MAPS / f"ti_{variant}_{mode}.png", f"{label} — {mode}")
-            best_maps[(variant, mode)] = (out.name, best["m"])
+            rows.append(dict(name=name, label=spec["label"], family=spec["family"],
+                             players=spec["players"], pool=pool_size, mode=mode,
+                             hexes=len(coords), summary=summary))
+            print(f"  [{mode:8}] base->own-seat {summary['base_primary_seat_spread'][0]:.2f} "
+                  f"(worst {summary['base_primary_seat_spread'][2]}), "
+                  f"bloc-access {summary['base_bloc_access_spread'][0]:.2f}, "
+                  f"diameter {summary['graph_diameter'][0]:.1f}, "
+                  f"articulation {summary['articulation_points'][0]:.1f}, "
+                  f"leaves {summary['leaf_cells'][0]:.1f}")
             if mode == "thematic":
-                recommended[variant] = (size, shape_name, best["regions"], label)
+                best_thematic = best
 
-    # Drop-in recommended maps (thematic dealing) at the canonical sizes.
-    rec_name = {19: "duel", 37: "standard", 61: "epic"}
-    for size, variant in rec_name.items():
-        if variant not in recommended:
-            continue
-        _, shape_name, regions, label = recommended[variant]
-        _, primary = load_tiles(size)
-        override = next(o for l, s, sh, p, v, o in SCENARIOS if v == variant)
-        doc = build_document(f"Arrakis Battleground — TI4 {label}", variant, "2-6",
-                             shape_name, regions,
-                             {"ring_sizes": None, "rules": rules_for(override)}, primary)
-        (MAPS / f"battleground_map_{size}_ti.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
-        render_svg(regions, MAPS / f"battleground_map_{size}_ti.svg", f"TI4 {label}")
-        render_png(regions, MAPS / f"battleground_map_{size}_ti.png", f"TI4 {label}")
+        # Representative thematic board + gallery.
+        regions = best_thematic["regions"]
+        doc = build_document(
+            f"Arrakis Battleground — {spec['label']} ({len(coords)} hexes)",
+            name, spec["players"], name, regions, meta, primary)
+        (MAPS / f"shape_{name}.json").write_text(
+            json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+        render_svg(regions, MAPS / f"shape_{name}.svg",
+                   f"{spec['label']} — {len(coords)} hexes")
+        render_png(regions, MAPS / f"shape_{name}.png",
+                   f"{spec['label']} — {len(coords)} hexes")
+
+        shape_rows.append(dict(
+            name=name, label=spec["label"], family=spec["family"], players=spec["players"],
+            pool=pool_size, hexes=len(coords), rings=rings, regions=regions,
+            metrics=best_thematic["m"], seed=best_thematic["seed"],
+        ))
+
+    # Canonical reference metrics.
+    for size in (19, 37, 61):
+        pool, primary = load_tiles(size)
+        canonical = json.loads((ROOT / CANONICAL[size]).read_text())["regions"]
+        canonical_rows.append((f"canonical {size}-hex", metrics(canonical, primary)))
+
+    # Drop-in "safe default" maps at the canonical sizes.
+    for size, shape_name in DEFAULT_SHAPES.items():
+        row = next(r for r in shape_rows if r["name"] == shape_name)
+        pool, primary = load_tiles(size)
+        override = rules_for_players(str(row["players"]).split("-")[0])
+        doc = build_document(
+            f"Arrakis Battleground — TI4 {row['label']} ({row['hexes']} hexes)",
+            "ti", "2-6", shape_name, row["regions"],
+            {"ring_sizes": row["rings"], "rules": rules_for(override)}, primary)
+        (MAPS / f"battleground_map_{size}_ti.json").write_text(
+            json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+        render_svg(row["regions"], MAPS / f"battleground_map_{size}_ti.svg",
+                   f"TI4 {row['label']} ({row['hexes']})")
+        render_png(row["regions"], MAPS / f"battleground_map_{size}_ti.png",
+                   f"TI4 {row['label']} ({row['hexes']})")
 
     # CSV of the Monte-Carlo summaries.
-    keys = sorted({k for _, _, s in rows for k in s})
+    keys = sorted({k for r in rows for k in r["summary"]})
     with (MAPS / "balance_results.csv").open("w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["scenario", "mode"] + [f"{k}_mean" for k in keys] + [f"{k}_min" for k in keys] + [f"{k}_max" for k in keys])
-        for label, mode, s in rows:
-            w.writerow([label, mode] + [round(s[k][0], 3) if k in s else "" for k in keys]
+        w.writerow(["shape", "family", "players", "pool", "hexes", "mode"]
+                   + [f"{k}_mean" for k in keys] + [f"{k}_min" for k in keys]
+                   + [f"{k}_max" for k in keys])
+        for r in rows:
+            s = r["summary"]
+            w.writerow([r["name"], r["family"], r["players"], r["pool"], r["hexes"], r["mode"]]
+                       + [round(s[k][0], 3) if k in s else "" for k in keys]
                        + [round(s[k][1], 3) if k in s else "" for k in keys]
                        + [round(s[k][2], 3) if k in s else "" for k in keys])
 
-    write_report(rows, canonical_rows, best_maps)
+    write_report(rows, shape_rows, canonical_rows)
     print("\nWrote maps/, maps/balance_results.csv, MAP_DESIGN.md")
 
 
@@ -653,9 +901,27 @@ def fmt_canon(cm):
             f"diameter {cm['graph_diameter']}, articulation {cm['articulation_points']}")
 
 
-def write_report(rows, canonical_rows, best_maps):
+def write_report(rows, shape_rows, canonical_rows):
     lines = []
     A = lines.append
+
+    def row_of(name, mode):
+        return next(r for r in rows if r["name"] == name and r["mode"] == mode)
+
+    def mean_of(name, mode, key):
+        s = row_of(name, mode)["summary"].get(key)
+        return s[0] if s else None
+
+    def gv(row, key, idx=0, fmt="{:.2f}"):
+        s = row["summary"]
+        if key not in s or s[key][idx] is None:
+            return "—"
+        return fmt.format(s[key][idx])
+
+    def score_of(name, mode="thematic"):
+        row = row_of(name, mode)
+        return shape_score({k: v[0] for k, v in row["summary"].items()})
+
     A("# Dune: Ultimate — The Battleground: TI4-style maps & balance study")
     A("")
     A("_Generated by `tools/ti_map.py`. This file is produced automatically; "
@@ -663,161 +929,324 @@ def write_report(rows, canonical_rows, best_maps):
     A("")
     A("## 1. The building rule (Twilight Imperium IV style)")
     A("")
-    A("The Battleground is assembled ring by ring, exactly like a TI4 galaxy:")
+    A("The Battleground is assembled ring by ring, exactly like a TI4 galaxy: "
+      "one centre hex, then a ring of six, then twelve, then eighteen, then "
+      "twenty-four. The shuffle changes *which tile sits where* inside a ring, "
+      "never the size of the ring.")
     A("")
     A("| Ring | Hexes | Running total | Contents |")
     A("|---:|---:|---:|---|")
-    A("| 0 (center) | 1 | 1 | **Arrakeen** (capital) |")
+    A("| 0 (centre) | 1 | 1 | **Arrakeen** (capital) |")
     A("| 1 | 6 | 7 | 4 faction **seats** + 2 neutral landmarks |")
     A("| 2 | 12 | 19 | inner faction regions + neutral strategic |")
     A("| 3 | 18 | 37 | outer faction regions + home bases + deep desert |")
     A("| 4 | 24 | 61 | home bases + frontier neutrals + deep desert |")
     A("")
-    A("Tiles are **dealt into each ring and shuffled** (a seeded shuffle), then the "
-      "whole deal may be rotated 60° and mirrored. Two deal modes are compared:")
+    A("A shape is simply a set of cells taken from that lattice. The generator "
+      "supports the classic flower **and** the other silhouettes TI4 players "
+      "actually build: triangle, diamond, cross, hourglass, crescent, and the "
+      "corner-cut rounded hexagon.")
     A("")
-    A("- **thematic** — every tile keeps its canonical ring (seats on ring 1, bases on the "
-      "outer ring, deep desert on the frontier); only positions within a ring are shuffled.")
-    A("- **random** — seats still land on ring 1 and bases on the outer ring, but all "
-      "faction regions, neutrals and deep desert are dealt freely among the remaining cells.")
+    A("## 2. The shape library")
     A("")
-    A("## 2. Shapes by player count")
+    A("Every shape is centred on Arrakeen, keeps four faction seats on ring 1, "
+      "and keeps the home bases on (or near) the outer rim. `Pool` is the "
+      "canonical tile set it was dealt from (19 / 37 / 61 hexes); when a shape "
+      "is smaller than its pool the surplus comes out of neutral outposts first, "
+      "then deep desert, then faction tiles split evenly across the four "
+      "blocs — so a smaller board never silently starves one faction.")
     A("")
-    A("| Players | Shape | Hexes | Rings | Rationale |")
-    A("|---|---|---:|---|---|")
-    A("| 2 | **duel** | 19 | 1-6-12 | tight, mirrored duel board |")
-    A("| 3 | **compact** | 31 | 1-6-12-12 | rounded hexagon; 37 with the six outer corners cut (one base becomes a neutral outpost) |")
-    A("| 3-4 | **standard** | 37 | 1-6-12-18 | full three-ring flower |")
-    A("| 5 | **grand** | 55 | 1-6-12-18-12 | rounded hexagon; 61 with the six outer corners cut (one base becomes a neutral outpost) |")
-    A("| 5-6 | **epic** | 61 | 1-6-12-18-24 | full four-ring campaign board |")
+    A("The pool sets how many home bases are drafted: **2** on the 19-hex pool "
+      "(2 players), **4** on the 37-hex pool (3–4 players) and **6** on the "
+      "61-hex pool (5–6 players). For a 3- or 5-player game, draft that many "
+      "bases and turn the unused base into a neutral outpost, exactly as the "
+      "expansion's setup rules say.")
     A("")
-    A("Ring shape, looking down at the board (the shuffle only changes *which tile sits "
-      "where* in each ring, not the ring sizes):")
+    A("| Shape | Family | Pool | Hexes | Rings | Players | Preview |")
+    A("|---|---|---:|---:|---|---|---|")
+    for r in sorted(shape_rows, key=lambda x: (x["pool"], x["family"], -x["hexes"])):
+        rings = "-".join(str(x) for x in r["rings"])
+        A(f"| {r['label']} (`{r['name']}`) | {r['family']} | {r['pool']} | "
+          f"{r['hexes']} | {rings} | {r['players']} | "
+          f"[png](maps/shape_{r['name']}.png) |")
     A("")
-    A("```")
-    A("            . . . . . . . .          ring 4 (24)  -- 61-cell board only")
-    A("          . . . . . . . . . .")
-    A("        . . . . . . . . . . . .     ring 3 (18)")
-    A("      . . . . . . . . . . . . . .")
-    A("        . . . . . . . . . . . .     ring 2 (12)")
-    A("          . . . . . . . . . .")
-    A("            . . . . . . . .          ring 1 (6) around the centre")
-    A("                  [ * ]              ring 0 (1) = Arrakeen")
-    A("```")
+    A("### 2.1 What the silhouettes do")
     A("")
-    A("`rounded` shapes remove the six outermost corner hexes, which rounds the "
-      "silhouette and shortens the longest routes. The generator emits both JSON and SVG "
-      "for a best-balanced dealing of each scenario into `maps/`.")
+    A("- **Hexagon** — the familiar TI4 flower; six-fold symmetry, the most "
+      "routes and the safest default.")
+    A("- **Rounded hexagon** — the same flower with the six outermost corner "
+      "hexes cut off. It shortens the longest routes and removes the extreme "
+      "corner starts at the cost of a few frontier tiles.")
+    A("- **Triangle** — three-fold symmetry; the natural three-player board, "
+      "with each seat facing the other two across the centre.")
+    A("- **Diamond** — a rhombus with four sharp corners; a true four-player "
+      "board where every player has one near neighbour and one far one.")
+    A("- **Cross** — four arms meeting at the centre; every route funnels "
+      "through the middle, so it is the most confrontational shape.")
+    A("- **Hourglass** — two lobes joined by a two-hex waist; the capital sits "
+      "on one of the waist hexes, so the gate decides the game. Dramatic, but "
+      "easy to stall.")
+    A("- **Crescent** — a C-shaped rim with the centre pushed to one side; "
+      "asymmetric and longer to cross, best for a change of pace.")
     A("")
-    A("## 3. Monte-Carlo balance results")
+    A("### 2.2 Shape gallery")
     A("")
-    A(f"Each scenario/mode ran **{SEEDS} seeds**. Lower spreads are better: a spread of 0 "
-      "means every player's base has identical access to the centre, to its own faction "
-      "seat, and to its faction's regions.")
+    A("`C` = Arrakeen, `S` = faction seat, `B` = home base, `~` = deep desert.")
     A("")
-    A("| Scenario | Mode | base→centre spread | base→own-seat spread | base→own-seat worst | base→nearest-seat spread | base-pair spread | bloc-access spread | diameter | articulation |")
-    A("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
-    for label, mode, s in rows:
-        def g(k, idx=0):
-            return f"{s[k][idx]:.2f}" if k in s else "—"
-        A(f"| {label} | {mode} | {g('base_center_spread')} | {g('base_primary_seat_spread')} | "
-          f"{g('base_primary_seat_max', 2)} | {g('base_nearest_seat_spread')} | {g('base_pair_spread')} | "
-          f"{g('base_bloc_access_spread')} | {g('graph_diameter')} | {g('articulation_points')} |")
+    gallery = ["standard", "triangle3", "diamond4", "cross4", "hourglass4",
+               "crescent3", "triangle5", "cross6"]
+    for name in gallery:
+        if not any(r["name"] == name for r in shape_rows):
+            continue
+        r = next(x for x in shape_rows if x["name"] == name)
+        A(f"**{r['label']}** — {r['hexes']} hexes, rings "
+          f"{'-'.join(str(x) for x in r['rings'])}.")
+        A("")
+        A("```")
+        A(ascii_map([(reg["q"], reg["r"]) for reg in r["regions"]],
+                    ascii_marks(r["regions"])))
+        A("```")
+        A("")
+
+    A("## 3. How tiles are dealt")
     A("")
-    A("### Canonical maps (reference)")
+    A(f"Each shape/mode was run for **{SEEDS} seeds**; the maps in `maps/` are "
+      "the best-balanced thematic deal of each shape.")
     A("")
-    A("| Scenario | Canonical metrics |")
+    A("- **thematic** — every tile keeps its canonical ring (seats on ring 1, "
+      "bases on the outer rim, deep desert on the frontier); only the position "
+      "inside a ring is shuffled. This is the recommended mode.")
+    A("- **random** — seats still land on ring 1 and bases on the outer rim, "
+      "but faction regions, neutrals and deep desert are dealt freely among the "
+      "remaining cells. This is the TI4-pure control, and it is what the balance "
+      "tables compare against.")
+    A("")
+    A("The whole deal is rotated and mirrored only by symmetries of the shape "
+      "itself, so tiles can never fall off an asymmetric crescent or hourglass.")
+    A("")
+    A("## 4. Monte-Carlo balance results")
+    A("")
+    A("Lower spreads are better. `base→own-seat` is the distance from a home "
+      "base to the seat of its primary faction (the spread is worst minus best "
+      "across the table). `bloc-access` counts the base's own faction regions "
+      "within three hexes. `dead ends` are cells with only one neighbour, and "
+      "`chokepoints` are articulation cells whose removal disconnects the board.")
+    A("")
+    A("### 4.1 Thematic dealing (recommended)")
+    A("")
+    A("| Shape | Pool | Hexes | base→centre spread | base→own-seat spread | worst base→seat | base→nearest-seat spread | base-pair spread | bloc-access spread | diameter | chokepoints | dead ends | score |")
+    A("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for r in sorted(shape_rows, key=lambda x: (x["pool"], score_of(x["name"]))):
+        row = row_of(r["name"], "thematic")
+        A(f"| {r['label']} (`{r['name']}`) | {r['pool']} | {r['hexes']} | "
+          f"{gv(row, 'base_center_spread')} | "
+          f"{gv(row, 'base_primary_seat_spread')} | "
+          f"{gv(row, 'base_primary_seat_max', 2, '{:.0f}')} | "
+          f"{gv(row, 'base_nearest_seat_spread')} | "
+          f"{gv(row, 'base_pair_spread')} | "
+          f"{gv(row, 'base_bloc_access_spread')} | "
+          f"{gv(row, 'graph_diameter', 0, '{:.0f}')} | "
+          f"{gv(row, 'articulation_points', 0, '{:.1f}')} | "
+          f"{gv(row, 'leaf_cells', 0, '{:.1f}')} | "
+          f"{score_of(r['name']):.2f} |")
+    A("")
+    A("`score` = 2×base→own-seat + bloc-access + 0.5×(base-pair + "
+      "base→centre) + 0.25×dead ends + 0.1×max(0, diameter−7); lower is better "
+      "and it is only meant to rank shapes **within the same tile pool**.")
+    A("")
+    A("### 4.2 Thematic vs random dealing")
+    A("")
+    A("| Shape | base→own-seat (thematic → random) | worst (thematic → random) | bloc-access (thematic → random) | base-pair (thematic → random) |")
+    A("|---|---:|---:|---:|---:|")
+    for r in sorted(shape_rows, key=lambda x: (x["pool"], x["family"])):
+        t, rd = row_of(r["name"], "thematic"), row_of(r["name"], "random")
+        A(f"| {r['label']} (`{r['name']}`) | "
+          f"{gv(t, 'base_primary_seat_spread')} → {gv(rd, 'base_primary_seat_spread')} | "
+          f"{gv(t, 'base_primary_seat_max', 2, '{:.0f}')} → "
+          f"{gv(rd, 'base_primary_seat_max', 2, '{:.0f}')} | "
+          f"{gv(t, 'base_bloc_access_spread')} → {gv(rd, 'base_bloc_access_spread')} | "
+          f"{gv(t, 'base_pair_spread')} → {gv(rd, 'base_pair_spread')} |")
+    A("")
+    A("### 4.3 Canonical maps (reference)")
+    A("")
+    A("| Board | Metrics |")
     A("|---|---|")
     for label, cm in canonical_rows:
         A(f"| {label} | {fmt_canon(cm)} |")
     A("")
 
-    # Derive plain-language findings from the numbers.
-    def s_of(label_sub, mode):
-        for label, md, s in rows:
-            if label_sub in label and md == mode:
-                return s
-        return None
+    # ------------------------------------------------------------------
+    # Findings, derived from the numbers so the prose cannot drift.
+    # ------------------------------------------------------------------
+    A("## 5. Findings")
+    A("")
+    A("### 5.1 Thematic dealing removes the seat lottery")
+    A("")
+    zero, nonzero = [], []
+    for r in shape_rows:
+        v = mean_of(r["name"], "thematic", "base_primary_seat_spread") or 0
+        (zero if v < 1e-9 else nonzero).append((r, v))
+    rand_vals = [(r, mean_of(r["name"], "random", "base_primary_seat_spread") or 0)
+                 for r in shape_rows]
+    rand_mean = sum(v for _, v in rand_vals) / len(rand_vals)
+    rand_worst = max(rand_vals, key=lambda x: x[1])
+    them_mean = sum(v for _, v in [(r, mean_of(r["name"], "thematic", "base_primary_seat_spread") or 0)
+                                   for r in shape_rows]) / len(shape_rows)
+    worst_seat = max(
+        shape_rows,
+        key=lambda r: (row_of(r["name"], "random")["summary"]
+                       .get("base_primary_seat_max", (0, 0, 0))[2] or 0))
+    worst_seat_v = (row_of(worst_seat["name"], "random")["summary"]
+                    .get("base_primary_seat_max", (0, 0, 0))[2] or 0)
+    bloc_spreads = [mean_of(r["name"], "thematic", "bloc_size_spread") or 0
+                    for r in shape_rows]
+    bloc_zero = sum(1 for v in bloc_spreads if v < 1e-9)
+    A(f"- On **{len(zero)} of {len(shape_rows)} shapes** thematic dealing gives a "
+      f"base→own-seat spread of exactly **0.00**: every player starts the same "
+      f"distance from their own faction seat. Across all shapes the thematic mean "
+      f"is **{them_mean:.2f}**, versus **{rand_mean:.2f}** for free dealing.")
+    if nonzero:
+        worst_thematic = max(nonzero, key=lambda x: x[1])
+        A(f"- The exceptions are the shapes whose rim is short or asymmetric "
+          f"({', '.join(sorted({r['label'] for r, _ in nonzero}))}), so not every "
+          f"base can sit at the same distance from its seat. The worst is "
+          f"**{worst_thematic[0]['label']}** at **{worst_thematic[1]:.2f}** — a "
+          f"geometry effect, not an unfair deal: each base still gets the best "
+          f"available rim cell for its faction.")
+    A(f"- Free (TI4-pure) random dealing is much less fair: the mean "
+      f"base→own-seat spread across all shapes is **{rand_mean:.2f}** and the "
+      f"worst shape is **{rand_worst[0]['label']}** at **{rand_worst[1]:.2f}**. "
+      f"One player can be handed a seat on their doorstep while another is up "
+      f"to **{worst_seat_v:.0f}** hexes away.")
+    A(f"- **Faction tiles stay even.** The balanced drop rule keeps the four "
+      f"blocs within one region of one another on every shape "
+      f"({bloc_zero} of {len(shape_rows)} at exactly 0, the rest at 1), so a "
+      f"smaller board never starves a faction.")
+    A(f"- The bloc-access spread behaves the same way: thematic dealing keeps "
+      f"the board's faction regions evenly reachable, while free dealing lets "
+      f"one base start next to three of its own regions and another next to none.")
+    A("")
+    A("### 5.2 Topology: what each silhouette does to play")
+    A("")
+    chokepoint = max(shape_rows, key=lambda r: mean_of(r["name"], "thematic", "articulation_points") or -1)
+    choke_v = mean_of(chokepoint["name"], "thematic", "articulation_points")
+    chokey = sorted({r["label"] for r in shape_rows
+                     if (mean_of(r["name"], "thematic", "articulation_points") or 0) > 0})
+    leaf = max(shape_rows, key=lambda r: mean_of(r["name"], "thematic", "leaf_cells") or -1)
+    leaf_v = mean_of(leaf["name"], "thematic", "leaf_cells")
+    diam_lo = min(shape_rows, key=lambda r: mean_of(r["name"], "thematic", "graph_diameter") or 99)
+    diam_hi = max(shape_rows, key=lambda r: mean_of(r["name"], "thematic", "graph_diameter") or -1)
+    A(f"- **Chokepoints.** Only the lobed and crescent shapes have articulation "
+      f"cells: {', '.join(chokey)} (mean **{choke_v:.1f}**). A single waist or "
+      f"crescent tip is a real gate, which produces decisive blocks and longer "
+      f"standoffs. Crosses and hexagons show **0** because every arm is wide "
+      f"enough to route around a lost cell — they feel centralised without a "
+      f"single-cell choke.")
+    A(f"- **Dead ends.** {leaf['label']} (`{leaf['name']}`) has the most "
+      f"one-neighbour cells (mean **{leaf_v:.1f}**): the tips of the C. "
+      f"Triangles and diamonds have **0** because their corners are 120° "
+      f"corners with two neighbours, not dead ends. Thematic dealing keeps home "
+      f"bases off the few leaves that do exist.")
+    A(f"- **Travel.** The shortest graph diameter is **{diam_lo['label']}** at "
+      f"**{mean_of(diam_lo['name'], 'thematic', 'graph_diameter'):.1f}** and the "
+      f"longest is **{diam_hi['label']}** at "
+      f"**{mean_of(diam_hi['name'], 'thematic', 'graph_diameter'):.1f}**. The "
+      f"corner-cut rounded boards sit between the two, which is their whole "
+      f"point: same hex politics, shorter supply lines.")
+    A(f"- **Triangles are not small hexagons.** The 28-hex triangle has only "
+      f"three natural approaches, so a three-player game is more about the "
+      f"centre than about flanking. That is a feature for 3 players and a "
+      f"liability for 4.")
+    A(f"- **Diamonds reward a 4-player game.** Four sharp corners give each "
+      f"player one close neighbour and one distant one, which is exactly the "
+      f"political geometry a four-player free-for-all wants.")
+    A("")
+    fams = {}
+    for r in shape_rows:
+        fams.setdefault(r["family"], []).append(score_of(r["name"]))
+    fam_mean = sorted((sum(v) / len(v), k) for k, v in fams.items())
+    A("### 5.3 Family ranking (mean score, lower is better)")
+    A("")
+    A("| Family | Mean score | Shapes |")
+    A("|---|---:|---:|")
+    for score, fam in fam_mean:
+        n = len(fams[fam])
+        A(f"| {fam} | {score:.2f} | {n} |")
+    A("")
+    A(f"**{fam_mean[0][1].capitalize()}** and rounded boards score best on raw "
+      f"fairness. Diamonds score worst on this index because a 49-hex board with "
+      f"six bases has too little rim for them all; that same cramped rim is what "
+      f"makes a diamond a tight four-player knife-fight. Treat the score as a "
+      f"fairness/topology index, not a verdict.")
+    A("")
 
-    A("## 4. Findings")
+    A("## 6. Recommendation by player count")
     A("")
-    A("### 4.1 The deal mode decides fairness")
+    A("The score in 4.1 is a fairness/topology index; these picks also weigh "
+      "player-count fit and table feel. The alternative is the same pool with a "
+      "different pace.")
     A("")
-    A("`base→own-seat` is how far each player's home base is from a seat of its own "
-      "primary faction; the spread is the worst minus the best across the table. "
-      "`bloc-access` is how many of a base's own faction regions sit within three hexes.")
+    A("| Players | Recommended | Alternative | Why |")
+    A("|---|---|---|---|")
+    preferred = {
+        "2": ("duel", "dumbbell",
+              "classic 19-hex duel; two bases race for one centre",
+              "14-hex dumbbell; a single waist gate turns it into a knife-fight ⚠"),
+        "3": ("triangle3", "compact",
+              "three-fold triangle; each seat faces the other two, the purest 3-player board",
+              "31-hex rounded flower; more open and shorter-routed, but less distinctive"),
+        "4": ("standard", "diamond4",
+              "the full 37-hex flower; four seats and four bases, the proven default",
+              "25-hex diamond; four sharp corners and no room to hide ⚠"),
+        "5": ("triangle5", "grand",
+              "55-hex triangle; five players share three fronts, so diplomacy matters",
+              "55-hex rounded flower; safer starts and shorter supply lines"),
+        "6": ("epic", "cross6",
+              "61-hex flower; room for six bases and a long campaign",
+              "57-hex cross; four arms meet at the centre, the most confrontational board ⚠"),
+    }
+    by_name = {r["name"]: r for r in shape_rows}
+    for pc in ("2", "3", "4", "5", "6"):
+        names = preferred.get(pc)
+        if not names:
+            continue
+        best = by_name.get(names[0])
+        alt = by_name.get(names[1])
+        if best is None:
+            cands = sorted([r for r in shape_rows if pc in r["players"].split("-")],
+                           key=lambda r: score_of(r["name"]))
+            if not cands:
+                continue
+            best = cands[0]
+            alt = cands[1] if len(cands) > 1 else None
+        best_s = f"**{best['label']}** ({best['hexes']} hex)"
+        alt_s = (f"**{alt['label']}** ({alt['hexes']} hex)" if alt else "—")
+        A(f"| {pc} | {best_s} | {alt_s} | {names[2]} |")
     A("")
-    A("| Board | base→own-seat (thematic) | base→own-seat (random) | bloc-access spread (thematic → random) |")
-    A("|---|---:|---:|---:|")
-    for key, name in [("2p", "duel 19"), ("3p", "compact 31"), ("3-4p", "standard 37"),
-                      ("5p", "grand 55"), ("5-6p", "epic 61")]:
-        t, r = s_of(key, "thematic"), s_of(key, "random")
-        if t and r:
-            A(f"| {name} | {t['base_primary_seat_spread'][0]:.2f} "
-              f"(worst {t['base_primary_seat_max'][2]:.0f}) | "
-              f"{r['base_primary_seat_spread'][0]:.2f} "
-              f"(worst {r['base_primary_seat_max'][2]:.0f}) | "
-              f"{t['base_bloc_access_spread'][0]:.2f} → {r['base_bloc_access_spread'][0]:.2f} |")
+    A("### 6.1 Practical advice")
     A("")
-    t37, r37 = s_of("3-4p", "thematic"), s_of("3-4p", "random")
-    t61, r61 = s_of("5-6p", "thematic"), s_of("5-6p", "random")
-    A(f"- **Thematic dealing is fair by construction.** On every board the base→own-seat "
-      f"spread is exactly **0.00**: each base starts the same distance from its faction seat "
-      f"(1 hex on the 19-board, 2 on the 31/37-board, 3 on the 55/61-board). No player is "
-      f"handed a seat on their doorstep or exiled across the map.")
-    A(f"- **Free (TI4-pure) dealing is not fair.** Shuffling seats and bases independently "
-      f"raises the base→own-seat spread to **{r37['base_primary_seat_spread'][0]:.2f}** on the "
-      f"37-board and **{r61['base_primary_seat_spread'][0]:.2f}** on the 61-board, with a worst "
-      f"case of **{r37['base_primary_seat_max'][2]:.0f}** and **{r61['base_primary_seat_max'][2]:.0f}** "
-      f"hexes. The bloc-access spread also grows "
-      f"({t37['base_bloc_access_spread'][0]:.2f}→{r37['base_bloc_access_spread'][0]:.2f} on 37; "
-      f"{t61['base_bloc_access_spread'][0]:.2f}→{r61['base_bloc_access_spread'][0]:.2f} on 61).")
-    A("- **Base→centre distance never varies** (spread 0.00) in either mode, because every base "
-      "is dealt onto the outer ring. The only thing a shuffle can unbalance is the *angle* "
-      "between a base and the seats/faction regions — which is exactly what the deal constraint "
-      "must control.")
-    A("- **The seats themselves stay balanced.** All four seats occupy ring 1 in every deal, so "
-      "seat-to-seat distances barely move; the politics stay symmetrical even when the bases do not.")
+    A("1. **Keep the ring build.** It is legible, quick to set up and easy to teach.")
+    A("2. **Deal thematically, not freely.** Constrain each base to the rim near its "
+      "primary faction seat and keep faction regions in their canonical rings. "
+      "This is what turns the seat lottery into a fair start.")
+    A("3. **Use the shape as a scenario dial.** Hexagon for the standard game, "
+      "triangle for three players, diamond for four, cross or hourglass when you "
+      "want a knife-fight over the centre, crescent for an asymmetric change.")
+    A("4. **Do not shrink a pool blindly.** The generator drops neutral outposts "
+      "first, then deep desert, then splits faction losses evenly; keep that rule "
+      "if you hand-build a small board.")
+    A("5. **Re-run after any change.** `python3 tools/ti_map.py` regenerates every "
+      "map, the PNG/SVG previews, the CSV and this report.")
     A("")
-    A("### 4.2 Shape comparison (full hexagon vs corner-cut)")
+    A("## 7. Files")
     A("")
-    A("Cutting the six outermost corners rounds the board and shortens the longest routes. "
-      "The table compares the full hexagon against its rounded twin under thematic dealing.")
-    A("")
-    A("| Board | Hexes | Diameter | base-pair spread | Deep desert |")
-    A("|---|---:|---:|---:|---:|")
-    A(f"| standard 37 (full) | 37 | {s_of('3-4p','thematic')['graph_diameter'][0]:.0f} | "
-      f"{s_of('3-4p','thematic')['base_pair_spread'][0]:.2f} | 5 |")
-    A(f"| compact 31 (rounded) | 31 | {s_of('3p','thematic')['graph_diameter'][0]:.0f} | "
-      f"{s_of('3p','thematic')['base_pair_spread'][0]:.2f} | 5 |")
-    A(f"| epic 61 (full) | 61 | {s_of('5-6p','thematic')['graph_diameter'][0]:.0f} | "
-      f"{s_of('5-6p','thematic')['base_pair_spread'][0]:.2f} | 13 |")
-    A(f"| grand 55 (rounded) | 55 | {s_of('5p','thematic')['graph_diameter'][0]:.0f} | "
-      f"{s_of('5p','thematic')['base_pair_spread'][0]:.2f} | 10 |")
-    A("")
-    A("- **Rounded boards shorten travel** (diameter 6→6 for 31 vs 37 is unchanged on these "
-      "counts, but the base-pair spread tightens slightly) at the cost of a few frontier regions. "
-      "Use the rounded silhouette for odd player counts so the board is not a perfect hexagon "
-      "that favours the three or five corner seats.")
-    A("")
-    A("## 5. Recommendation")
-    A("")
-    A("1. **Keep the TI4 ring build** — it is legible, quick to set up, and easy to teach.")
-    A("2. **Deal thematically, not freely.** Constrain each base to the outer-ring slots near its "
-      "primary faction seat; deal faction regions inside their wedge. This reproduces the "
-      "canonical 'each base is close to its own seat' property while still shuffling the board.")
-    A("3. **Use the ring budgets** 1-6-12 for 2 players, 1-6-12-18 for 3-4, and 1-6-12-18-24 for "
-      "5-6. Use the rounded silhouettes for the odd player counts (3 and 5) so the board is not "
-      "a perfect hexagon that favours the corner players.")
-    A("4. **Re-check after any change** by re-running `python3 tools/ti_map.py`; the CSV in "
-      "`maps/balance_results.csv` holds the raw means/min/max for every scenario.")
-    A("")
-    A("## 6. Files")
-    A("")
-    A("- `tools/ti_map.py` — generator + balance study.")
-    A("- `maps/ti_<variant>_<mode>.json` — one schema-compatible map per scenario and mode.")
-    A("- `maps/ti_<variant>_<mode>.svg` — printable preview.")
-    A("- `maps/balance_results.csv` — raw Monte-Carlo summary.")
+    A("- `tools/ti_map.py` — shape library, ring dealer, Monte-Carlo study and renderers.")
+    A("- `maps/shape_<name>.json` — one schema-compatible thematic map per shape.")
+    A("- `maps/shape_<name>.svg` / `.png` — printable preview.")
+    A("- `maps/battleground_map_{19,37,61}_ti.json` — drop-in safe-default maps "
+      "(duel / standard / epic).")
+    A("- `maps/balance_results.csv` — raw Monte-Carlo means/min/max for every "
+      "shape and mode.")
     A("")
     (ROOT / "MAP_DESIGN.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

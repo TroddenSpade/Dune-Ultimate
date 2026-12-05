@@ -115,7 +115,6 @@ The original standard map is also available without the `_37` suffix:
 - `battleground_map.json`
 - `battleground_map.svg`
 - `battleground_map.png`
-- `svg_preview.png` (legacy preview image)
 
 The `_37` files are identical copies with the player-count suffix.
 
@@ -132,6 +131,43 @@ The `_37` files are identical copies with the player-count suffix.
 **61-hex Epic map (5–6 players)**
 
 ![61-hex epic map](battleground_map_61.png)
+
+### Map shape study (TI4-style)
+
+The three boards above are the canonical maps. The expansion also ships a
+**Twilight Imperium IV–style map toolkit** for players who want a different
+board silhouette without changing the rules:
+
+- The galaxy is built ring by ring — one centre hex, then 6, 12, 18, 24
+  hexes — and only the *contents* of each ring are shuffled.
+- **Thematic dealing is the default.** Seats stay on ring 1, home bases stay
+  on the outer rim near their own faction's seat, and faction blocs stay
+  balanced, so no player wins the map lottery at setup.
+- Different shapes are provided for different player counts: **triangle** for
+  three players, **standard hexagon** for four, **diamond** and **cross** as
+  sharper alternates, **rounded hexagon** for shorter supply lines, and
+  **hourglass/crescent** for asymmetric, chokepoint-heavy scenarios.
+
+The full study — the shape catalogue, ASCII gallery, per-shape Monte-Carlo
+balance tables (250 deals × 2 dealing modes), topology findings and
+recommendations by player count — is in **[MAP_DESIGN.md](MAP_DESIGN.md)**.
+
+The generated boards and previews live in **[`maps/`](maps/)**:
+
+- `maps/shape_<name>.json` — one schema-compatible thematic map per shape;
+- `maps/shape_<name>.svg` / `.png` — printable previews;
+- `maps/battleground_map_{19,37,61}_ti.json` — drop-in TI4 safe defaults
+  (duel / standard / epic) that use the same schema as the canonical maps;
+- `maps/balance_results.csv` — the raw Monte-Carlo means, minima and maxima.
+
+Regenerate every shape, preview, CSV and the design report with:
+
+```bash
+python3 tools/ti_map.py
+```
+
+The canonical `battleground_map_19/37/61` files are unchanged; the TI4 boards
+are additive drop-ins.
 
 ### Printing
 

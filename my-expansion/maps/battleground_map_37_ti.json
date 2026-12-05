@@ -1,8 +1,8 @@
 {
  "schema_version": "1.0",
  "map": {
-  "name": "Arrakis Battleground — TI4 3-4p / standard (37)",
-  "variant": "standard",
+  "name": "Arrakis Battleground — TI4 Standard hexagon (37 hexes)",
+  "variant": "ti",
   "player_count": "2-6",
   "board_shape": "37-hex TI4 ring (standard)",
   "hex_orientation": "pointy-top",
@@ -43,8 +43,13 @@
   "total_hexes": 37,
   "named_regions": 32,
   "deep_desert_hexes": 5,
-  "ring_sizes": null,
-  "description": "Arrakis Battleground — TI4 3-4p / standard (37) -- built ring by ring, level by level."
+  "ring_sizes": [
+   1,
+   6,
+   12,
+   18
+  ],
+  "description": "Arrakis Battleground — TI4 Standard hexagon (37 hexes) -- built ring by ring, level by level."
  },
  "factions": {
   "emperor": {
@@ -63,10 +68,10 @@
    "seat_region": "spaceport",
    "regions": [
     "spaceport",
-    "guild_bank",
     "heighliner_landing",
-    "shipping_lanes",
-    "navigators_keep"
+    "guild_bank",
+    "navigators_keep",
+    "shipping_lanes"
    ]
   },
   "fremen": {
@@ -76,8 +81,8 @@
     "sietch_tabr",
     "cielago_north",
     "tueks_sietch",
-    "cielago_south",
-    "the_great_flat"
+    "the_great_flat",
+    "cielago_south"
    ]
   },
   "bene_gesserit": {
@@ -140,30 +145,30 @@
    ]
   },
   {
-   "id": "habbanya_ridge",
-   "name": "Habbanya Ridge",
-   "type": "ridge",
-   "bloc": null,
+   "id": "imperial_basin",
+   "name": "Imperial Basin",
+   "type": "seat",
+   "bloc": "emperor",
    "income": {
-    "water": 1
+    "spice": 1
    },
-   "defense_bonus": 1,
-   "max_stack": 3,
+   "defense_bonus": 0,
+   "max_stack": 4,
    "water_cost": 0,
    "worm_risk": 0,
    "supply_range": 2,
-   "is_seat": false,
+   "is_seat": true,
    "is_home_base": false,
-   "neutral_defenders": 0,
+   "neutral_defenders": 2,
    "is_conflict_region": true,
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
-    "neutral",
-    "strategic",
-    "smuggler"
+    "seat",
+    "emperor",
+    "strategic"
    ],
-   "special": "Smuggler water cache: produces 1 Water and has no water cost. Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit.",
+   "special": "Emperor seat. +1 Emperor influence cap while controlled. At the start of each round, gain 1 troop at your home base.",
    "ring": 1,
    "q": -1,
    "r": 0,
@@ -171,60 +176,17 @@
    "y": 0.0,
    "is_named": true,
    "is_deep_desert": false,
-   "capturable": true,
+   "capturable": false,
    "starting_owner": null,
-   "starting_defenders": 0,
+   "starting_defenders": 2,
    "endgame_vp": 0,
    "adjacent": [
     "arrakeen",
-    "arrakeen_outskirts",
+    "cielago_depression",
     "cielago_north",
     "shield_wall",
     "spaceport",
     "tueks_sietch"
-   ]
-  },
-  {
-   "id": "shield_wall",
-   "name": "Shield Wall",
-   "type": "fortress",
-   "bloc": null,
-   "income": {},
-   "defense_bonus": 2,
-   "max_stack": 5,
-   "water_cost": 0,
-   "worm_risk": 0,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": true,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "neutral",
-    "strategic",
-    "fortress"
-   ],
-   "special": "Defender rolls +2 dice. Attacker may spend 2 Spice to ignore this bonus for one battle.",
-   "ring": 1,
-   "q": -1,
-   "r": 1,
-   "x": -0.866,
-   "y": 1.5,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "arrakeen",
-    "arrakeen_outskirts",
-    "chapter_house",
-    "guild_bank",
-    "habbanya_ridge",
-    "wind_pass"
    ]
   },
   {
@@ -253,10 +215,10 @@
    ],
    "special": "Guild seat. +1 Guild influence cap while controlled. Orbital deployment costs 1 less Spice. Once per round, move 1 troop between two controlled bases.",
    "ring": 1,
-   "q": 0,
-   "r": -1,
+   "q": -1,
+   "r": 1,
    "x": -0.866,
-   "y": -1.5,
+   "y": 1.5,
    "is_named": true,
    "is_deep_desert": false,
    "capturable": false,
@@ -265,10 +227,53 @@
    "endgame_vp": 0,
    "adjacent": [
     "arrakeen",
-    "habbanya_ridge",
-    "sietch_tabr",
+    "chapter_house",
+    "cielago_north",
+    "imperial_basin",
     "the_minor_erg",
-    "the_sink",
+    "wind_pass"
+   ]
+  },
+  {
+   "id": "shield_wall",
+   "name": "Shield Wall",
+   "type": "fortress",
+   "bloc": null,
+   "income": {},
+   "defense_bonus": 2,
+   "max_stack": 5,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": true,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "neutral",
+    "strategic",
+    "fortress"
+   ],
+   "special": "Defender rolls +2 dice. Attacker may spend 2 Spice to ignore this bonus for one battle.",
+   "ring": 1,
+   "q": 0,
+   "r": -1,
+   "x": -0.866,
+   "y": -1.5,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "arrakeen",
+    "arrakeen_outskirts",
+    "funeral_plain",
+    "habbanya_ridge",
+    "imperial_basin",
     "tueks_sietch"
    ]
   },
@@ -310,11 +315,56 @@
    "endgame_vp": 0,
    "adjacent": [
     "arrakeen",
-    "cielago_depression",
-    "corrino_garrison",
+    "heighliner_landing",
+    "sietch_tabr",
+    "spaceport",
+    "the_sink",
+    "wind_pass"
+   ]
+  },
+  {
+   "id": "habbanya_ridge",
+   "name": "Habbanya Ridge",
+   "type": "ridge",
+   "bloc": null,
+   "income": {
+    "water": 1
+   },
+   "defense_bonus": 1,
+   "max_stack": 3,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": true,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "neutral",
+    "strategic",
+    "smuggler"
+   ],
+   "special": "Smuggler water cache: produces 1 Water and has no water cost. Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit.",
+   "ring": 1,
+   "q": 1,
+   "r": -1,
+   "x": 0.866,
+   "y": -1.5,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "arrakeen",
+    "arrakeen_outskirts",
     "guild_bank",
-    "imperial_basin",
-    "shield_wall"
+    "shield_wall",
+    "sietch_tabr",
+    "sihaya_ridge"
    ]
   },
   {
@@ -344,51 +394,6 @@
    "special": "Fremen seat. +1 Fremen influence cap while controlled. Gain 1 Water at the start of each round; your troops ignore region water costs and deep desert entry costs.",
    "ring": 1,
    "q": 1,
-   "r": -1,
-   "x": 0.866,
-   "y": -1.5,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": false,
-   "starting_owner": null,
-   "starting_defenders": 2,
-   "endgame_vp": 0,
-   "adjacent": [
-    "arrakeen",
-    "funeral_plain",
-    "heighliner_landing",
-    "imperial_basin",
-    "spaceport",
-    "the_minor_erg"
-   ]
-  },
-  {
-   "id": "imperial_basin",
-   "name": "Imperial Basin",
-   "type": "seat",
-   "bloc": "emperor",
-   "income": {
-    "spice": 1
-   },
-   "defense_bonus": 0,
-   "max_stack": 4,
-   "water_cost": 0,
-   "worm_risk": 0,
-   "supply_range": 2,
-   "is_seat": true,
-   "is_home_base": false,
-   "neutral_defenders": 2,
-   "is_conflict_region": true,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "seat",
-    "emperor",
-    "strategic"
-   ],
-   "special": "Emperor seat. +1 Emperor influence cap while controlled. At the start of each round, gain 1 troop at your home base.",
-   "ring": 1,
-   "q": 1,
    "r": 0,
    "x": 1.7321,
    "y": 0.0,
@@ -401,10 +406,55 @@
    "adjacent": [
     "arrakeen",
     "chapter_house",
-    "cielago_depression",
+    "corrino_garrison",
+    "habbanya_ridge",
     "heighliner_landing",
-    "sietch_tabr",
     "sihaya_ridge"
+   ]
+  },
+  {
+   "id": "cielago_depression",
+   "name": "Cielago Depression",
+   "type": "depression",
+   "bloc": null,
+   "income": {
+    "spice": 1
+   },
+   "defense_bonus": 0,
+   "max_stack": 3,
+   "water_cost": 1,
+   "worm_risk": 2,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "neutral",
+    "desert",
+    "worm"
+   ],
+   "special": "Deep desert depression: worm risk 2.",
+   "ring": 2,
+   "q": -2,
+   "r": 0,
+   "x": -3.4641,
+   "y": 0.0,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "cielago_north",
+    "deep_desert_4",
+    "imperial_basin",
+    "mount_idaho",
+    "the_craggy_bottom",
+    "tueks_sietch"
    ]
   },
   {
@@ -433,50 +483,6 @@
    "special": "Open desert: attacker without Fremen support loses 1 die.",
    "ring": 2,
    "q": -2,
-   "r": 0,
-   "x": -3.4641,
-   "y": 0.0,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "arrakeen_outskirts",
-    "arsunt",
-    "habbanya_ridge",
-    "hagga_basin",
-    "sardaukar_barracks",
-    "tueks_sietch"
-   ]
-  },
-  {
-   "id": "arrakeen_outskirts",
-   "name": "Arrakeen Outskirts",
-   "type": "outskirts",
-   "bloc": "emperor",
-   "income": {
-    "solari": 1
-   },
-   "defense_bonus": 0,
-   "max_stack": 4,
-   "water_cost": 0,
-   "worm_risk": 0,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": false,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "emperor",
-    "city"
-   ],
-   "special": "Urban supply: when a card or effect (not a normal march) places troops here, they may immediately make one free march.",
-   "ring": 2,
-   "q": -2,
    "r": 1,
    "x": -2.5981,
    "y": 1.5,
@@ -487,37 +493,38 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "cielago_north",
-    "deep_desert_5",
-    "habbanya_ridge",
-    "hagga_basin",
-    "shield_wall",
-    "wind_pass"
+    "cielago_depression",
+    "imperial_basin",
+    "mount_idaho",
+    "sardaukar_barracks",
+    "spaceport",
+    "the_minor_erg"
    ]
   },
   {
-   "id": "wind_pass",
-   "name": "Wind Pass",
-   "type": "pass",
+   "id": "the_minor_erg",
+   "name": "The Minor Erg",
+   "type": "erg",
    "bloc": null,
-   "income": {},
-   "defense_bonus": 1,
+   "income": {
+    "spice": 1
+   },
+   "defense_bonus": 0,
    "max_stack": 3,
-   "water_cost": 0,
-   "worm_risk": 0,
+   "water_cost": 1,
+   "worm_risk": 1,
    "supply_range": 2,
    "is_seat": false,
    "is_home_base": false,
    "neutral_defenders": 0,
-   "is_conflict_region": true,
+   "is_conflict_region": false,
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
     "neutral",
-    "strategic",
-    "chokepoint"
+    "desert"
    ],
-   "special": "Chokepoint: troops cannot use orbital deployment into or out of Wind Pass; defender +1 die.",
+   "special": "Erg: open sand, no cover.",
    "ring": 2,
    "q": -2,
    "r": 2,
@@ -530,12 +537,12 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "arrakeen_outskirts",
-    "deep_desert_5",
-    "guild_bank",
-    "shield_wall",
-    "shipping_lanes",
-    "the_craggy_bottom"
+    "arsunt",
+    "cielago_north",
+    "deep_desert_2",
+    "sardaukar_barracks",
+    "spaceport",
+    "wind_pass"
    ]
   },
   {
@@ -575,38 +582,37 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "arsunt",
-    "carthag",
-    "cielago_north",
-    "habbanya_ridge",
-    "spaceport",
-    "the_sink"
+    "cielago_depression",
+    "deep_desert_4",
+    "funeral_plain",
+    "hagga_basin",
+    "imperial_basin",
+    "shield_wall"
    ]
   },
   {
-   "id": "guild_bank",
-   "name": "Guild Bank",
-   "type": "city",
-   "bloc": "guild",
-   "income": {
-    "solari": 1
-   },
+   "id": "wind_pass",
+   "name": "Wind Pass",
+   "type": "pass",
+   "bloc": null,
+   "income": {},
    "defense_bonus": 1,
-   "max_stack": 4,
+   "max_stack": 3,
    "water_cost": 0,
    "worm_risk": 0,
    "supply_range": 2,
    "is_seat": false,
    "is_home_base": false,
    "neutral_defenders": 0,
-   "is_conflict_region": false,
+   "is_conflict_region": true,
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
-    "guild",
-    "economy"
+    "neutral",
+    "strategic",
+    "chokepoint"
    ],
-   "special": "Banking: once per round, spend 1 Spice here to gain 1 Solari.",
+   "special": "Chokepoint: troops cannot use orbital deployment into or out of Wind Pass; defender +1 die.",
    "ring": 2,
    "q": -1,
    "r": 2,
@@ -619,12 +625,56 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
+    "arsunt",
     "chapter_house",
-    "corrino_garrison",
-    "rock_outcroppings",
+    "spaceport",
+    "the_great_flat",
+    "the_minor_erg",
+    "the_sink"
+   ]
+  },
+  {
+   "id": "funeral_plain",
+   "name": "Funeral Plain",
+   "type": "plain",
+   "bloc": "bene_gesserit",
+   "income": {
+    "spice": 1
+   },
+   "defense_bonus": 0,
+   "max_stack": 3,
+   "water_cost": 1,
+   "worm_risk": 1,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "bene_gesserit",
+    "desert"
+   ],
+   "special": "Bleak terrain: no special bonus.",
+   "ring": 2,
+   "q": 0,
+   "r": -2,
+   "x": -1.7321,
+   "y": -3.0,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "arrakeen_outskirts",
+    "hagga_basin",
+    "meridian",
+    "navigators_keep",
     "shield_wall",
-    "the_craggy_bottom",
-    "wind_pass"
+    "tueks_sietch"
    ]
   },
   {
@@ -654,9 +704,9 @@
    "special": "Exposed depression: defender -1 die (minimum 0).",
    "ring": 2,
    "q": 0,
-   "r": -2,
-   "x": -1.7321,
-   "y": -3.0,
+   "r": 2,
+   "x": 1.7321,
+   "y": 3.0,
    "is_named": true,
    "is_deep_desert": false,
    "capturable": true,
@@ -664,23 +714,23 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "carthag",
-    "deep_desert_2",
-    "navigators_keep",
-    "spaceport",
-    "the_minor_erg",
-    "tueks_sietch"
+    "chapter_house",
+    "deep_desert_1",
+    "deep_desert_3",
+    "heighliner_landing",
+    "the_great_flat",
+    "wind_pass"
    ]
   },
   {
-   "id": "corrino_garrison",
-   "name": "Corrino Garrison",
-   "type": "garrison",
+   "id": "arrakeen_outskirts",
+   "name": "Arrakeen Outskirts",
+   "type": "outskirts",
    "bloc": "emperor",
    "income": {
-    "troop": 1
+    "solari": 1
    },
-   "defense_bonus": 1,
+   "defense_bonus": 0,
    "max_stack": 4,
    "water_cost": 0,
    "worm_risk": 0,
@@ -693,53 +743,9 @@
    "home_base_slot": null,
    "tags": [
     "emperor",
-    "military"
+    "city"
    ],
-   "special": "Recruit 1 troop here at the start of each round if you control it.",
-   "ring": 2,
-   "q": 0,
-   "r": 2,
-   "x": 1.7321,
-   "y": 3.0,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "chapter_house",
-    "cielago_depression",
-    "cielago_south",
-    "deep_desert_3",
-    "guild_bank",
-    "rock_outcroppings"
-   ]
-  },
-  {
-   "id": "the_minor_erg",
-   "name": "The Minor Erg",
-   "type": "erg",
-   "bloc": null,
-   "income": {
-    "spice": 1
-   },
-   "defense_bonus": 0,
-   "max_stack": 3,
-   "water_cost": 1,
-   "worm_risk": 1,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": false,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "neutral",
-    "desert"
-   ],
-   "special": "Erg: open sand, no cover.",
+   "special": "Urban supply: when a card or effect (not a normal march) places troops here, they may immediately make one free march.",
    "ring": 2,
    "q": 1,
    "r": -2,
@@ -752,101 +758,12 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "funeral_plain",
-    "navigators_keep",
-    "sietch_tabr",
-    "spaceport",
-    "the_great_flat",
-    "the_sink"
-   ]
-  },
-  {
-   "id": "cielago_depression",
-   "name": "Cielago Depression",
-   "type": "depression",
-   "bloc": null,
-   "income": {
-    "spice": 1
-   },
-   "defense_bonus": 0,
-   "max_stack": 3,
-   "water_cost": 1,
-   "worm_risk": 2,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": false,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "neutral",
-    "desert",
-    "worm"
-   ],
-   "special": "Deep desert depression: worm risk 2.",
-   "ring": 2,
-   "q": 1,
-   "r": 1,
-   "x": 2.5981,
-   "y": 1.5,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "chapter_house",
     "cielago_south",
-    "corrino_garrison",
-    "deep_desert_1",
-    "imperial_basin",
-    "sihaya_ridge"
-   ]
-  },
-  {
-   "id": "funeral_plain",
-   "name": "Funeral Plain",
-   "type": "plain",
-   "bloc": "bene_gesserit",
-   "income": {
-    "spice": 1
-   },
-   "defense_bonus": 0,
-   "max_stack": 3,
-   "water_cost": 1,
-   "worm_risk": 1,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": false,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "bene_gesserit",
-    "desert"
-   ],
-   "special": "Bleak terrain: no special bonus.",
-   "ring": 2,
-   "q": 2,
-   "r": -2,
-   "x": 1.7321,
-   "y": -3.0,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "broken_land",
-    "heighliner_landing",
-    "meridian",
-    "sietch_tabr",
-    "the_great_flat",
-    "the_minor_erg"
+    "funeral_plain",
+    "guild_bank",
+    "habbanya_ridge",
+    "navigators_keep",
+    "shield_wall"
    ]
   },
   {
@@ -874,10 +791,10 @@
    ],
    "special": "Orbital deployment to this region costs 1 Spice per troop.",
    "ring": 2,
-   "q": 2,
-   "r": -1,
+   "q": 1,
+   "r": 1,
    "x": 2.5981,
-   "y": -1.5,
+   "y": 1.5,
    "is_named": true,
    "is_deep_desert": false,
    "capturable": true,
@@ -885,11 +802,55 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "funeral_plain",
-    "imperial_basin",
-    "meridian",
-    "mount_idaho",
+    "chapter_house",
+    "corrino_garrison",
+    "deep_desert_1",
+    "rock_outcroppings",
     "sietch_tabr",
+    "the_sink"
+   ]
+  },
+  {
+   "id": "guild_bank",
+   "name": "Guild Bank",
+   "type": "city",
+   "bloc": "guild",
+   "income": {
+    "solari": 1
+   },
+   "defense_bonus": 1,
+   "max_stack": 4,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "guild",
+    "economy"
+   ],
+   "special": "Banking: once per round, spend 1 Spice here to gain 1 Solari.",
+   "ring": 2,
+   "q": 2,
+   "r": -2,
+   "x": 1.7321,
+   "y": -3.0,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "arrakeen_outskirts",
+    "broken_land",
+    "cielago_south",
+    "deep_desert_5",
+    "habbanya_ridge",
     "sihaya_ridge"
    ]
   },
@@ -919,6 +880,50 @@
    "special": "Ridge cover: defender +1 die.",
    "ring": 2,
    "q": 2,
+   "r": -1,
+   "x": 2.5981,
+   "y": -1.5,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "broken_land",
+    "corrino_garrison",
+    "guild_bank",
+    "habbanya_ridge",
+    "shipping_lanes",
+    "sietch_tabr"
+   ]
+  },
+  {
+   "id": "corrino_garrison",
+   "name": "Corrino Garrison",
+   "type": "garrison",
+   "bloc": "emperor",
+   "income": {
+    "troop": 1
+   },
+   "defense_bonus": 1,
+   "max_stack": 4,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "emperor",
+    "military"
+   ],
+   "special": "Recruit 1 troop here at the start of each round if you control it.",
+   "ring": 2,
+   "q": 2,
    "r": 0,
    "x": 3.4641,
    "y": 0.0,
@@ -929,12 +934,97 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "cielago_depression",
-    "deep_desert_1",
-    "deep_desert_4",
+    "carthag",
     "heighliner_landing",
-    "imperial_basin",
+    "rock_outcroppings",
+    "shipping_lanes",
+    "sietch_tabr",
+    "sihaya_ridge"
+   ]
+  },
+  {
+   "id": "the_craggy_bottom",
+   "name": "The Craggy Bottom",
+   "type": "craggy",
+   "bloc": null,
+   "income": {
+    "solari": 1
+   },
+   "defense_bonus": 1,
+   "max_stack": 3,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "neutral",
+    "strategic",
+    "outpost"
+   ],
+   "special": "Supply outpost: while controlled, counts as a captured base for supply.",
+   "ring": 3,
+   "q": -3,
+   "r": 0,
+   "x": -5.1962,
+   "y": 0.0,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "cielago_depression",
+    "deep_desert_4",
     "mount_idaho"
+   ]
+  },
+  {
+   "id": "mount_idaho",
+   "name": "Mount Idaho",
+   "type": "home_base",
+   "bloc": null,
+   "income": {},
+   "defense_bonus": 2,
+   "max_stack": 5,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 3,
+   "is_seat": false,
+   "is_home_base": true,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": {
+    "water": 1
+   },
+   "home_base_slot": "north",
+   "tags": [
+    "home_base",
+    "north",
+    "safe"
+   ],
+   "special": "Northern home base. +1 Water at the start of each round. Cannot be captured; each adjacent region with at least one enemy player's troop reduces income by 1.",
+   "ring": 3,
+   "q": -3,
+   "r": 1,
+   "x": -4.3301,
+   "y": 1.5,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": false,
+   "starting_owner": "drafted_player",
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "cielago_depression",
+    "cielago_north",
+    "sardaukar_barracks",
+    "the_craggy_bottom"
    ]
   },
   {
@@ -964,9 +1054,9 @@
    "special": "While you control this region, your defending dice hit on 3+.",
    "ring": 3,
    "q": -3,
-   "r": 0,
-   "x": -5.1962,
-   "y": 0.0,
+   "r": 2,
+   "x": -3.4641,
+   "y": 3.0,
    "is_named": true,
    "is_deep_desert": false,
    "capturable": true,
@@ -974,56 +1064,15 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "arsunt",
     "cielago_north",
-    "hagga_basin"
+    "deep_desert_2",
+    "mount_idaho",
+    "the_minor_erg"
    ]
   },
   {
-   "id": "hagga_basin",
-   "name": "Hagga Basin",
-   "type": "basin",
-   "bloc": "bene_gesserit",
-   "income": {
-    "spice": 1
-   },
-   "defense_bonus": 0,
-   "max_stack": 3,
-   "water_cost": 1,
-   "worm_risk": 1,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": false,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "bene_gesserit",
-    "basin"
-   ],
-   "special": "Basin: spice-rich, no cover.",
-   "ring": 3,
-   "q": -3,
-   "r": 1,
-   "x": -4.3301,
-   "y": 1.5,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "arrakeen_outskirts",
-    "cielago_north",
-    "deep_desert_5",
-    "sardaukar_barracks"
-   ]
-  },
-  {
-   "id": "deep_desert_5",
-   "name": "Deep Desert 5",
+   "id": "deep_desert_2",
+   "name": "Deep Desert 2",
    "type": "deep_desert",
    "bloc": null,
    "income": {},
@@ -1045,9 +1094,9 @@
    "special": "Impassable unless Fremen or spending 1 Water per troop. Worm risk 2.",
    "ring": 3,
    "q": -3,
-   "r": 2,
-   "x": -3.4641,
-   "y": 3.0,
+   "r": 3,
+   "x": -2.5981,
+   "y": 4.5,
    "is_named": false,
    "is_deep_desert": true,
    "capturable": true,
@@ -1055,25 +1104,22 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "arrakeen_outskirts",
-    "hagga_basin",
-    "shipping_lanes",
-    "wind_pass"
+    "arsunt",
+    "sardaukar_barracks",
+    "the_minor_erg"
    ]
   },
   {
-   "id": "shipping_lanes",
-   "name": "Shipping Lanes",
-   "type": "spaceport",
-   "bloc": "guild",
-   "income": {
-    "solari": 1
-   },
+   "id": "deep_desert_4",
+   "name": "Deep Desert 4",
+   "type": "deep_desert",
+   "bloc": null,
+   "income": {},
    "defense_bonus": 0,
-   "max_stack": 4,
-   "water_cost": 0,
-   "worm_risk": 0,
-   "supply_range": 2,
+   "max_stack": 3,
+   "water_cost": 1,
+   "worm_risk": 2,
+   "supply_range": 0,
    "is_seat": false,
    "is_home_base": false,
    "neutral_defenders": 0,
@@ -1081,25 +1127,26 @@
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
-    "guild",
-    "logistics"
+    "deep_desert",
+    "unnamed"
    ],
-   "special": "While you control this region, your orbital deployments cost 1 Spice per troop (minimum 1).",
+   "special": "Impassable unless Fremen or spending 1 Water per troop. Worm risk 2.",
    "ring": 3,
-   "q": -3,
-   "r": 3,
-   "x": -2.5981,
-   "y": 4.5,
-   "is_named": true,
-   "is_deep_desert": false,
+   "q": -2,
+   "r": -1,
+   "x": -4.3301,
+   "y": -1.5,
+   "is_named": false,
+   "is_deep_desert": true,
    "capturable": true,
    "starting_owner": null,
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "deep_desert_5",
+    "cielago_depression",
+    "hagga_basin",
     "the_craggy_bottom",
-    "wind_pass"
+    "tueks_sietch"
    ]
   },
   {
@@ -1129,9 +1176,9 @@
    "special": "Eastern home base. +1 Solari at the start of each round. Cannot be captured; each adjacent region with at least one enemy player's troop reduces income by 1.",
    "ring": 3,
    "q": -2,
-   "r": -1,
-   "x": -4.3301,
-   "y": -1.5,
+   "r": 3,
+   "x": -0.866,
+   "y": 4.5,
    "is_named": true,
    "is_deep_desert": false,
    "capturable": false,
@@ -1139,24 +1186,24 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "carthag",
-    "cielago_north",
-    "sardaukar_barracks",
-    "tueks_sietch"
+    "deep_desert_2",
+    "the_great_flat",
+    "the_minor_erg",
+    "wind_pass"
    ]
   },
   {
-   "id": "the_craggy_bottom",
-   "name": "The Craggy Bottom",
-   "type": "craggy",
-   "bloc": null,
+   "id": "hagga_basin",
+   "name": "Hagga Basin",
+   "type": "basin",
+   "bloc": "bene_gesserit",
    "income": {
-    "solari": 1
+    "spice": 1
    },
-   "defense_bonus": 1,
+   "defense_bonus": 0,
    "max_stack": 3,
-   "water_cost": 0,
-   "worm_risk": 0,
+   "water_cost": 1,
+   "worm_risk": 1,
    "supply_range": 2,
    "is_seat": false,
    "is_home_base": false,
@@ -1165,54 +1212,10 @@
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
-    "neutral",
-    "strategic",
-    "outpost"
+    "bene_gesserit",
+    "basin"
    ],
-   "special": "Supply outpost: while controlled, counts as a captured base for supply.",
-   "ring": 3,
-   "q": -2,
-   "r": 3,
-   "x": -0.866,
-   "y": 4.5,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "guild_bank",
-    "rock_outcroppings",
-    "shipping_lanes",
-    "wind_pass"
-   ]
-  },
-  {
-   "id": "carthag",
-   "name": "Carthag",
-   "type": "city",
-   "bloc": "emperor",
-   "income": {
-    "solari": 1
-   },
-   "defense_bonus": 1,
-   "max_stack": 4,
-   "water_cost": 0,
-   "worm_risk": 0,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": true,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "emperor",
-    "city",
-    "industry"
-   ],
-   "special": "Recruit 1 troop here at the start of each round if you control it.",
+   "special": "Basin: spice-rich, no cover.",
    "ring": 3,
    "q": -1,
    "r": -2,
@@ -1225,37 +1228,37 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "arsunt",
-    "deep_desert_2",
-    "the_sink",
+    "deep_desert_4",
+    "funeral_plain",
+    "meridian",
     "tueks_sietch"
    ]
   },
   {
-   "id": "rock_outcroppings",
-   "name": "Rock Outcroppings",
-   "type": "home_base",
-   "bloc": null,
-   "income": {},
-   "defense_bonus": 2,
-   "max_stack": 5,
-   "water_cost": 0,
-   "worm_risk": 0,
-   "supply_range": 3,
-   "is_seat": false,
-   "is_home_base": true,
-   "neutral_defenders": 0,
-   "is_conflict_region": false,
-   "base_bonus": {
-    "troop": 1
+   "id": "the_great_flat",
+   "name": "The Great Flat",
+   "type": "great_flat",
+   "bloc": "fremen",
+   "income": {
+    "spice": 2
    },
-   "home_base_slot": "west",
+   "defense_bonus": 0,
+   "max_stack": 3,
+   "water_cost": 2,
+   "worm_risk": 2,
+   "supply_range": 2,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": true,
+   "base_bonus": null,
+   "home_base_slot": null,
    "tags": [
-    "home_base",
-    "west",
-    "safe"
+    "fremen",
+    "desert",
+    "worm"
    ],
-   "special": "Western home base. +1 Troop at the start of each round. Cannot be captured; each adjacent region with at least one enemy player's troop reduces income by 1.",
+   "special": "Spice harvest: this region produces 2 Spice. At the end of the round, each player with troops here rolls 1d6: on 1–2, that player loses 1 troop unless they have Fremen support or spend 1 Water.",
    "ring": 3,
    "q": -1,
    "r": 3,
@@ -1263,28 +1266,30 @@
    "y": 4.5,
    "is_named": true,
    "is_deep_desert": false,
-   "capturable": false,
-   "starting_owner": "drafted_player",
+   "capturable": true,
+   "starting_owner": null,
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "corrino_garrison",
+    "arsunt",
     "deep_desert_3",
-    "guild_bank",
-    "the_craggy_bottom"
+    "the_sink",
+    "wind_pass"
    ]
   },
   {
-   "id": "deep_desert_2",
-   "name": "Deep Desert 2",
-   "type": "deep_desert",
-   "bloc": null,
-   "income": {},
+   "id": "meridian",
+   "name": "Meridian",
+   "type": "desert",
+   "bloc": "bene_gesserit",
+   "income": {
+    "spice": 1
+   },
    "defense_bonus": 0,
    "max_stack": 3,
    "water_cost": 1,
-   "worm_risk": 2,
-   "supply_range": 0,
+   "worm_risk": 1,
+   "supply_range": 2,
    "is_seat": false,
    "is_home_base": false,
    "neutral_defenders": 0,
@@ -1292,25 +1297,25 @@
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
-    "deep_desert",
-    "unnamed"
+    "bene_gesserit",
+    "desert"
    ],
-   "special": "Impassable unless Fremen or spending 1 Water per troop. Worm risk 2.",
+   "special": "Open desert: attacker without Fremen support loses 1 die.",
    "ring": 3,
    "q": 0,
    "r": -3,
    "x": -2.5981,
    "y": -4.5,
-   "is_named": false,
-   "is_deep_desert": true,
+   "is_named": true,
+   "is_deep_desert": false,
    "capturable": true,
    "starting_owner": null,
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "carthag",
-    "navigators_keep",
-    "the_sink"
+    "funeral_plain",
+    "hagga_basin",
+    "navigators_keep"
    ]
   },
   {
@@ -1347,9 +1352,9 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "cielago_south",
-    "corrino_garrison",
-    "rock_outcroppings"
+    "deep_desert_1",
+    "the_great_flat",
+    "the_sink"
    ]
   },
   {
@@ -1389,9 +1394,49 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "deep_desert_2",
-    "the_great_flat",
-    "the_minor_erg",
+    "arrakeen_outskirts",
+    "cielago_south",
+    "funeral_plain",
+    "meridian"
+   ]
+  },
+  {
+   "id": "deep_desert_1",
+   "name": "Deep Desert 1",
+   "type": "deep_desert",
+   "bloc": null,
+   "income": {},
+   "defense_bonus": 0,
+   "max_stack": 3,
+   "water_cost": 1,
+   "worm_risk": 2,
+   "supply_range": 0,
+   "is_seat": false,
+   "is_home_base": false,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": null,
+   "home_base_slot": null,
+   "tags": [
+    "deep_desert",
+    "unnamed"
+   ],
+   "special": "Impassable unless Fremen or spending 1 Water per troop. Worm risk 2.",
+   "ring": 3,
+   "q": 1,
+   "r": 2,
+   "x": 3.4641,
+   "y": 3.0,
+   "is_named": false,
+   "is_deep_desert": true,
+   "capturable": true,
+   "starting_owner": null,
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "deep_desert_3",
+    "heighliner_landing",
+    "rock_outcroppings",
     "the_sink"
    ]
   },
@@ -1420,49 +1465,6 @@
    ],
    "special": "Open desert: attacker without Fremen support loses 1 die.",
    "ring": 3,
-   "q": 1,
-   "r": 2,
-   "x": 3.4641,
-   "y": 3.0,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": true,
-   "starting_owner": null,
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "cielago_depression",
-    "corrino_garrison",
-    "deep_desert_1",
-    "deep_desert_3"
-   ]
-  },
-  {
-   "id": "the_great_flat",
-   "name": "The Great Flat",
-   "type": "great_flat",
-   "bloc": "fremen",
-   "income": {
-    "spice": 2
-   },
-   "defense_bonus": 0,
-   "max_stack": 3,
-   "water_cost": 2,
-   "worm_risk": 2,
-   "supply_range": 2,
-   "is_seat": false,
-   "is_home_base": false,
-   "neutral_defenders": 0,
-   "is_conflict_region": true,
-   "base_bonus": null,
-   "home_base_slot": null,
-   "tags": [
-    "fremen",
-    "desert",
-    "worm"
-   ],
-   "special": "Spice harvest: this region produces 2 Spice. At the end of the round, each player with troops here rolls 1d6: on 1–2, that player loses 1 troop unless they have Fremen support or spend 1 Water.",
-   "ring": 3,
    "q": 2,
    "r": -3,
    "x": 0.866,
@@ -1474,15 +1476,58 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "broken_land",
-    "funeral_plain",
-    "navigators_keep",
-    "the_minor_erg"
+    "arrakeen_outskirts",
+    "deep_desert_5",
+    "guild_bank",
+    "navigators_keep"
    ]
   },
   {
-   "id": "deep_desert_1",
-   "name": "Deep Desert 1",
+   "id": "rock_outcroppings",
+   "name": "Rock Outcroppings",
+   "type": "home_base",
+   "bloc": null,
+   "income": {},
+   "defense_bonus": 2,
+   "max_stack": 5,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 3,
+   "is_seat": false,
+   "is_home_base": true,
+   "neutral_defenders": 0,
+   "is_conflict_region": false,
+   "base_bonus": {
+    "troop": 1
+   },
+   "home_base_slot": "west",
+   "tags": [
+    "home_base",
+    "west",
+    "safe"
+   ],
+   "special": "Western home base. +1 Troop at the start of each round. Cannot be captured; each adjacent region with at least one enemy player's troop reduces income by 1.",
+   "ring": 3,
+   "q": 2,
+   "r": 1,
+   "x": 4.3301,
+   "y": 1.5,
+   "is_named": true,
+   "is_deep_desert": false,
+   "capturable": false,
+   "starting_owner": "drafted_player",
+   "starting_defenders": 0,
+   "endgame_vp": 0,
+   "adjacent": [
+    "carthag",
+    "corrino_garrison",
+    "deep_desert_1",
+    "heighliner_landing"
+   ]
+  },
+  {
+   "id": "deep_desert_5",
+   "name": "Deep Desert 5",
    "type": "deep_desert",
    "bloc": null,
    "income": {},
@@ -1503,10 +1548,10 @@
    ],
    "special": "Impassable unless Fremen or spending 1 Water per troop. Worm risk 2.",
    "ring": 3,
-   "q": 2,
-   "r": 1,
-   "x": 4.3301,
-   "y": 1.5,
+   "q": 3,
+   "r": -3,
+   "x": 2.5981,
+   "y": -4.5,
    "is_named": false,
    "is_deep_desert": true,
    "capturable": true,
@@ -1514,10 +1559,9 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "cielago_depression",
+    "broken_land",
     "cielago_south",
-    "deep_desert_4",
-    "sihaya_ridge"
+    "guild_bank"
    ]
   },
   {
@@ -1547,9 +1591,9 @@
    "special": "Southern home base. +1 Spice at the start of each round. Cannot be captured; each adjacent region with at least one enemy player's troop reduces income by 1.",
    "ring": 3,
    "q": 3,
-   "r": -3,
-   "x": 2.5981,
-   "y": -4.5,
+   "r": -2,
+   "x": 3.4641,
+   "y": -3.0,
    "is_named": true,
    "is_deep_desert": false,
    "capturable": false,
@@ -1557,23 +1601,24 @@
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "funeral_plain",
-    "meridian",
-    "the_great_flat"
+    "deep_desert_5",
+    "guild_bank",
+    "shipping_lanes",
+    "sihaya_ridge"
    ]
   },
   {
-   "id": "meridian",
-   "name": "Meridian",
-   "type": "desert",
-   "bloc": "bene_gesserit",
+   "id": "shipping_lanes",
+   "name": "Shipping Lanes",
+   "type": "spaceport",
+   "bloc": "guild",
    "income": {
-    "spice": 1
+    "solari": 1
    },
    "defense_bonus": 0,
-   "max_stack": 3,
-   "water_cost": 1,
-   "worm_risk": 1,
+   "max_stack": 4,
+   "water_cost": 0,
+   "worm_risk": 0,
    "supply_range": 2,
    "is_seat": false,
    "is_home_base": false,
@@ -1582,15 +1627,15 @@
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
-    "bene_gesserit",
-    "desert"
+    "guild",
+    "logistics"
    ],
-   "special": "Open desert: attacker without Fremen support loses 1 die.",
+   "special": "While you control this region, your orbital deployments cost 1 Spice per troop (minimum 1).",
    "ring": 3,
    "q": 3,
-   "r": -2,
-   "x": 3.4641,
-   "y": -3.0,
+   "r": -1,
+   "x": 4.3301,
+   "y": -1.5,
    "is_named": true,
    "is_deep_desert": false,
    "capturable": true,
@@ -1599,100 +1644,88 @@
    "endgame_vp": 0,
    "adjacent": [
     "broken_land",
-    "funeral_plain",
-    "heighliner_landing",
-    "mount_idaho"
-   ]
-  },
-  {
-   "id": "mount_idaho",
-   "name": "Mount Idaho",
-   "type": "home_base",
-   "bloc": null,
-   "income": {},
-   "defense_bonus": 2,
-   "max_stack": 5,
-   "water_cost": 0,
-   "worm_risk": 0,
-   "supply_range": 3,
-   "is_seat": false,
-   "is_home_base": true,
-   "neutral_defenders": 0,
-   "is_conflict_region": false,
-   "base_bonus": {
-    "water": 1
-   },
-   "home_base_slot": "north",
-   "tags": [
-    "home_base",
-    "north",
-    "safe"
-   ],
-   "special": "Northern home base. +1 Water at the start of each round. Cannot be captured; each adjacent region with at least one enemy player's troop reduces income by 1.",
-   "ring": 3,
-   "q": 3,
-   "r": -1,
-   "x": 4.3301,
-   "y": -1.5,
-   "is_named": true,
-   "is_deep_desert": false,
-   "capturable": false,
-   "starting_owner": "drafted_player",
-   "starting_defenders": 0,
-   "endgame_vp": 0,
-   "adjacent": [
-    "deep_desert_4",
-    "heighliner_landing",
-    "meridian",
+    "carthag",
+    "corrino_garrison",
     "sihaya_ridge"
    ]
   },
   {
-   "id": "deep_desert_4",
-   "name": "Deep Desert 4",
-   "type": "deep_desert",
-   "bloc": null,
-   "income": {},
-   "defense_bonus": 0,
-   "max_stack": 3,
-   "water_cost": 1,
-   "worm_risk": 2,
-   "supply_range": 0,
+   "id": "carthag",
+   "name": "Carthag",
+   "type": "city",
+   "bloc": "emperor",
+   "income": {
+    "solari": 1
+   },
+   "defense_bonus": 1,
+   "max_stack": 4,
+   "water_cost": 0,
+   "worm_risk": 0,
+   "supply_range": 2,
    "is_seat": false,
    "is_home_base": false,
    "neutral_defenders": 0,
-   "is_conflict_region": false,
+   "is_conflict_region": true,
    "base_bonus": null,
    "home_base_slot": null,
    "tags": [
-    "deep_desert",
-    "unnamed"
+    "emperor",
+    "city",
+    "industry"
    ],
-   "special": "Impassable unless Fremen or spending 1 Water per troop. Worm risk 2.",
+   "special": "Recruit 1 troop here at the start of each round if you control it.",
    "ring": 3,
    "q": 3,
    "r": 0,
    "x": 5.1962,
    "y": 0.0,
-   "is_named": false,
-   "is_deep_desert": true,
+   "is_named": true,
+   "is_deep_desert": false,
    "capturable": true,
    "starting_owner": null,
    "starting_defenders": 0,
    "endgame_vp": 0,
    "adjacent": [
-    "deep_desert_1",
-    "mount_idaho",
-    "sihaya_ridge"
+    "corrino_garrison",
+    "rock_outcroppings",
+    "shipping_lanes"
    ]
   }
  ],
  "setup": {
   "home_bases": {
-   "arsunt": "guild",
-   "rock_outcroppings": "bene_gesserit",
-   "broken_land": "fremen",
-   "mount_idaho": "emperor"
+   "north": {
+    "region": "mount_idaho",
+    "primary_faction": "emperor",
+    "secondary_faction": "bene_gesserit",
+    "bonus": {
+     "water": 1
+    }
+   },
+   "east": {
+    "region": "arsunt",
+    "primary_faction": "guild",
+    "secondary_faction": "fremen",
+    "bonus": {
+     "solari": 1
+    }
+   },
+   "south": {
+    "region": "broken_land",
+    "primary_faction": "fremen",
+    "secondary_faction": "guild",
+    "bonus": {
+     "spice": 1
+    }
+   },
+   "west": {
+    "region": "rock_outcroppings",
+    "primary_faction": "bene_gesserit",
+    "secondary_faction": "emperor",
+    "bonus": {
+     "troop": 1
+    }
+   }
   },
   "starting_forces": {
    "per_player": {
@@ -1702,36 +1735,55 @@
  },
  "balance": {
   "base_to_key_nodes": {
+   "mount_idaho": {
+    "arrakeen": 3,
+    "imperial_basin": 2,
+    "spaceport": 2,
+    "chapter_house": 3,
+    "sietch_tabr": 4
+   },
    "arsunt": {
     "arrakeen": 3,
+    "imperial_basin": 3,
     "spaceport": 2,
-    "chapter_house": 4,
-    "sietch_tabr": 3,
-    "imperial_basin": 4
+    "chapter_house": 2,
+    "sietch_tabr": 3
    },
    "rock_outcroppings": {
     "arrakeen": 3,
-    "spaceport": 4,
+    "imperial_basin": 4,
+    "spaceport": 3,
     "chapter_house": 2,
-    "sietch_tabr": 4,
-    "imperial_basin": 3
+    "sietch_tabr": 2
    },
    "broken_land": {
     "arrakeen": 3,
-    "spaceport": 3,
-    "chapter_house": 4,
-    "sietch_tabr": 2,
-    "imperial_basin": 3
-   },
-   "mount_idaho": {
-    "arrakeen": 3,
-    "spaceport": 3,
+    "imperial_basin": 4,
+    "spaceport": 4,
     "chapter_house": 3,
-    "sietch_tabr": 2,
-    "imperial_basin": 2
+    "sietch_tabr": 2
    }
   },
   "notes": "Graph distances."
+ },
+ "conflict_region_mapping": {
+  "note": "Match exact conflict-card titles to these region ids. Add expansion conflicts as needed.",
+  "locations": {
+   "Arrakeen": "arrakeen",
+   "Carthag": "carthag",
+   "Imperial Basin": "imperial_basin",
+   "Shield Wall": "shield_wall",
+   "Sietch Tabr": "sietch_tabr",
+   "Tuek's Sietch": "tueks_sietch",
+   "Habbanya Ridge": "habbanya_ridge",
+   "Cielago North": "cielago_north",
+   "Cielago South": "cielago_south",
+   "The Great Flat": "the_great_flat",
+   "Spaceport": "spaceport",
+   "Chapter House": "chapter_house",
+   "Wind Pass": "wind_pass",
+   "The Sink": "the_sink"
+  }
  },
  "rules_constants": {
   "influence": {
