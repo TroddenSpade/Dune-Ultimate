@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="579" height="516" viewBox="0 0 579 516">
+<rect width="100%" height="100%" fill="#f4ecd6"/>
+<text x="20" y="28" font-family="sans-serif" font-size="20" fill="#2a2218">TI4 5-6p / epic (61)</text>
+<polygon points="317.8,294.3 289.6,310.6 261.3,294.3 261.3,261.7 289.6,245.4 317.8,261.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="289.6" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Arrakeen</text>
+<polygon points="258.9,294.3 230.7,310.6 202.4,294.3 202.4,261.7 230.7,245.4 258.9,261.7" fill="#4C78A8" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="230.7" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Spaceport</text>
+<polygon points="288.4,345.3 260.1,361.6 231.8,345.3 231.8,312.7 260.1,296.4 288.4,312.7" fill="#7B5EA7" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="260.1" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Chapter House</text>
+<polygon points="288.4,243.3 260.1,259.6 231.8,243.3 231.8,210.7 260.1,194.4 288.4,210.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="260.1" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Habbanya Ridge</text>
+<polygon points="347.3,345.3 319.0,361.6 290.7,345.3 290.7,312.7 319.0,296.4 347.3,312.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="319.0" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Shield Wall</text>
+<polygon points="347.3,243.3 319.0,259.6 290.7,243.3 290.7,210.7 319.0,194.4 347.3,210.7" fill="#C9A227" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="319.0" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Imperial Basin</text>
+<polygon points="376.7,294.3 348.5,310.6 320.2,294.3 320.2,261.7 348.5,245.4 376.7,261.7" fill="#D4A017" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="348.5" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Sietch Tabr</text>
+<polygon points="200.0,294.3 171.8,310.6 143.5,294.3 143.5,261.7 171.8,245.4 200.0,261.7" fill="#7B5EA7" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="171.8" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Sihaya Ridge</text>
+<polygon points="229.5,345.3 201.2,361.6 173.0,345.3 173.0,312.7 201.2,296.4 229.5,312.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="201.2" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Wind Pass</text>
+<polygon points="258.9,396.3 230.7,412.6 202.4,396.3 202.4,363.7 230.7,347.4 258.9,363.7" fill="#4C78A8" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="230.7" y="380.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Heighliner Landing</text>
+<polygon points="229.5,243.3 201.2,259.6 173.0,243.3 173.0,210.7 201.2,194.4 229.5,210.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="201.2" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Sink</text>
+<polygon points="317.8,396.3 289.6,412.6 261.3,396.3 261.3,363.7 289.6,347.4 317.8,363.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="289.6" y="380.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Minor Erg</text>
+<polygon points="258.9,192.3 230.7,208.6 202.4,192.3 202.4,159.7 230.7,143.4 258.9,159.7" fill="#C9A227" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="230.7" y="176.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Arrakeen Outskirts</text>
+<polygon points="376.7,396.3 348.5,412.6 320.2,396.3 320.2,363.7 348.5,347.4 376.7,363.7" fill="#D4A017" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="348.5" y="380.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Cielago North</text>
+<polygon points="317.8,192.3 289.6,208.6 261.3,192.3 261.3,159.7 289.6,143.4 317.8,159.7" fill="#D4A017" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="289.6" y="176.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Tuek's Sietch</text>
+<polygon points="406.2,345.3 377.9,361.6 349.6,345.3 349.6,312.7 377.9,296.4 406.2,312.7" fill="#C9A227" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="377.9" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Corrino Garrison</text>
+<polygon points="376.7,192.3 348.5,208.6 320.2,192.3 320.2,159.7 348.5,143.4 376.7,159.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="348.5" y="176.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Cielago Depression</text>
+<polygon points="406.2,243.3 377.9,259.6 349.6,243.3 349.6,210.7 377.9,194.4 406.2,210.7" fill="#7B5EA7" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="377.9" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Funeral Plain</text>
+<polygon points="435.6,294.3 407.3,310.6 379.1,294.3 379.1,261.7 407.3,245.4 435.6,261.7" fill="#4C78A8" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="407.3" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Guild Bank</text>
+<polygon points="141.2,294.3 112.9,310.6 84.6,294.3 84.6,261.7 112.9,245.4 141.2,261.7" fill="#D4A017" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="112.9" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Great Flat</text>
+<polygon points="170.6,345.3 142.3,361.6 114.1,345.3 114.1,312.7 142.3,296.4 170.6,312.7" fill="#4C78A8" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="142.3" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Navigator's Keep</text>
+<polygon points="200.0,396.3 171.8,412.6 143.5,396.3 143.5,363.7 171.8,347.4 200.0,363.7" fill="#4C78A8" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="171.8" y="380.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Guild Waystation</text>
+<polygon points="229.5,447.3 201.2,463.6 173.0,447.3 173.0,414.7 201.2,398.4 229.5,414.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="201.2" y="431.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Belly of the Worm</text>
+<polygon points="170.6,243.3 142.3,259.6 114.1,243.3 114.1,210.7 142.3,194.4 170.6,210.7" fill="#7B5EA7" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="142.3" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Meridian</text>
+<polygon points="288.4,447.3 260.1,463.6 231.8,447.3 231.8,414.7 260.1,398.4 288.4,414.7" fill="#4C78A8" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="260.1" y="431.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Shipping Lanes</text>
+<polygon points="200.0,192.3 171.8,208.6 143.5,192.3 143.5,159.7 171.8,143.4 200.0,159.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="171.8" y="176.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Craggy Bottom</text>
+<polygon points="347.3,447.3 319.0,463.6 290.7,447.3 290.7,414.7 319.0,398.4 347.3,414.7" fill="#D4A017" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="319.0" y="431.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Sietch Makab</text>
+<polygon points="229.5,141.3 201.2,157.6 173.0,141.3 173.0,108.7 201.2,92.4 229.5,108.7" fill="#C9A227" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="201.2" y="125.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Carthag</text>
+<polygon points="406.2,447.3 377.9,463.6 349.6,447.3 349.6,414.7 377.9,398.4 406.2,414.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="377.9" y="431.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Oxtyn</text>
+<polygon points="288.4,141.3 260.1,157.6 231.8,141.3 231.8,108.7 260.1,92.4 288.4,108.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="260.1" y="125.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Arsunt Outskirts</text>
+<polygon points="435.6,396.3 407.3,412.6 379.1,396.3 379.1,363.7 407.3,347.4 435.6,363.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="407.3" y="380.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Smuggler's Den</text>
+<polygon points="347.3,141.3 319.0,157.6 290.7,141.3 290.7,108.7 319.0,92.4 347.3,108.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="319.0" y="125.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Broken Shield</text>
+<polygon points="465.0,345.3 436.8,361.6 408.5,345.3 408.5,312.7 436.8,296.4 465.0,312.7" fill="#C9A227" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="436.8" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Sardaukar Barracks</text>
+<polygon points="406.2,141.3 377.9,157.6 349.6,141.3 349.6,108.7 377.9,92.4 406.2,108.7" fill="#D4A017" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="377.9" y="125.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Cielago South</text>
+<polygon points="435.6,192.3 407.3,208.6 379.1,192.3 379.1,159.7 407.3,143.4 435.6,159.7" fill="#7B5EA7" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="407.3" y="176.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Hagga Basin</text>
+<polygon points="465.0,243.3 436.8,259.6 408.5,243.3 408.5,210.7 436.8,194.4 465.0,210.7" fill="#7B5EA7" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="436.8" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Reverend Mother's Retreat</text>
+<polygon points="494.5,294.3 466.2,310.6 438.0,294.3 438.0,261.7 466.2,245.4 494.5,261.7" fill="#C9A227" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="466.2" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Imperial Depot</text>
+<polygon points="82.3,294.3 54.0,310.6 25.7,294.3 25.7,261.7 54.0,245.4 82.3,261.7" fill="#f2b7b7" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="54.0" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Broken Land</text>
+<polygon points="111.7,345.3 83.4,361.6 55.2,345.3 55.2,312.7 83.4,296.4 111.7,312.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="83.4" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Worm's Mouth</text>
+<polygon points="141.2,396.3 112.9,412.6 84.6,396.3 84.6,363.7 112.9,347.4 141.2,363.7" fill="#f2b7b7" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="112.9" y="380.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Rock Outcroppings</text>
+<polygon points="170.6,447.3 142.3,463.6 114.1,447.3 114.1,414.7 142.3,398.4 170.6,414.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="142.3" y="431.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 13</text>
+<polygon points="200.0,498.3 171.8,514.6 143.5,498.3 143.5,465.7 171.8,449.4 200.0,465.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="171.8" y="482.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Habbanya Erg</text>
+<polygon points="111.7,243.3 83.4,259.6 55.2,243.3 55.2,210.7 83.4,194.4 111.7,210.7" fill="#f2b7b7" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="83.4" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Red Wall</text>
+<polygon points="258.9,498.3 230.7,514.6 202.4,498.3 202.4,465.7 230.7,449.4 258.9,465.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="230.7" y="482.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 11</text>
+<polygon points="141.2,192.3 112.9,208.6 84.6,192.3 84.6,159.7 112.9,143.4 141.2,159.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="112.9" y="176.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Emperor's Road</text>
+<polygon points="317.8,498.3 289.6,514.6 261.3,498.3 261.3,465.7 289.6,449.4 317.8,465.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="289.6" y="482.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 9</text>
+<polygon points="170.6,141.3 142.3,157.6 114.1,141.3 114.1,108.7 142.3,92.4 170.6,108.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="142.3" y="125.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 1</text>
+<polygon points="376.7,498.3 348.5,514.6 320.2,498.3 320.2,465.7 348.5,449.4 376.7,465.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="348.5" y="482.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 8</text>
+<polygon points="200.0,90.3 171.8,106.6 143.5,90.3 143.5,57.7 171.8,41.4 200.0,57.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="171.8" y="74.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Great Erg</text>
+<polygon points="435.6,498.3 407.3,514.6 379.1,498.3 379.1,465.7 407.3,449.4 435.6,465.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="407.3" y="482.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 4</text>
+<polygon points="258.9,90.3 230.7,106.6 202.4,90.3 202.4,57.7 230.7,41.4 258.9,57.7" fill="#f2b7b7" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="230.7" y="74.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Mount Idaho</text>
+<polygon points="465.0,447.3 436.8,463.6 408.5,447.3 408.5,414.7 436.8,398.4 465.0,414.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="436.8" y="431.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 10</text>
+<polygon points="317.8,90.3 289.6,106.6 261.3,90.3 261.3,57.7 289.6,41.4 317.8,57.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="289.6" y="74.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 12</text>
+<polygon points="494.5,396.3 466.2,412.6 438.0,396.3 438.0,363.7 466.2,347.4 494.5,363.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="466.2" y="380.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 5</text>
+<polygon points="376.7,90.3 348.5,106.6 320.2,90.3 320.2,57.7 348.5,41.4 376.7,57.7" fill="#9a9a9a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="348.5" y="74.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">The Lost Harvester</text>
+<polygon points="523.9,345.3 495.7,361.6 467.4,345.3 467.4,312.7 495.7,296.4 523.9,312.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="495.7" y="329.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 7</text>
+<polygon points="435.6,90.3 407.3,106.6 379.1,90.3 379.1,57.7 407.3,41.4 435.6,57.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="407.3" y="74.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 2</text>
+<polygon points="465.0,141.3 436.8,157.6 408.5,141.3 408.5,108.7 436.8,92.4 465.0,108.7" fill="#f2b7b7" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="436.8" y="125.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Habbanya Sietch</text>
+<polygon points="494.5,192.3 466.2,208.6 438.0,192.3 438.0,159.7 466.2,143.4 494.5,159.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="466.2" y="176.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 3</text>
+<polygon points="523.9,243.3 495.7,259.6 467.4,243.3 467.4,210.7 495.7,194.4 523.9,210.7" fill="#f2b7b7" stroke="#2a2218" stroke-width="4" opacity="0.92"/>
+<text x="495.7" y="227.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Arsunt</text>
+<polygon points="553.4,294.3 525.1,310.6 496.9,294.3 496.9,261.7 525.1,245.4 553.4,261.7" fill="#b8a06a" stroke="#2a2218" stroke-width="1.5" opacity="0.92"/>
+<text x="525.1" y="278.0" font-family="sans-serif" font-size="8" text-anchor="middle" fill="#1a140c">Deep Desert 6</text>
+</svg>

@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1104" height="1227" viewBox="0 0 1104 1227">
+<defs>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.25"/></filter>
+</defs>
+<rect width="1104" height="1227" fill="#f4ecd8"/>
+<text x="552" y="44" text-anchor="middle" font-family="Georgia, serif" font-size="27" font-weight="bold" fill="#3b2f1e">Arrakis Battleground — Epic (61 Hexes)</text>
+<text x="552" y="68" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#6b5a3e">A 61-hex Arrakis war map for 5-6 players.</text>
+<polygon points="400.04,218.53 351.32,246.66 302.60,218.53 302.60,162.27 351.32,134.14 400.04,162.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="351.32" y="186.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="351.32" y="199.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">2</text>
+<polygon points="500.50,218.53 451.77,246.66 403.05,218.53 403.05,162.27 451.77,134.14 500.50,162.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="451.77" y="192.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Habbanya Erg</text>
+<polygon points="600.96,218.53 552.24,246.66 503.51,218.53 503.51,162.27 552.24,134.14 600.96,162.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="552.24" y="186.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="552.24" y="199.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">3</text>
+<polygon points="701.42,218.53 652.70,246.66 603.97,218.53 603.97,162.27 652.70,134.14 701.42,162.27" fill="#f8f3e7" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="652.70" y="192.97" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Arsunt</text>
+<rect x="648.70" y="217.08" width="8" height="8" fill="#2b2115"/>
+<polygon points="801.88,218.53 753.15,246.66 704.43,218.53 704.43,162.27 753.15,134.14 801.88,162.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="753.15" y="186.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="753.15" y="199.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">4</text>
+<polygon points="349.81,305.53 301.09,333.66 252.37,305.53 252.37,249.27 301.09,221.14 349.81,249.27" fill="#f8f3e7" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="301.09" y="279.97" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Mount Idaho</text>
+<rect x="297.09" y="304.08" width="8" height="8" fill="#2b2115"/>
+<polygon points="450.27,305.53 401.55,333.66 352.82,305.53 352.82,249.27 401.55,221.14 450.27,249.27" fill="#e4d093" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="401.55" y="279.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Carthag</text>
+<polygon points="550.73,305.53 502.01,333.66 453.29,305.53 453.29,249.27 502.01,221.14 550.73,249.27" fill="#e4d093" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="502.01" y="273.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Sardaukar</text>
+<text x="502.01" y="286.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Barracks</text>
+<polygon points="651.19,305.53 602.46,333.66 553.74,305.53 553.74,249.27 602.46,221.14 651.19,249.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="602.46" y="273.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Broken</text>
+<text x="602.46" y="286.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Shield</text>
+<polygon points="751.65,305.53 702.93,333.66 654.20,305.53 654.20,249.27 702.93,221.14 751.65,249.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="702.93" y="273.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Craggy</text>
+<text x="702.93" y="286.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Bottom</text>
+<polygon points="852.10,305.53 803.38,333.66 754.66,305.53 754.66,249.27 803.38,221.14 852.10,249.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="803.38" y="267.12" text-anchor="middle" font-family="Georgia, serif" font-size="10.4" font-weight="normal" fill="#2b2115">The</text>
+<text x="803.38" y="279.52" text-anchor="middle" font-family="Georgia, serif" font-size="10.4" font-weight="normal" fill="#2b2115">Emperor's</text>
+<text x="803.38" y="291.92" text-anchor="middle" font-family="Georgia, serif" font-size="10.4" font-weight="normal" fill="#2b2115">Road</text>
+<polygon points="299.58,392.53 250.86,420.66 202.13,392.53 202.13,336.27 250.86,308.14 299.58,336.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="250.86" y="360.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="250.86" y="373.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">1</text>
+<polygon points="400.04,392.53 351.32,420.66 302.60,392.53 302.60,336.27 351.32,308.14 400.04,336.27" fill="#e4d093" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="351.32" y="360.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Imperial</text>
+<text x="351.32" y="373.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Depot</text>
+<polygon points="500.50,392.53 451.77,420.66 403.05,392.53 403.05,336.27 451.77,308.14 500.50,336.27" fill="#e4d093" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="451.77" y="360.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Arrakeen</text>
+<text x="451.77" y="373.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Outskirts</text>
+<polygon points="600.96,392.53 552.24,420.66 503.51,392.53 503.51,336.27 552.24,308.14 600.96,336.27" fill="#e4d093" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="552.24" y="360.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Corrino</text>
+<text x="552.24" y="373.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Garrison</text>
+<polygon points="701.42,392.53 652.70,420.66 603.97,392.53 603.97,336.27 652.70,308.14 701.42,336.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="652.70" y="360.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Cielago</text>
+<text x="652.70" y="373.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Depression</text>
+<polygon points="801.88,392.53 753.15,420.66 704.43,392.53 704.43,336.27 753.15,308.14 801.88,336.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="753.15" y="360.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Arsunt</text>
+<text x="753.15" y="373.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Outskirts</text>
+<polygon points="902.34,392.53 853.62,420.66 804.89,392.53 804.89,336.27 853.62,308.14 902.34,336.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="853.62" y="360.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="853.62" y="373.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">5</text>
+<polygon points="249.35,479.53 200.63,507.66 151.91,479.53 151.91,423.27 200.63,395.14 249.35,423.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="200.63" y="447.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Great</text>
+<text x="200.63" y="460.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Erg</text>
+<polygon points="349.81,479.53 301.09,507.66 252.37,479.53 252.37,423.27 301.09,395.14 349.81,423.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="301.09" y="453.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Oxtyn</text>
+<polygon points="450.27,479.53 401.55,507.66 352.82,479.53 352.82,423.27 401.55,395.14 450.27,423.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="401.55" y="453.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Sink</text>
+<polygon points="550.73,479.53 502.01,507.66 453.29,479.53 453.29,423.27 502.01,395.14 550.73,423.27" fill="#e4d093" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="502.01" y="447.02" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Imperial</text>
+<text x="502.01" y="460.92" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Basin</text>
+<circle cx="502.01" cy="482.14" r="3.0" fill="#2b2115"/>
+<polygon points="651.19,479.53 602.46,507.66 553.74,479.53 553.74,423.27 602.46,395.14 651.19,423.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="602.46" y="453.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Shield Wall</text>
+<polygon points="751.65,479.53 702.93,507.66 654.20,479.53 654.20,423.27 702.93,395.14 751.65,423.27" fill="#a5bbd3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="702.93" y="447.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Heighliner</text>
+<text x="702.93" y="460.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Landing</text>
+<polygon points="852.10,479.53 803.38,507.66 754.66,479.53 754.66,423.27 803.38,395.14 852.10,423.27" fill="#a5bbd3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="803.38" y="447.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Shipping</text>
+<text x="803.38" y="460.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Lanes</text>
+<polygon points="952.57,479.53 903.84,507.66 855.12,479.53 855.12,423.27 903.84,395.14 952.57,423.27" fill="#f8f3e7" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="903.84" y="453.97" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Red Wall</text>
+<rect x="899.84" y="478.08" width="8" height="8" fill="#2b2115"/>
+<polygon points="199.12,566.53 150.40,594.66 101.68,566.53 101.68,510.27 150.40,482.14 199.12,510.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="150.40" y="534.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="150.40" y="547.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">13</text>
+<polygon points="299.58,566.53 250.86,594.66 202.13,566.53 202.13,510.27 250.86,482.14 299.58,510.27" fill="#bdaed3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="250.86" y="540.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Meridian</text>
+<polygon points="400.04,566.53 351.32,594.66 302.60,566.53 302.60,510.27 351.32,482.14 400.04,510.27" fill="#bdaed3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="351.32" y="540.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Sihaya Ridge</text>
+<polygon points="500.50,566.53 451.77,594.66 403.05,566.53 403.05,510.27 451.77,482.14 500.50,510.27" fill="#bdaed3" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="451.77" y="534.02" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Chapter</text>
+<text x="451.77" y="547.92" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">House</text>
+<circle cx="451.77" cy="569.14" r="3.0" fill="#2b2115"/>
+<polygon points="600.96,566.53 552.24,594.66 503.51,566.53 503.51,510.27 552.24,482.14 600.96,510.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="552.24" y="540.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Arrakeen</text>
+<polygon points="701.42,566.53 652.70,594.66 603.97,566.53 603.97,510.27 652.70,482.14 701.42,510.27" fill="#a5bbd3" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="652.70" y="540.97" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Spaceport</text>
+<circle cx="652.70" cy="569.14" r="3.0" fill="#2b2115"/>
+<polygon points="801.88,566.53 753.15,594.66 704.43,566.53 704.43,510.27 753.15,482.14 801.88,510.27" fill="#a5bbd3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="753.15" y="540.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Guild Bank</text>
+<polygon points="902.34,566.53 853.62,594.66 804.89,566.53 804.89,510.27 853.62,482.14 902.34,510.27" fill="#a5bbd3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="853.62" y="534.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Navigator's</text>
+<text x="853.62" y="547.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Keep</text>
+<polygon points="1002.79,566.53 954.07,594.66 905.35,566.53 905.35,510.27 954.07,482.14 1002.79,510.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="954.07" y="534.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="954.07" y="547.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">6</text>
+<polygon points="249.35,653.53 200.63,681.66 151.91,653.53 151.91,597.27 200.63,569.14 249.35,597.27" fill="#f8f3e7" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="200.63" y="621.02" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Rock</text>
+<text x="200.63" y="634.92" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Outcroppings</text>
+<rect x="196.63" y="652.08" width="8" height="8" fill="#2b2115"/>
+<polygon points="349.81,653.53 301.09,681.66 252.37,653.53 252.37,597.27 301.09,569.14 349.81,597.27" fill="#bdaed3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="301.09" y="627.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Hagga Basin</text>
+<polygon points="450.27,653.53 401.55,681.66 352.82,653.53 352.82,597.27 401.55,569.14 450.27,597.27" fill="#bdaed3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="401.55" y="621.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Funeral</text>
+<text x="401.55" y="634.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Plain</text>
+<polygon points="550.73,653.53 502.01,681.66 453.29,653.53 453.29,597.27 502.01,569.14 550.73,597.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="502.01" y="621.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Habbanya</text>
+<text x="502.01" y="634.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Ridge</text>
+<polygon points="651.19,653.53 602.46,681.66 553.74,653.53 553.74,597.27 602.46,569.14 651.19,597.27" fill="#e9cf8b" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="602.46" y="627.97" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Sietch Tabr</text>
+<circle cx="602.46" cy="656.14" r="3.0" fill="#2b2115"/>
+<polygon points="751.65,653.53 702.93,681.66 654.20,653.53 654.20,597.27 702.93,569.14 751.65,597.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="702.93" y="627.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Wind Pass</text>
+<polygon points="852.10,653.53 803.38,681.66 754.66,653.53 754.66,597.27 803.38,569.14 852.10,597.27" fill="#a5bbd3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="803.38" y="621.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Guild</text>
+<text x="803.38" y="634.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Waystation</text>
+<polygon points="952.57,653.53 903.84,681.66 855.12,653.53 855.12,597.27 903.84,569.14 952.57,597.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="903.84" y="621.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Lost</text>
+<text x="903.84" y="634.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Harvester</text>
+<polygon points="299.58,740.53 250.86,768.66 202.13,740.53 202.13,684.27 250.86,656.14 299.58,684.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="250.86" y="708.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="250.86" y="721.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">12</text>
+<polygon points="400.04,740.53 351.32,768.66 302.60,740.53 302.60,684.27 351.32,656.14 400.04,684.27" fill="#bdaed3" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="351.32" y="702.12" text-anchor="middle" font-family="Georgia, serif" font-size="10.4" font-weight="normal" fill="#2b2115">Reverend</text>
+<text x="351.32" y="714.52" text-anchor="middle" font-family="Georgia, serif" font-size="10.4" font-weight="normal" fill="#2b2115">Mother's</text>
+<text x="351.32" y="726.92" text-anchor="middle" font-family="Georgia, serif" font-size="10.4" font-weight="normal" fill="#2b2115">Retreat</text>
+<polygon points="500.50,740.53 451.77,768.66 403.05,740.53 403.05,684.27 451.77,656.14 500.50,684.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="451.77" y="708.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Minor</text>
+<text x="451.77" y="721.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Erg</text>
+<polygon points="600.96,740.53 552.24,768.66 503.51,740.53 503.51,684.27 552.24,656.14 600.96,684.27" fill="#e9cf8b" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="552.24" y="708.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Cielago</text>
+<text x="552.24" y="721.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">North</text>
+<polygon points="701.42,740.53 652.70,768.66 603.97,740.53 603.97,684.27 652.70,656.14 701.42,684.27" fill="#e9cf8b" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="652.70" y="708.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Tuek's</text>
+<text x="652.70" y="721.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Sietch</text>
+<polygon points="801.88,740.53 753.15,768.66 704.43,740.53 704.43,684.27 753.15,656.14 801.88,684.27" fill="#e9cf8b" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="753.15" y="714.88" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Sietch Makab</text>
+<polygon points="902.34,740.53 853.62,768.66 804.89,740.53 804.89,684.27 853.62,656.14 902.34,684.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="853.62" y="708.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="853.62" y="721.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">7</text>
+<polygon points="349.81,827.53 301.09,855.66 252.37,827.53 252.37,771.27 301.09,743.14 349.81,771.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="301.09" y="795.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="301.09" y="808.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">11</text>
+<polygon points="450.27,827.53 401.55,855.66 352.82,827.53 352.82,771.27 401.55,743.14 450.27,771.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="401.55" y="795.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Smuggler's</text>
+<text x="401.55" y="808.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Den</text>
+<polygon points="550.73,827.53 502.01,855.66 453.29,827.53 453.29,771.27 502.01,743.14 550.73,771.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="502.01" y="795.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Belly of</text>
+<text x="502.01" y="808.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">the Worm</text>
+<polygon points="651.19,827.53 602.46,855.66 553.74,827.53 553.74,771.27 602.46,743.14 651.19,771.27" fill="#e9cf8b" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="602.46" y="795.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Great</text>
+<text x="602.46" y="808.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Flat</text>
+<polygon points="751.65,827.53 702.93,855.66 654.20,827.53 654.20,771.27 702.93,743.14 751.65,771.27" fill="#e9cf8b" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="702.93" y="795.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Cielago</text>
+<text x="702.93" y="808.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">South</text>
+<polygon points="852.10,827.53 803.38,855.66 754.66,827.53 754.66,771.27 803.38,743.14 852.10,771.27" fill="#f8f3e7" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="803.38" y="801.97" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Broken Land</text>
+<rect x="799.38" y="826.08" width="8" height="8" fill="#2b2115"/>
+<polygon points="400.04,914.53 351.32,942.66 302.60,914.53 302.60,858.27 351.32,830.14 400.04,858.27" fill="#dbd7cf" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="351.32" y="882.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">The Worm's</text>
+<text x="351.32" y="895.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Mouth</text>
+<polygon points="500.50,914.53 451.77,942.66 403.05,914.53 403.05,858.27 451.77,830.14 500.50,858.27" fill="#f8f3e7" stroke="#3b2f1e" stroke-width="3.5" filter="url(#shadow)"/>
+<text x="451.77" y="882.02" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Habbanya</text>
+<text x="451.77" y="895.92" text-anchor="middle" font-family="Georgia, serif" font-size="11.9" font-weight="bold" fill="#2b2115">Sietch</text>
+<rect x="447.77" y="913.08" width="8" height="8" fill="#2b2115"/>
+<polygon points="600.96,914.53 552.24,942.66 503.51,914.53 503.51,858.27 552.24,830.14 600.96,858.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="552.24" y="882.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="552.24" y="895.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">10</text>
+<polygon points="701.42,914.53 652.70,942.66 603.97,914.53 603.97,858.27 652.70,830.14 701.42,858.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="652.70" y="882.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="652.70" y="895.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">9</text>
+<polygon points="801.88,914.53 753.15,942.66 704.43,914.53 704.43,858.27 753.15,830.14 801.88,858.27" fill="#d7c6ab" stroke="#3b2f1e" stroke-width="2.0" filter="url(#shadow)"/>
+<text x="753.15" y="882.08" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">Deep Desert</text>
+<text x="753.15" y="895.68" text-anchor="middle" font-family="Georgia, serif" font-size="11.6" font-weight="normal" fill="#2b2115">8</text>
+<text x="75.0" y="1104.8" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#3b2f1e">LEGEND</text>
+<rect x="75.0" y="1118.8" width="14" height="14" fill="#e1cb88" stroke="#3b2f1e" stroke-width="1.5"/>
+<text x="95.0" y="1130.8" font-family="Georgia, serif" font-size="12" fill="#3b2f1e">Emperor bloc</text>
+<rect x="345.0" y="1118.8" width="14" height="14" fill="#9cb4cf" stroke="#3b2f1e" stroke-width="1.5"/>
+<text x="365.0" y="1130.8" font-family="Georgia, serif" font-size="12" fill="#3b2f1e">Spacing Guild bloc</text>
+<rect x="615.0" y="1118.8" width="14" height="14" fill="#e7ca7f" stroke="#3b2f1e" stroke-width="1.5"/>
+<text x="635.0" y="1130.8" font-family="Georgia, serif" font-size="12" fill="#3b2f1e">Fremen bloc</text>
+<rect x="75.0" y="1142.8" width="14" height="14" fill="#b6a6ce" stroke="#3b2f1e" stroke-width="1.5"/>
+<text x="95.0" y="1154.8" font-family="Georgia, serif" font-size="12" fill="#3b2f1e">Bene Gesserit bloc</text>
+<rect x="345.0" y="1142.8" width="14" height="14" fill="#d7d3ca" stroke="#3b2f1e" stroke-width="1.5"/>
+<text x="365.0" y="1154.8" font-family="Georgia, serif" font-size="12" fill="#3b2f1e">Neutral / strategic</text>
+<rect x="615.0" y="1142.8" width="14" height="14" fill="#f7f2e4" stroke="#3b2f1e" stroke-width="1.5"/>
+<text x="635.0" y="1154.8" font-family="Georgia, serif" font-size="12" fill="#3b2f1e">Home base</text>
+<rect x="75.0" y="1166.8" width="14" height="14" fill="#d3c0a2" stroke="#3b2f1e" stroke-width="1.5"/>
+<text x="95.0" y="1178.8" font-family="Georgia, serif" font-size="12" fill="#3b2f1e">Deep desert</text>
+<text x="75.0" y="1208.8" font-family="Georgia, serif" font-size="11" fill="#6b5a3e">Circle = faction seat. Square = home base. Hexes are edge-adjacent; see the JSON data for the full adjacency graph. Suggested print: 30 x 27 in (1.15 in hexes).</text>
+</svg>
