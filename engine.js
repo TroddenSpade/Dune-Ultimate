@@ -1069,7 +1069,7 @@ async function startCombat(){
     if(st.agents.length===0) st.bonusSpice++;
   }
   // Recall / end check
-  if(state.players.some(p=>p.vp>=10) || state.conflictDeck.length===0){ await endgame(); return; }
+  if(state.players.some(p=>p.vp>=((state.rules&&state.rules.vpTarget)||10)) || state.conflictDeck.length===0){ await endgame(); return; }
   state.phase='recall';
   for(const s of Object.values(state.spaces)){ s.agents=[]; s.voiceBlock=null; }
   for(const p of state.players){ if(p.hasMentat){p.hasMentat=false; state.mentatOnBoard=true;} p.agentsAvail=p.agentsTotal; p.hasMentat=false; }
@@ -1168,6 +1168,7 @@ async function aiTurn(p){
 
 /* ---------- endgame ---------- */
 async function endgame(){
+  if(hookActive('beforeEndgame')) G.hooks.beforeEndgame();
   state.phase='end';
   log('— ENDGAME —','hl');
   // endgame intrigues in first-player order

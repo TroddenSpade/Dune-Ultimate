@@ -601,6 +601,13 @@ troops in the conflict region, it asks a `chooseNumber` decision for how many to
 commit to the conflict zone; the rest stay in your policy base. Only regions
 named in an **Attack** order fight before the normal policy Combat phase.
 
+Tuning dials live under `battleground.RULES` and are overridable per game with
+`rules`: `vpTarget` (default 8 here), `scoring.seatInfluence` (+1 influence per
+held faction seat each round), `military.*`, and `battle.*`. Battleground battles
+use the rulebook chart (6 = 2 hits, 5 = 1 hit + 1 shield, 4 = 1 hit; shields
+cancel hits; the loser loses the difference, the winner loses 1, ties cost both
+1). Run a persona-driven balance sweep with `node tools/ultimate-tester.js`.
+
 ---
 
 ## 8. Error handling

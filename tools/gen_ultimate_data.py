@@ -29,7 +29,11 @@ REGION_FIELDS = [
 # tune the rules and re-play without code changes.
 RULES = {
     'map': 'auto',                 # 'auto' | shape key (e.g. 'cross4')
-    'vpTarget': 10,
+    'vpTarget': 8,
+    'scoring': {
+        'seatInfluence': True,  # +1 influence per held faction seat each round
+        'objectiveVP': False,   # +1 VP per round for holding the conflict region
+    },
     'income': {
         'regionsByCount': {'2': 2, '3': 3, '4': 3, '5': 4, '6': 4},
         'homeBaseBonus': True,
