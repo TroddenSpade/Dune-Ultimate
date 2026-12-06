@@ -84,6 +84,18 @@
     for (var k in r.troops) t += r.troops[k];
     return t;
   }
+  function otherPlayersHere(rid, idx) {
+    var r = bg.regions[rid]; if (!r) return 0; var n = 0;
+    for (var k in r.troops) if (Number(k) !== idx && r.troops[k] > 0) n++;
+    return n;
+  }
+  function canEnterRegion(rid, idx) {
+    var r = bg.regions[rid]; if (!r) return false;
+    var others = otherPlayersHere(rid, idx);
+    if (others >= 2) return false;
+    if ((r.neutral || 0) > 0 && others > 0) return false;
+    return true;
+  }
   function isHome(rid) { return !!(def(rid) && def(rid).is_home_base); }
   function homeOf(idx) { return bg.homeBaseOf[idx]; }
   function contested(rid) {
@@ -100,7 +112,7 @@
     return out;
   }
   function totalTroops(p) {
-    var t = p.garrison || 0;
+    var t = (p.garrison || 0) + (p.troopsInConflict || 0) + (p.policyBase || 0);
     for (var id in bg.regions) t += (bg.regions[id].troops[p.idx] || 0);
     return t;
   }
@@ -236,9 +248,15 @@
     var conflict = state.conflict;
     var rid = null;
     if (conflict) {
+      var name = String(conflict.name).toLowerCase();
+      var cards = MAP.conflictCardMapping || {};
       var map = MAP.conflictMapping || {};
-      var key = Object.keys(map).find(function (k) { return k.toLowerCase() === String(conflict.name).toLowerCase(); });
-      rid = key ? map[key] : null;
+      var key = Object.keys(cards).find(function (k) { return k.toLowerCase() === name; });
+      if (key) rid = cards[key];
+      if (!rid) {
+        key = Object.keys(map).find(function (k) { return k.toLowerCase() === name; });
+        rid = key ? map[key] : null;
+      }
     }
     bg.conflictRegion = rid && bg.regions[rid] ? rid : (bg.regions['arrakeen'] ? 'arrakeen' : bg.order[0]);
 
@@ -246,6 +264,8 @@
       bg.p[p.idx] = resetApron();
       p.bgRevealed = false;
       p.combatBonus = 0;
+      p.conflictCommit = 0;
+      p.policyBase = 0;
       syncSupply(p);
     });
     collectIncome(state);
@@ -285,23 +305,22 @@
       var regs = controlledBy(p.idx).sort(function (a, b) { return regionValue(R(b)) - regionValue(R(a)); }).slice(0, n);
       var gained = { solari: 0, spice: 0, water: 0, troop: 0 };
       regs.forEach(function (id) {
-        var r = R(id);
         var inc = (def(id) && def(id).income) || {};
-        var inc2 = {};
-        for (var k in inc) inc2[k] = inc[k];
-        if (RULES.income.blockade) {
-          var block = false;
-          (def(id).adjacent || []).forEach(function (nb) { if (enemyTroopsHere(nb, p.idx) > 0) block = true; });
-          if (block) {
-            var keys = Object.keys(inc2);
-            if (keys.length) { var kk = keys[0]; inc2[kk] -= 1; if (inc2[kk] <= 0) delete inc2[kk]; }
-          }
-        }
-        for (var k2 in inc2) gained[k2] = (gained[k2] || 0) + inc2[k2];
+        for (var k2 in inc) gained[k2] = (gained[k2] || 0) + inc[k2];
       });
       var hb = homeOf(p.idx);
       var bonus = (hb && bg.regions[hb]) ? bg.regions[hb].homeBonus : null;
       if (RULES.income.homeBaseBonus && bonus) for (var bk in bonus) gained[bk] = (gained[bk] || 0) + bonus[bk];
+      // Blockade: each region adjacent to the home base with an enemy troop
+      // reduces total income by 1.
+      if (RULES.income.blockade && hb) {
+        var blocks = 0;
+        (def(hb).adjacent || []).forEach(function (nb) { if (enemyTroopsHere(nb, p.idx) > 0) blocks++; });
+        for (var b = 0; b < blocks; b++) {
+          var hit = ['solari', 'spice', 'water'].find(function (k) { return (gained[k] || 0) > 0; });
+          if (hit) gained[hit] -= 1;
+        }
+      }
       applyIncome(p, gained);
       syncSupply(p);
       // Seat start-of-round bonus for controlled faction seats.
@@ -439,7 +458,7 @@
       function addMarchFrom(from, troops) {
         if (troops < 1) return;
         (def(from) ? def(from).adjacent || [] : []).forEach(function (to) {
-          if (!bg.regions[to]) return;
+          if (!bg.regions[to] || !canEnterRegion(to, p.idx)) return;
           var maxT = Math.min(troops, m.marchTroops, roomFor(to, p.idx) + (to === homeOf(p.idx) ? 0 : 0));
           if (isHome(to) && bg.regions[to].control !== p.idx && bg.regions[to].control !== null) return; // can't enter enemy base
           if (isHome(to) && to !== homeOf(p.idx)) return; // only your own home base
@@ -489,7 +508,7 @@
       var to = payload.to, n = Math.max(1, Math.min(8, parseInt(payload.n, 10) || 1));
       var r = bg.regions[to];
       if (!isHome(to) || r.control !== p.idx || to === homeOf(p.idx)) { window.UI.toast('Deploy must target a captured base.'); return false; }
-      if (r.neutral > 0 || enemyTroopsHere(to, p.idx) > 0) { window.UI.toast('That base is contested.'); return false; }
+      if (!canEnterRegion(to, p.idx)) { window.UI.toast('That base already holds too many forces.'); return false; }
       var cost = n * m.deploySolariPerTroop;
       if (p.garrison < n || p.solari < cost || roomFor(to, p.idx) < n) { window.UI.toast('Cannot deploy that many.'); return false; }
       p.garrison -= n; p.solari -= cost; setOwn(to, p.idx, own(to, p.idx) + n);
@@ -501,7 +520,7 @@
       var oc = m.orbitalSpicePerTroop;
       if (bg.regions['spaceport'] && bg.regions['spaceport'].control === p.idx) oc = Math.max(m.orbitalMinSpice, oc - m.spaceportOrbitalDiscount);
       oc = Math.max(m.orbitalMinSpice, oc);
-      if (p.garrison < no || p.spice < no * oc || roomFor(bg.conflictRegion, p.idx) < no) { window.UI.toast('Cannot orbital-deploy that many.'); return false; }
+      if (p.garrison < no || p.spice < no * oc || roomFor(bg.conflictRegion, p.idx) < no || !canEnterRegion(bg.conflictRegion, p.idx)) { window.UI.toast('Cannot orbital-deploy that many.'); return false; }
       p.garrison -= no; p.spice -= no * oc; setOwn(bg.conflictRegion, p.idx, own(bg.conflictRegion, p.idx) + no);
       G.logMsg(p.name + ' orbital-deploys ' + no + ' troop(s) to the conflict region (' + (no * oc) + ' Spice).');
       afterMilitary(p, 'orbital'); return true;
@@ -510,6 +529,7 @@
       var from = payload.from, tox = payload.to, nm = Math.max(1, Math.min(m.marchTroops, parseInt(payload.n, 10) || 1));
       var adj = (def(from) ? def(from).adjacent || [] : []);
       if (adj.indexOf(tox) < 0 || !bg.regions[tox]) { window.UI.toast('Not adjacent.'); return false; }
+      if (!canEnterRegion(tox, p.idx)) { window.UI.toast('That region already holds too many forces.'); return false; }
       if (isHome(tox) && tox !== homeOf(p.idx)) { window.UI.toast('You cannot enter another home base.'); return false; }
       var isOwnHome = (tox === homeOf(p.idx));
       var avail = (from === homeOf(p.idx)) ? p.garrison : own(from, p.idx);
@@ -608,49 +628,114 @@
     var st = S();
     var list = contestedList();
     G.logMsg('— Secret commitment —', 'hl');
-    if (list.length) {
-      // Collect secret orders (sequentially; humans use their decision UI).
-      for (var ii = 0; ii < st.players.length; ii++) {
-        var p = st.players[(st.first + ii) % st.players.length];
-        var mine = list.filter(function (id) { return own(id, p.idx) > 0; });
-        if (!mine.length) { bg.secret[p.idx] = { hold: true }; continue; }
-        var order;
+    // Collect secret orders and conflict commitments (sequentially; humans use
+    // their decision UI).
+    for (var ii = 0; ii < st.players.length; ii++) {
+      var p = st.players[(st.first + ii) % st.players.length];
+      var mine = list.filter(function (id) { return own(id, p.idx) > 0; });
+      var order = { hold: true };
+      if (mine.length) {
         if (p.isAI) {
-          order = mine.sort(function (a, b) { return (own(b, p.idx) - enemyTroopsHere(b, p.idx)) - (own(a, p.idx) - enemyTroopsHere(a, p.idx)); })[0];
-          order = (Math.random() < 0.75) ? { attack: order } : { hold: true };
+          var target = mine.sort(function (a, b) { return (own(b, p.idx) - enemyTroopsHere(b, p.idx)) - (own(a, p.idx) - enemyTroopsHere(a, p.idx)); })[0];
+          if (Math.random() < 0.75) order = { attack: target };
         } else if (RULES.secret && RULES.secret.enabled !== false) {
           var options = mine.map(function (id) { return { label: 'Attack ' + bg.regions[id].name + ' (' + own(id, p.idx) + ' vs ' + (enemyTroopsHere(id, p.idx) + (bg.regions[id].neutral || 0)) + ')', value: id }; });
           options.push({ label: 'Hold', value: null });
           var pick = await window.UI.choose({ title: 'Secret Battleground order', options: options }, p.idx);
           order = pick ? { attack: pick } : { hold: true };
-        } else { order = { hold: true }; }
-        bg.secret[p.idx] = order;
+        }
       }
-      // Reveal orders.
-      st.players.forEach(function (p) {
-        var o = bg.secret[p.idx] || { hold: true };
-        G.logMsg(p.name + ' commits: ' + (o.attack ? 'attack ' + bg.regions[o.attack].name : 'hold') + '.');
-      });
-      bg.revealedOrders = true;
+      var here = own(bg.conflictRegion, p.idx);
+      var commit = 0;
+      if (here > 0) {
+        if (p.isAI) commit = here;
+        else if (RULES.secret && RULES.secret.enabled !== false) {
+          commit = await window.UI.chooseNumber('Commit troops to the conflict zone (the rest stay in your policy base)', 0, here, Math.ceil(here / 2), p.idx);
+        } else commit = here;
+      }
+      order.commit = Math.max(0, Math.min(here, commit || 0));
+      bg.secret[p.idx] = order;
     }
+    // Reveal orders.
+    st.players.forEach(function (p) {
+      var o = bg.secret[p.idx] || { hold: true };
+      G.logMsg(p.name + ' commits: ' + (o.attack ? 'attack ' + bg.regions[o.attack].name : 'hold') + (o.commit ? ', ' + o.commit + ' to the conflict zone' : '') + '.');
+    });
+    bg.revealedOrders = true;
 
-    // Resolve every contested non-conflict region.
-    var ordered = list.slice().sort(function (a, b) { return (a === bg.conflictRegion ? 1 : 0) - (b === bg.conflictRegion ? 1 : 0); });
+    // Resolve battles only where someone chose Attack.
+    var attacked = {};
+    st.players.forEach(function (p) {
+      var o = bg.secret[p.idx];
+      if (o && o.attack && o.attack !== bg.conflictRegion) attacked[o.attack] = true;
+    });
+    var ordered = Object.keys(attacked);
     for (var k = 0; k < ordered.length; k++) resolveBattle(ordered[k]);
 
-    // Conflict region is policy-only: troops leave the map to policy combat.
+    // Conflict region is policy-only: troops go to policy bases, then the
+    // committed portion enters the conflict zone for the base-game conflict.
+    var cr = bg.regions[bg.conflictRegion];
     st.players.forEach(function (p) {
       var n = own(bg.conflictRegion, p.idx);
-      p.troopsInConflict = n;
+      var o = bg.secret[p.idx] || {};
+      p.conflictCommit = Math.max(0, Math.min(n, o.commit || 0));
+      p.policyBase = n - p.conflictCommit;
+      p.troopsInConflict = p.conflictCommit;
       if (n) setOwn(bg.conflictRegion, p.idx, 0);
-      var r = bg.regions[bg.conflictRegion];
-      var enemyHere = enemyTroopsHere(bg.conflictRegion, p.idx) + (r.neutral || 0);
-      if (r.control === p.idx && enemyHere === 0 && n >= 0) p.combatBonus = (p.combatBonus || 0) + 1;
-      if (bg.conflictRegion === 'arrakeen' && r.control === p.idx && enemyHere === 0) p.combatBonus = (p.combatBonus || 0) + 1;
+      if (cr && cr.control === p.idx && p.conflictCommit > 0) p.combatBonus = (p.combatBonus || 0) + 1;
+      if (bg.conflictRegion === 'arrakeen' && cr && cr.control === p.idx && p.conflictCommit > 0) p.combatBonus = (p.combatBonus || 0) + 1;
       syncSupply(p);
     });
     syncAll();
     G.render();
+  };
+
+  G.hooks.afterCombat = function (state) {
+    if (!active) return;
+    var players = state.players || [];
+    var cr = bg.regions[bg.conflictRegion];
+    if (!cr) return;
+
+    // Base troops always survive and return to the conflict region.
+    players.forEach(function (p) {
+      var base = p.policyBase || 0;
+      if (base) setOwn(bg.conflictRegion, p.idx, own(bg.conflictRegion, p.idx) + base);
+      p.policyBase = 0;
+    });
+
+    // Among committed troops, only the highest committer keeps survivors.
+    var max = 0;
+    players.forEach(function (p) { max = Math.max(max, p.conflictCommit || 0); });
+    if (max > 0) {
+      var tied = players.filter(function (p) { return (p.conflictCommit || 0) === max; });
+      tied.sort(function (a, b) {
+        var ds = (b.strength || 0) - (a.strength || 0);
+        if (ds) return ds;
+        return ((a.idx - state.first + players.length) % players.length) - ((b.idx - state.first + players.length) % players.length);
+      });
+      var winner = tied[0];
+      var keep = winner ? (winner.troopsInConflict || 0) : 0;
+      if (winner && keep) {
+        setOwn(bg.conflictRegion, winner.idx, own(bg.conflictRegion, winner.idx) + keep);
+        winner.troopsInConflict = 0;
+        G.logMsg(winner.name + ' keeps ' + keep + ' committed troop(s) in the conflict region.', 'hl');
+      }
+    }
+    players.forEach(function (p) {
+      if (p.conflictCommit && p.troopsInConflict) {
+        G.logMsg(p.name + ' loses ' + p.troopsInConflict + ' committed troop(s).');
+      }
+      p.conflictCommit = 0;
+    });
+
+    // An existing controller keeps the marker. If nobody controls the region,
+    // a sole occupant may place a free marker.
+    if (!cr.control) {
+      var holders = [];
+      for (var k in cr.troops) if (cr.troops[k] > 0) holders.push(Number(k));
+      if (holders.length === 1) cr.control = holders[0];
+    }
+    syncAll();
   };
 
   function resolveBattle(rid) {
@@ -660,8 +745,8 @@
     sides.sort(function (a, b) { return b.n - a.n || a.idx - b.idx; });
     if (!sides.length) return;
 
-    // Attacker: a player who chose Attack here (most troops wins the claim),
-    // otherwise the largest force.
+    // Attacker: a player who chose Attack here; if both players attacked, the
+    // larger force presses the attack. No attack order means no battle.
     var attacker = null;
     sides.forEach(function (s) {
       var o = bg.secret[s.idx];
@@ -669,7 +754,7 @@
         if (!attacker || s.n > attacker.n) attacker = s;
       }
     });
-    if (!attacker) attacker = sides[0];
+    if (!attacker) return;
     var defender = null;
     if (r.neutral > 0) defender = { neutral: true };
     else defender = sides.find(function (s) { return s.idx !== attacker.idx; }) || null;
@@ -704,13 +789,12 @@
     log.attackerLeft = attacker.n;
     log.defenderLeft = dTroops;
 
-    // Control: a single surviving force with no neutrals controls the region.
+    // Control: a sole surviving force with no neutral defenders captures; in
+    // every other case the existing marker stays in place (presence does not
+    // suppress control).
     var survivors = [];
     for (var kk in r.troops) if (r.troops[kk] > 0) survivors.push(Number(kk));
-    if (r.neutral > 0) r.control = null;
-    else if (survivors.length === 1) r.control = survivors[0];
-    else if (survivors.length === 0) r.control = null;
-    else r.control = null;
+    if (r.neutral === 0 && survivors.length === 1) r.control = survivors[0];
     bg.lastBattles.push(log);
     G.logMsg('Battle at ' + r.name + ' — attacker ' + S().players[attacker.idx].name + ' rolls [' + aRoll.dice.join(',') + '] ' + aRoll.hits + ' hits; defender ' + (defender ? (defender.neutral ? 'neutrals' : S().players[defender.idx].name) : '—') + ' rolls [' + dRoll.dice.join(',') + '] ' + dRoll.hits + ' hits. Losses: attacker ' + log.lossesA + ', defender ' + log.lossesD + '.', 'hl');
     syncAll();

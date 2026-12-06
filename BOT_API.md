@@ -595,9 +595,11 @@ the Secret commitment — your own hidden `secret` order.
 
 Battleground actions are `march`, `deploy`, `orbital`, `claim`, `fortify`, and
 `pass`. `takeReveal` still works; after you reveal, only military actions and
-`pass` remain. When you have troops in a contested region, the engine asks a
-`choose` decision for your **Secret commitment** order, and resolves every
-contested non-conflict region before the normal policy Combat phase.
+`pass` remain. When you have troops in a region that can be attacked, the engine
+asks a `choose` decision for your **Secret commitment** order. If you also have
+troops in the conflict region, it asks a `chooseNumber` decision for how many to
+commit to the conflict zone; the rest stay in your policy base. Only regions
+named in an **Attack** order fight before the normal policy Combat phase.
 
 ---
 

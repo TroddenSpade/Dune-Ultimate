@@ -61,7 +61,8 @@ RULES = {
     },
     'secret': {'enabled': True, 'allowFinalMarch': True},
     'conflictPolicyOnly': True,
-    'allContestedFight': True,
+    'attackOnly': True,
+    'maxPlayersPerRegion': 2,
 }
 
 FACTION_SEATS = {
@@ -138,6 +139,7 @@ def slim_map(raw, key, family, balance):
         'homeBases': raw['setup']['home_bases'],
         'regions': regions,
         'conflictMapping': raw['conflict_region_mapping']['locations'],
+        'conflictCardMapping': raw['conflict_region_mapping'].get('cards', {}),
         'balance': balance or None,
     }
 

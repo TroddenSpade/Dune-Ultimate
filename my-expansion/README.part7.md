@@ -80,7 +80,7 @@ The expansion is built on four principles:
 
 - **The base game stays in charge.** The policy board is still the main engine. The map feeds it, taxes it, and sometimes denies it.
 - **Territory is a means, not a score.** In the core game, ordinary regions do not give VP directly. They give influence capacity, troop access, and conflict bonuses. Only Arrakeen and the most-faction-seats bonus are control-based VP (campaign mode is the optional exception). This keeps the game from becoming a map-painting contest.
-- **Every battle is a trade.** Troops sent to the conflict region score the conflict but leave the map. Troops held on the Battleground defend the ground but score no conflict. The Secret commitment makes that trade explicit.
+- **Every battle is a trade.** Troops sent to the conflict region score the conflict but leave the map. Troops held on the Battleground defend the ground but score no conflict. The Secret commitment makes that trade explicit: you choose where to attack, and how many conflict-region troops to commit.
 - **No player elimination.** Losing a battle should hurt, not end the game. Rebuilding is part of the strategy.
 
 The design borrows ideas from:
@@ -101,7 +101,7 @@ The goal is not to copy those games. It is to use their lessons to make Dune: Im
 - 19-hex tight map for 2 players.
 - 61-hex epic map for 5–6 players.
 - Troop pipeline: home base → captured base → conflict region → policy combat.
-- Secret commitment: simultaneous hidden Battleground orders; the conflict region is policy-only.
+- Secret commitment: simultaneous hidden Battleground orders; battles are attack-only; the conflict region feeds policy combat through policy bases.
 - Dice combat with Imperium cards, intrigue, leaders, terrain, and resources.
 - Influence cap, dominance, faction seats, and alliance tokens.
 - Region income, army support, desert water, and blockades.
@@ -161,7 +161,7 @@ Both checks must print `ISSUES: 0`.
 
 - Keep the base game's policy board, deck-building, worker placement, influence tracks, and conflict deck as the engine.
 - Troops are recruited at home bases; do not restore the base game's free Combat-space deployment.
-- A troop in the conflict region adds policy strength; a troop in any other region fights on the Battleground. Do not let one troop do both.
+- A troop in the conflict region can be committed for policy strength; a troop in any other region fights on the Battleground. Do not let one troop do both.
 - Control still requires an own troop and the absence of enemy troops and neutral defenders.
 - Influence caps and alliances still depend on controlled faction regions.
 - Update every affected section, FAQ entry, quick-reference row, and optional-module rule when changing a number or timing rule.
@@ -179,11 +179,11 @@ If you are about to play your first game, do this:
 4. Reveal the first conflict and place the flag.
 5. Play the normal policy board.
 6. In the Command phase, move troops from your home base toward the conflict region and other regions.
-7. After Command, secretly choose your Battleground orders, reveal together, and fight every contested non-conflict region.
-8. In Combat, send troops in the conflict region to policy combat at 2 strength each and resolve the conflict.
+7. After Command, secretly choose your Battleground order and conflict commitment, reveal together, and fight only the regions you attacked.
+8. In Combat, move conflict-region troops to policy bases, commit to the conflict zone, resolve the conflict, then return survivors.
 9. Check influence caps and alliances at the end of the round.
 10. Do not use optional modules until game 2.
 
 If you only remember one rule, remember this:
 
-> **A troop in the conflict region must choose: win the conflict, or hold the ground. It cannot do both.**
+> **A troop in the conflict region chooses how much to commit: win the conflict, or preserve troops in the base. Committed troops survive only for the highest committer; base troops always survive.**

@@ -12,7 +12,7 @@ At the start of each round, choose up to your income limit:
 - **37-hex:** 3 regions
 - **61-hex:** 4 regions
 
-Each chosen region must be **controlled** and **uncontested**. Collect its income:
+Each chosen region must be **controlled**. Enemy presence does not stop a controlled region from producing income. Collect its income:
 
 - **Solari** goes to your Solari pool.
 - **Spice** goes to your Spice pool.
@@ -21,7 +21,7 @@ Each chosen region must be **controlled** and **uncontested**. Collect its incom
 - **Intrigue** means draw 1 intrigue card.
 - **Influence** means gain influence on the faction track, subject to the end-of-round cap.
 
-You may choose fewer regions. You cannot choose the same region twice. A region with a control marker but no troops still produces income unless an enemy or neutral defenders have troops there.
+You may choose fewer regions. You cannot choose the same region twice. A region with a control marker but no troops still produces income, even if another player has troops there. Home bases and captured neutral outposts produce no region income.
 
 ### 12.2 Home base bonus
 
@@ -38,7 +38,7 @@ At the start of each round, gain your home base's bonus:
 
 On the **19-hex map**, Mount Idaho and Broken Land both give **1 Spice** instead of the values above. The 19-hex bases are mirrored for the duel.
 
-The bonus is in addition to region income. It is not affected by the conflict region or by influence. If the bonus produces Solari, Spice, or Water, it can be reduced by a blockade like other income; a troop bonus cannot.
+The bonus is your home base's only yield; home bases produce no region income. It is not affected by the conflict region or by influence. If the bonus produces Solari, Spice, or Water, it can be reduced by a blockade like other income; a troop bonus cannot. A captured neutral outpost produces no base bonus.
 
 ### 12.3 Seat income and abilities
 
@@ -81,7 +81,7 @@ Water is also used for:
 
 At the start of the round, count regions adjacent to your home base that contain at least one enemy player's troop:
 
-- Each such region reduces your income by **1**, regardless of how many enemy troops or enemy players are there. Neutral defenders do not blockade.
+- Each such region reduces your **total income** by **1**, regardless of how many enemy troops or enemy players are there. Neutral defenders and teammates do not blockade.
 - Multiple regions can each contribute a blockade, but each region contributes only once.
 - Apply these reductions after you collect income in Phase 1. For each reduction, choose a Solari, Spice, or Water income you have at least 1 of and reduce it by 1. If you have none of those resources, the reduction is wasted.
 - The reductions can be split among resources and include the home base bonus.
@@ -112,7 +112,7 @@ Each region has a maximum stack, usually 3–5 **per player**. If a march, deplo
 - for a march or deployment, the moving player chooses which troops stay behind;
 - for a retreat, the destination is not legal unless all defending troops fit.
 
-Stack limits are **per player**, not per region. Each player may have up to the region's maximum stack there, and neutral defenders are a separate force that does not count against a player's limit. A contested region can therefore contain more than the printed maximum in total.
+Stack limits are **per player**, not per region. Each player may have up to the region's maximum stack there, and neutral defenders are a separate force that does not count against a player's limit. A shared region can therefore contain up to twice the printed maximum in total, from at most two players.
 
 Stack limits keep the map readable and prevent a single unbeatable doom stack. They also make staging bases valuable: you may need two adjacent regions to hold your army.
 
@@ -125,7 +125,7 @@ Nothing catastrophic. You can still:
 - play cards;
 - recruit new troops at your home base;
 - deploy to captured bases;
-- compete in policy combat once you have moved at least one troop into the conflict region; a troop there is required to have strength, so cards alone cannot score a conflict.
+- compete in policy combat once you have moved at least one troop into the conflict region and committed it to the conflict zone; committed troops are required to have strength, so cards alone cannot score a conflict.
 
 You are never eliminated. A wiped-out army is a temporary setback, not a loss condition. This is deliberate: the expansion should add pressure, not player elimination.
 
@@ -163,8 +163,8 @@ The 2-influence VP is checked continuously, exactly as in the base game: if your
 
 At the end of the game, after the final round:
 
-- **Arrakeen:** the player who controls Arrakeen gains **+1 VP**. If contested, no one gains it.
-- **Most faction seats:** the player who controls the most faction seats gains **+1 VP**. A faction seat is controlled if you have a control marker there and no enemy troops or neutral defenders. If tied, no one gains it.
+- **Arrakeen:** the player who controls Arrakeen gains **+1 VP**. If no one controls it, no one gains it. Enemy presence does not take the bonus away from the controller.
+- **Most faction seats:** the player who controls the most faction seats gains **+1 VP**. A faction seat is controlled if you have a control marker there; enemy presence does not remove control. If tied, no one gains it.
 - **House Objective:** if you are using the optional module, score your objective. Maximum **1 VP** per player from House Objectives.
 
 ### 13.4 Tiebreakers
@@ -188,9 +188,9 @@ For the 61-hex map, use the same condition: 3 of 4 seats and 8+ VP.
 
 ### 13.6 What counts as control at game end?
 
-- A region is controlled if you have a control marker there and no enemy troops or neutral defenders.
-- A contested region counts for no one.
-- A region with your marker and no troops still counts, unless an enemy or neutral defenders have troops there.
+- A region is controlled if you have a control marker there. Enemy presence does not remove control.
+- An uncontrolled region counts for no one.
+- A region with your marker and no troops still counts, even if another player has troops there.
 - A home base is always controlled by its owner, but it is not a faction region and does not count for most seats or Arrakeen.
 - A captured neutral outpost is a base but not a faction seat.
 
@@ -266,7 +266,7 @@ Use the standard setup in 5.2–5.4 for faction seats, starting troops, and neut
 - Alliance: **4 influence + dominance + at least 4 controlled faction regions**.
 - Epic movement: a march may move up to **2 hexes**.
 
-Five players on the epic map is a good balance of space and tension. The neutral outpost gives the table an early target and a contested base on the outer ring. Five players also use the crowded-council policy-board note in 14.5; the base board is designed for four.
+Five players on the epic map is a good balance of space and tension. The neutral outpost gives the table an early target and a hotly disputed base on the outer ring. Five players also use the crowded-council policy-board note in 14.5; the base board is designed for four.
 
 ### 14.5 Six players — 61-hex Epic map
 
@@ -290,7 +290,7 @@ The 61-hex map has **six bases but four factions**. The Emperor and the Spacing 
 
 For six players, consider:
 
-- **Team mode:** 3 teams of 2. Teammates may coordinate but cannot attack each other's troops or regions, and do not share VP or resources. Add both teammates' VP at the end; the highest team total wins. On the Battleground, teammates never fight each other. If teammates have troops in the same region, they coexist and do not count as opposing sides; if another player fights them there, treat the teammates as a formal alliance under 15.5 for that battle, and only one teammate can control the region afterward. Their policy combat remains separate.
+- **Team mode:** 3 teams of 2. Teammates may coordinate but cannot attack each other's troops or regions, and do not share VP or resources. Add both teammates' VP at the end; the highest team total wins. On the Battleground, teammates never fight each other. A team counts as one side for the two-player limit: up to two teams may have troops in a region, and teammates coexist there. The team has one battle force and one control marker at a time; if another team fights it there, the team defends as one side under the formal alliance variant in 15.5. Their policy combat remains separate.
 - **Two-board mode:** split into two 3-player groups, each on a 37-hex map, and compare VP at the end. This is faster than one six-player epic.
 
 ### 14.6 One player
@@ -396,7 +396,7 @@ The worm is a moving hazard, not a unit.
   - 4–5: each side loses 1 troop.
   - 6: each side loses 2 troops.
 - The Sietch Tabr controller ignores worm attacks.
-- A player who holds the Fremen alliance may ride the worm: once per game, during their Command phase, move a stack up to 3 hexes through deep desert. This does not count as a march, and the ride ignores deep desert entry costs for that move; it does not grant ongoing water immunity. The ride follows the normal movement restrictions: it cannot start in a contested region, cannot pass through enemy troops or neutral defenders, and the destination must be a legal region with room under its stack limit. This is the same once-per-game ride as the Fremen alliance ability; having both does not grant a second ride.
+- A player who holds the Fremen alliance may ride the worm: once per game, during their Command phase, spend 1 military action point to move a stack up to 3 hexes through deep desert. This does not count as a march, and the ride ignores deep desert entry costs for that move; it does not grant ongoing water immunity. The ride follows the normal movement restrictions: it cannot start in a region with another player's troops, cannot pass through enemy troops or neutral defenders, and the destination must be a legal region with room under its stack limit. This is the same once-per-game ride as the Fremen alliance ability; having both does not grant a second ride.
 
 The worm track makes the deep desert feel alive and gives the Sietch Tabr controller another reason to fight there. It also adds bookkeeping; use it only if your group enjoys environmental hazards.
 
@@ -406,14 +406,16 @@ Players may make non-binding agreements:
 
 - coordinate attacks;
 - divide blocs;
-- promise not to contest a region;
+- promise not to attack a region;
 - trade resources (if your group allows table talk and trades).
 
-Diplomacy is allowed, but betrayal is allowed too. The game does not enforce deals. If two players both have troops in the same region and one declares a battle, use the multi-player rule: the attacker chooses one defender, subject to the controller exception in 9.1, and the other player's troops are bystanders. They do not combine rolls unless you use the formal alliance variant below.
+Diplomacy is allowed, but betrayal is allowed too. The game does not enforce deals. A region can contain at most two players' troops, so a battle is always between the attacker and the other player in the region. There are no bystanders. If two players both have troops in the same region, a battle is fought only if one of them chooses **Attack** in the Secret commitment.
 
-For a more formal alliance variant, two players may agree to fight as a team in one battle:
+For team play, a team counts as **one side** for the two-player limit. Up to two teams may have troops in a region. If a team's members both have troops there, they coexist, and the team has one battle force and one control marker at a time. The formal alliance variant below intentionally overrides the two-player limit for one battle; use it only if your group wants larger battles.
 
-- **Joining a side.** After the normal attacker and defender are chosen, one other player with at least one own troop in the region may join either side as a formal ally, if the original attacker and defender agree. At most one ally may join each side, and a player may join at most one battle per round as an ally. A joining player is no longer a bystander for that battle. You cannot join a side if doing so would leave the other side with no player. This variant is for **player-vs-player** battles only; neutral defenders neither join nor accept allies.
+For a more formal alliance variant within team mode, two teammates may agree to fight as a team in one battle:
+
+- **Joining a side.** After the normal attacker and defender are chosen, one teammate with at least one own troop in the region may join their teammate's side, if the original attacker and defender agree. At most one ally may join each side, and a player may join at most one battle per round as an ally. You cannot join a side if doing so would leave the other side with no player. This variant is for **player-vs-player** battles only; neutral defenders neither join nor accept allies.
 - Both allies on a side must be on the **same side** of the battle (both attackers or both defenders), and each must have at least one of their own troops in the battle.
 - Each ally builds a separate Battleground side (troops, card, leader, resource) and rolls separately. The 8-die cap applies to each ally separately.
 - Add the allies' hits and shields together. Apply the combined shields to cancel the opposing side's hits, then compare remaining hits as normal.
@@ -421,7 +423,7 @@ For a more formal alliance variant, two players may agree to fight as a team in 
 - If the allied side wins, the allied side removes 1 troop from an ally that still has one (the allies choose which), and the losing opposing side removes losses equal to the difference (minimum 1), as in a normal battle. If the opposing side also has a formal ally, divide its losses between those allies the same way. If the allied side loses, the allied side removes losses equal to the difference (minimum 1), divided as evenly as possible between the two allies; each ally chooses which of their own troops are removed, and any remainder beyond one ally's troops is removed from the other ally. The winning opposing side removes 1 troop as normal; if that side also has a formal ally, its allies choose which of them removes it.
 - If the hit totals tie, the defending side wins and both sides remove 1 troop, as in a normal battle. If a side has a formal ally, that side's players choose which of them removes the troop. Resolve control under 9.9.
 - If the allied side is the defender and retreats, both allies' surviving own troops must retreat to legal destinations; if either ally cannot retreat legally, the allied side cannot retreat.
-- If the allied side wins and no enemy or bystander troops remain, the ally who contributed more hits controls the region, provided that ally still has at least one own troop there; otherwise the other ally controls it if they still have at least one own troop. On a tie in contributed hits, the first player among the allies who still has an own troop controls. If neither ally has an own troop, no ally controls the region; resolve control under 9.9.
+- If the allied side wins and no enemy troops remain, the ally who contributed more hits controls the region, provided that ally still has at least one own troop there; otherwise the other ally controls it if they still have at least one own troop. On a tie in contributed hits, the first player among the allies who still has an own troop controls. If neither ally has an own troop, no ally controls the region; resolve control under 9.9.
 - If the allied side controls the region afterward, the non-controlling ally gains 1 resource of their choice. If the region is not controlled by the allied side, no one gains the resource.
 - This variant applies to **Battleground battles only**; policy combat remains individual.
 - The alliance ends immediately after the battle.
@@ -454,7 +456,7 @@ Dune: Ultimate is designed to sit under the base game and to be compatible with 
 
 ### 16.1 Rise of Ix
 
-**Shipping track:** When you ship troops, place them at your **home base** (or the Spaceport, if you control it and it is uncontested). This is a special exception to the pipeline. They do not go directly to the conflict region.
+**Shipping track:** When you ship troops, place them at your **home base** (or the Spaceport, if you control it). This is a special exception to the pipeline. They do not go directly to the conflict region.
 
 **Dreadnoughts:** A dreadnought can bombard a region:
 
@@ -480,7 +482,7 @@ Dune: Ultimate is designed to sit under the base game and to be compatible with 
 
 **Gholas:** When you lose troops in a Battleground battle, you may spend **1 specimen** to return **1 troop** to your home base. Limit: once per battle.
 
-**Face Dancers:** Once per game, during your Command phase, spend 1 intrigue to remove an enemy control marker in a region where you have at least 1 of your own troops. The region becomes uncontrolled, or contested if other troops remain; no battle is fought. This is a political assassination of a claim, not a military conquest.
+**Face Dancers:** Once per game, during your Command phase, spend 1 intrigue to remove an enemy control marker in a region where you have at least 1 of your own troops. The region becomes uncontrolled, even if other troops remain; no battle is fought. This is a political assassination of a claim, not a military conquest.
 
 **Tleilaxu:** The Tleilaxu board is off-map. Its effects apply to your home base and battles; it does not add a region to the map.
 

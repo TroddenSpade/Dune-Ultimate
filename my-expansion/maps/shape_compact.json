@@ -1500,7 +1500,7 @@
   "notes": "Graph distances."
  },
  "conflict_region_mapping": {
-  "note": "Match exact conflict-card titles to these region ids. Add expansion conflicts as needed.",
+  "note": "The core card table applies to the 19-, 37-, and 61-hex maps. On this optional shape, match named locations; if a card has no matching region, use the nearest thematic region, then Arrakeen.",
   "locations": {
    "Arrakeen": "arrakeen",
    "Carthag": "carthag",
@@ -1531,7 +1531,8 @@
     "spice": 1
    },
    "deploy_home_to_captured_base": {
-    "solari_per_troop": 1
+    "solari_per_troop": 1,
+    "note": "Deploy from your home base to any captured base you control; deployed troops may march later in the same phase."
    },
    "orbital_deploy_to_conflict_region": {
     "spice_per_troop": 2
@@ -1544,14 +1545,23 @@
    },
    "fortify_cost": {
     "solari": 1
-   }
+   },
+   "raid_effect": "Attacker only, after winning the hit comparison, and only if at least one of the attacker's own troops survives: steal 1 resource of your choice from among the resources the defender has, instead of taking control. You cannot raid neutral defenders or combine a raid with capture. A raid leaves any existing control marker in place; the region stays shared if the defender or any other player still has troops there. Control does not change.",
+   "capture_requirements": "To capture after a battle, the attacker must have at least one surviving own troop, the defender must have no troops left, no other player may have troops there, and no neutral defenders may remain. Capture is free and does not use the claim limit; remove any existing control marker, then place the attacker's marker. A player who allocated no troops to the Battleground cannot capture.",
+   "presence_effect": "Presence gives no income, influence, dominance, seat ability, alliance credit, or conflict bonus.",
+   "control_persistence": "A control marker is not removed or suppressed by enemy troops.",
+   "occupancy_limit": "A region can involve at most two players (or two teams; a team counts as one player for this limit): its controller (if any) and at most one other player. Neutral defenders count as one occupant, so a region with neutral defenders can hold only one player's troops until they are removed. A third player cannot enter.",
+   "passage": "You may enter a region with enemy troops or an enemy marker, but you cannot pass through it without the controller's permission; enemy troops always stop a march.",
+   "claim_requirements": "Place a marker only if you have at least one own troop, no other player's troops, and no neutral defenders."
   },
   "battle": {
    "dice_per_troop": 1,
    "max_troop_dice": 5,
    "dice_per_card_combat_icon": 1,
    "max_card_dice": 3,
-   "max_total_dice": 8
+   "max_total_dice": 8,
+   "resolution": "Roll simultaneously. Cancel shields first, then apply hit cancellation (Water, Combat Intrigue, Countess Ariana, Emperor alliance). Compare remaining hits; loser removes troops equal to the difference (minimum 1), winner removes 1. Ties: defender wins; both remove 1. A side with fewer troops than losses removes all. For control, only own troops count; hired neutrals never count. If both sides have no troops, no one captures; any existing control marker remains, unprotected. If the defender has no troops left, the attacker captures only if at least one own troop survives, no other player has troops there, and no neutral defenders remain: remove any existing control marker, then place the attacker's. If the attacker has no own troops left, the defender retains or captures under the same conditions; a neutral defender that survives places no marker and leaves the region neutral. If both sides still have troops, the region stays shared and control does not change. A control marker is not suppressed by enemy presence.",
+   "neutral_defenders": "Neutral defenders use no cards, Combat Intrigue, leaders, or resources. They defend with their remaining troops and the region's terrain; they never retreat. Faction seat defenders stand down if the token holder enters the seat, or if the token holder has at least one own troop in the seat at commitment in the conflict region and held the token at the start of the round. Neutral outposts have no faction and never stand down. Unused home bases used as neutral outposts have 2 defenders and +2 terrain defense; they grant no printed home-base bonus. If the defenders stand down and another player has troops in the seat, the region is shared and the normal player-vs-player battle rules apply. If the token holder gains the token while already in the seat, stand-down waits until the start of the next round's Command phase. If neutral defenders survive and the attacker has no own troop, no player marker is placed and the region remains neutral."
   },
   "income_upkeep": {
    "max_income_regions": 3

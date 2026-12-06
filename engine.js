@@ -1058,6 +1058,7 @@ async function startCombat(){
       }
     }
   }
+  if (hookActive('afterCombat')) await G.hooks.afterCombat(state);
   // troop / sandworm cleanup
   for(const p of state.players){ p.supplyTroops+=p.troopsInConflict; p.troopsInConflict=0; p.sandwormsInConflict=0; p.combatSwords=0; p.strength=0; p.combatPassed=false; }
   state.phase='makers';

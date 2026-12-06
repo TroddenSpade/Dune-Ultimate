@@ -15,7 +15,7 @@ Dune: Ultimate is not a replacement for Dune: Imperium. It is a military layer w
 - **The policy board remains the engine.** You still use agents, cards, influence, intrigue, and the Imperium row exactly as before.
 - **The map is the military theater.** Troops are recruited at your home base, staged through captured bases, marched across Arrakis, and only then committed to the conflict.
 - **Territory gates politics.** Controlling regions raises your influence cap and determines who can claim a faction alliance.
-- **Ground and conflict are separate.** Troops in the conflict region add policy strength; troops in every other region fight for the ground. A troop can do only one.
+- **Ground and conflict are separate.** Troops in the conflict region can be committed to add policy strength; troops in every other region fight for the ground. A troop can do only one.
 - **No player elimination.** Losing every troop on the map is a setback, not the end of the game.
 
 Dune: Ultimate is designed for 2–6 players. The standard game is 3–4 players on the 37-hex map. The 19-hex map is a tight two-player duel, and the 61-hex map is an epic 5–6 player campaign.
@@ -209,7 +209,7 @@ Each player starts with one **home base**, marked by a square on the map. A home
 - It cannot be captured.
 - Enemy troops cannot enter it.
 - It projects deployment and supply.
-- An enemy player's troops in adjacent regions can **blockade** it, reducing its income.
+- An enemy player's troops in adjacent regions can **blockade** it, reducing your total income.
 
 Home bases are the start of the troop pipeline. Everything you recruit arrives here first.
 
@@ -223,7 +223,7 @@ Each player uses their **12 troop cubes**. At setup, **3 troops** are at your ho
 - Troop gains are limited by the destination's stack limit and your supply. If the destination cannot hold all gained troops, the excess is not gained and stays in your supply; if your supply is empty, you cannot gain more.
 - When a troop is **removed** from the map for any reason, return it to its owner's supply, unless it is a hired neutral or a neutral defender (return those to the box).
 - If your supply is empty, you cannot gain more troops until some return.
-- Troops sent to policy combat return to your supply after combat; they do not stay in the policy combat area.
+- Troops sent to policy combat do not all return to supply: base troops and the highest committer's committed troops return to the conflict region; other committed troops are eliminated. See [10.2](#102-sending-troops-to-the-conflict).
 
 ### Faction seats
 
@@ -238,7 +238,7 @@ Faction seats start neutral with **2 neutral defenders**. A player who wins a ba
 
 **Faction shorthand.** In these rules, "Emperor," "Guild," "Fremen," and "Bene Gesserit" mean the player who controls that faction's seat. "Fremen alliance" means the player holding the Fremen alliance token, who may be a different player. A player can control a seat without holding its alliance, and vice versa. A player has **Fremen support** if they control Sietch Tabr or hold the Fremen alliance token. A **desert battle** is any battle in a region with a water cost greater than 0; deep desert counts.
 
-If you hold a faction's **alliance token**, that faction's neutral defenders stand down when you enter the seat. Remove them. If no other player has troops there, claim the seat peacefully with a normal claim (free first claim, or 1 Solari if the free claim is already used). If another player has troops there, the region is contested between players; if a battle is declared, resolve it normally, with the other player as the defender (if more than one other player has troops, use the normal multi-player rule). If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain. This is one of the benefits of winning the political game before the military one.
+If you hold a faction's **alliance token**, that faction's neutral defenders stand down when you enter the seat. Remove them. If no other player has troops there, claim the seat peacefully with a normal claim (free first claim, or 1 Solari if the free claim is already used). If another player has troops there, the region is shared between players; if a battle is declared, resolve it normally, with the other player as the defender. If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain. This is one of the benefits of winning the political game before the military one.
 
 Seats are the military key to political power. You do not need the seat to hold an alliance, but the seat makes an alliance much easier to reach and gives you a concrete ability while you hold it.
 
@@ -261,14 +261,19 @@ Deep desert hexes are neutral regions: they can be occupied and controlled as st
 
 Deep desert is not a shortcut for most armies. It is a route for the Fremen seat holder, a flank for a desperate player, and a place where battles are expensive.
 
-### Control markers and outposts
+### Control markers, presence, and outposts
 
-A **control marker** claims a region. A region is controlled when:
+A **control marker** claims a region. A region is **controlled** by the player whose marker is there. Only one player can control a region.
 
-- you have a control marker there, **and**
-- there are no enemy troops or neutral defenders there.
-
-A control marker with no friendly troops is **unprotected**. It still counts for income and dominance until enemy troops or neutral defenders contest it, or an enemy claims it, but an enemy can take it without a battle.
+- **Control is a marker, not a troop count.** Enemy troops do not remove or suppress the marker.
+- **Presence** means you have at least one of your own troops in the region. Presence alone gives no income, influence, dominance, seat ability, alliance credit, or conflict bonus.
+- A region can hold troops from at most **two players** (or two teams, in team mode; a team counts as one player for this limit). A third player cannot enter until one of the two leaves or is eliminated. The two may be controller + challenger, or two players who neither controls.
+- **Neutral defenders count as one occupant.** A region with neutral defenders can hold only one player's troops until the defenders are removed. This prevents a three-sided battle.
+- A controller may have no troops in the region.
+- A controlled region produces its income and counts for dominance, influence cap, seat ability, and alliance requirements **even if another player has troops there**. The controller keeps those benefits until control changes.
+- A control marker with no friendly troops is **unprotected**. An enemy with at least one troop there can claim or liberate it without a battle, because the region contains no other player's troops.
+- To place a marker (claim or liberate), you need at least one own troop, **no other player's troops**, and no neutral defenders. You cannot claim a region that already contains another player's troops; you must fight them or wait them out.
+- Control changes only by claim, liberation, capture, or the conflict-region resolution. It is not re-decided every round.
 
 An **outpost marker** is a control marker used for a captured base that is not a faction seat: an unused home base in a 3- or 5-player game, or a neutral region whose special rule makes it a supply base. It claims the region and also marks the base as a supply base. Outposts are supply bases, not political seats. They support troops and extend deployment, but give no seat ability and no influence. You do not need a separate control marker on the same base.
 
@@ -308,7 +313,7 @@ The type sets the default terrain. Individual regions can have special text that
 |---|---|---:|---:|---:|---|
 | Capital | 1 Solari + 1 Spice | 0 | 0 | 5 | Arrakeen; +1 combat strength in policy combat when it is the conflict region, and +1 VP at game end |
 | Seat | Listed resource | 0 | 0 | 4 | Imperial Basin; +1 influence cap; seat ability |
-| Home base | Base bonus | +2 | 0 | 5 | Cannot be captured; projects supply |
+| Home base | — (see 12.2) | +2 | 0 | 5 | Cannot be captured; projects supply; its only yield is the base bonus |
 | City | 1 Solari | +1 | 0 | 4 | Urban cover |
 | Desert | 1 Spice | 0 | 1 | 3 | Worm risk |
 | Sietch | 1 Water | +1 | 0 | 3 | Fremen settlement |
@@ -332,32 +337,39 @@ The type sets the default terrain. Individual regions can have special text that
 
 **All faction seats**, regardless of type, start with 2 neutral defenders, grant +1 influence cap while controlled, and have a seat ability. Spaceport, Sietch Tabr, and Chapter House are seats with their own terrain types.
 
-### Control, presence, and contest
+### Control and presence
 
-These three words have precise meanings:
+These words have precise meanings:
 
 - **Presence:** you have at least one of your own troops in the region.
-- **Contested:** two or more players have troops in the region, player troops face neutral defenders, or one player's troops occupy a region where another player has a control marker.
-- **Controlled:** you have a control marker in the region and no enemy troops or neutral defenders there.
+- **Controlled:** you have a control marker in the region. Exactly one player can control a region.
+- **Shared:** two players have troops in the region. Shared regions are legal and stable; they do not automatically fight.
+- **Uncontrolled:** no player has a control marker.
 
-A region can be controlled without troops, but it is unprotected. A region with your troops but no marker is not controlled. You must claim it.
+Presence does not suppress control. A controller keeps income, dominance, influence cap, seat ability, alliance credit, and the conflict bonus even while enemy troops are present. Presence alone gives none of those benefits.
 
-A contested region counts for **nothing**: no income, no dominance, no influence cap, no seat ability, no alliance requirement. The control marker is **suppressed**, not removed. If the enemy leaves or is destroyed, the marker becomes active again. **Battle exception:** a defender whose marker is suppressed still counts as controlling the region for a battle special that says "while you control this region," provided they controlled it when the battle began. This does not make the region count for income, influence, dominance, or seat abilities during the contest (see 20.1).
+A region can be controlled without troops, but it is unprotected. A region with your troops but no marker is not controlled. You must claim it. A region with an enemy marker and no enemy troops can be liberated by a claim if you have at least one own troop and no other player's troops there.
 
-**Controller for battle setup.** For choosing a defender, the **controller** is the player whose control marker is in the region, even while that marker is suppressed by enemy troops. If no marker is present, there is no controller. This battle-setup use of "controller" does not make the region controlled for any other purpose.
+A **shared** region does not automatically produce a battle. Battles happen only where a player chooses an **Attack** order in the Secret commitment. If nobody attacks, both players' troops remain, the controller keeps control, and the shared region simply stays shared.
+
+**Controller for battle setup.** The controller is the player whose marker is in the region, whether or not they have troops there. If no marker is present, there is no controller.
 
 ### The conflict region
 
-Each round, the revealed conflict card names a location. Place the region flag on that region. That is the **conflict region** for the round.
+Each round, the revealed conflict card names a location. Use the **Conflict card** table in [20.2](#202-conflict-region-mapping) to place the region flag. Every core conflict card has a designed region; no fallback is needed for the 18 core cards. An expansion card not in the table uses the nearest thematic region.
 
-The conflict region is where the two games meet, and it is **policy-only**:
+The conflict region is where the two games meet:
 
-- Troops there join the **policy combat** (the base game conflict) at 2 strength each, then return to your supply.
-- No Battleground battle is fought there. Every other region is Battleground.
-- The player who controls the conflict region gets **+1 combat strength** in the policy combat.
-- You can still claim the region during the Command phase and hold its control marker; the marker gives the +1, not the troops.
+- Troops there do not fight a Battleground battle. At the start of Combat they move off the map to their owner's **policy base**.
+- Each player secretly commits any number of those troops to the **conflict zone**; the rest stay in the base.
+- Committed troops add **2 strength each** to the base-game conflict. Base troops add nothing.
+- After the conflict, all base troops survive. Among committed troops, only the player with the highest committed count keeps theirs; every other committed troop is eliminated. Survivors return to the conflict region.
+- The controller of the conflict region gets **+1 combat strength** in the policy combat if they commit at least one troop.
+- A conflict card's "control this region" reward is resolved after survivors return, using the normal claim requirements.
 
-If a conflict card does not name a region on your map, use the map's `conflict_region_mapping`; if there is no exact match, use the nearest thematic equivalent on that map, then Arrakeen. Do not skip the conflict; every conflict has a location.
+This is the only place troops leave the map for policy combat. A troop in any other region stays on the Battleground. The full sequence is in [10.2](#102-sending-troops-to-the-conflict).
+
+**Policy base and conflict zone.** Your **policy base** is an off-map holding area for your conflict-region troops during Combat. The **conflict zone** is the part of that base whose troops count for the base-game conflict. Troops in the policy base are safe; troops in the conflict zone are the ones that fight and risk elimination.
 
 ### Deployment network
 
@@ -374,7 +386,7 @@ This keeps the logistics game readable. The cost is in Solari, Spice, and turns,
 
 An enemy player's troops adjacent to your home base can **blockade** it:
 
-- Each adjacent region containing at least one enemy player's troop reduces your income by **1** that round, no matter how many enemy troops or enemy players are there. Neutral defenders do not blockade.
+- Each adjacent region containing at least one enemy player's troop reduces your **total income** by **1** that round, no matter how many enemy troops or enemy players are there. Neutral defenders do not blockade. Teammates do not blockade each other.
 - You choose which resource (Solari, Spice, or Water) is reduced.
 - A blockade does not stop deployment; it reduces income, not deployment.
 - Enemy troops still cannot enter the home base.
@@ -460,7 +472,7 @@ If a base is not drafted, it becomes a **neutral outpost**:
 - It does **not** grant the printed home base bonus; that bonus belongs only to a drafted home base.
 - Once captured, it supports troops and extends deployment like any captured base. While neutral, it has no support capacity.
 
-Treat the neutral outpost as a neutral stronghold for combat: entering it contests it, and you must defeat its 2 defenders in the Secret commitment to capture it. If you win, no other player's troops remain, and at least one of your own troops survives, claim it and use an outpost marker. It is not a faction seat, so no alliance token makes its defenders stand down.
+Treat the neutral outpost as a neutral stronghold for combat: entering it does not start a battle by itself, and you must choose **Attack** there in the Secret commitment and defeat its 2 defenders to capture it. If you win, no other player's troops remain, and at least one of your own troops survives, claim it and use an outpost marker. It is not a faction seat, so no alliance token makes its defenders stand down.
 
 This keeps the map's geography intact without leaving a player-sized hole.
 
@@ -476,7 +488,7 @@ Each player takes:
 
 Use separate markers for the map and for the base game's policy-board control spaces (Arrakeen, Carthag, and Imperial Basin), or use coins/cubes for the map. If markers are scarce, write region control on a tracking sheet; the marker is a memory aid, not a resource.
 
-**Do not also place the base game's starting garrison troops.** The 3 troops at your home base replace them; the rest of your troops stay in your supply. Troops sent to policy combat return to your supply after combat, as in the base game, and can be recruited again later.
+**Do not also place the base game's starting garrison troops.** The 3 troops at your home base replace them; the rest of your troops stay in your supply. Troops kept in a policy base after combat return to the conflict region; committed troops survive only if their owner had the highest committed count, and the rest are eliminated. Survivors can be committed again in a later round.
 
 Your home base region starts controlled by you. It does not count as a faction region for dominance, but it does count as a supply base and supports troops.
 
@@ -488,7 +500,7 @@ Do **not** change the base game's starting VP. Use the normal starting position 
 
 ### 5.6 Reveal the first conflict
 
-Reveal the first conflict card and place the region flag on its named region. If the base game setup already revealed it, use that card. If the card has no exact region on your map, use the map's conflict mapping, then the nearest thematic equivalent, then Arrakeen.
+Reveal the first conflict card and place the region flag on the region listed for that card in [20.2](#202-conflict-region-mapping). If the base game setup already revealed it, use that card. Every core conflict has a designed location; an expansion card not in the table uses the nearest thematic region.
 
 The conflict region is now the focus of the round. Players may look at it before the first Command turn. This is intentional: the first round should already have a military objective.
 
@@ -521,25 +533,25 @@ A Dune: Ultimate round has **five phases**. The old separate March phase is gone
 |---:|---|---|
 | 1 | **Start** | Reveal the conflict, place the flag, collect region income, resolve start-of-round abilities |
 | 2 | **Command** | Agents, Reveal turns, and Battleground actions, interleaved; players alternate until all pass |
-| 3 | **Secret commitment** | Everyone secretly selects a Battleground order, reveals simultaneously, then every contested non-conflict region fights |
-| 4 | **Combat** | Policy combat only: troops in the conflict region add strength, then resolve the base-game conflict |
+| 3 | **Secret commitment** | Everyone secretly records one Battleground order and their conflict commitment, reveals simultaneously, then battles resolve only in attacked regions |
+| 4 | **Combat** | Conflict-region troops move to policy bases, players commit to the conflict zone, and the base-game conflict resolves |
 | 5 | **End of round** | Upkeep, desert water, hazards, influence caps, alliances, VP check, first player |
 
 ### Phase 1 — Start
 
-1. **Reveal the conflict card.** In round 1, use the card revealed during setup. In later rounds, reveal the next conflict card and place the region flag on its named region. If a card names a region that is not on the map, use the map's conflict mapping, then the nearest thematic equivalent, then Arrakeen.
+1. **Reveal the conflict card.** In round 1, use the card revealed during setup. In later rounds, reveal the next conflict card and place the region flag on the region listed for that card in [20.2](#202-conflict-region-mapping). Every core conflict has a designed location; an expansion card not in the table uses the nearest thematic region.
 2. **Reveal an optional War Event** if you are using that module.
-3. **Determine blockades.** Count regions adjacent to your home base that contain at least one enemy player's troop. Each such region will reduce your income this round by **1**, no matter how many enemy troops or enemy players are there. Neutral defenders do not blockade. These reductions are applied after you collect income in steps 4–5. If you have no Solari, Spice, or Water income to reduce, nothing happens.
+3. **Determine blockades.** Count regions adjacent to your home base that contain at least one enemy player's troop. Each such region will reduce your total income this round by **1**, no matter how many enemy troops or enemy players are there. Neutral defenders and teammates do not blockade. These reductions are applied after you collect income in steps 4–5. If you have no Solari, Spice, or Water income to reduce, nothing happens.
 4. **Collect region income.** Choose up to your map's income limit:
 
    - 19-hex: **2 regions**
    - 37-hex: **3 regions**
    - 61-hex: **4 regions**
 
-   A region must be **controlled** and **uncontested** to produce income. You may choose fewer regions. You cannot collect from the same region twice.
+   A region must be **controlled** to produce income. Enemy presence does **not** stop a controlled region from producing; control is a marker, not a troop count. You may choose fewer regions. You cannot collect from the same region twice. Home bases and captured neutral outposts produce no region income.
 5. **Collect your home base bonus.** This is the bonus printed on your base: 1 Water, 1 Solari, 1 Spice, or 1 Troop. A troop bonus arrives at your home base. Then apply the blockade reductions from step 3 to your total income from steps 4–5. For each reduction, choose a Solari, Spice, or Water income you have at least 1 of and reduce it by 1. If you have none of those resources, the reduction is wasted. The reductions can be split among resources and include the home base bonus.
 6. **Resolve start-of-round seat abilities.** If you control a faction seat, use its start-of-round ability. Examples: draw exactly 1 intrigue card at the Chapter House, gain 1 troop at your home base from the Imperial Basin, gain Water at Sietch Tabr.
-7. **Resolve local recruitment.** If you control Carthag or Corrino Garrison, recruit 1 troop at that named region. This is a local levy and does not go to your home base. If the region is at its stack limit, the troop is not recruited; it stays in your supply.
+7. **Resolve local recruitment.** For each of Carthag and Corrino Garrison you control, recruit 1 troop at that named region. This is a local levy and does not go to your home base. If the region is at its stack limit, the troop is not recruited; it stays in your supply.
 8. **Resolve any other start-of-round effects** from cards, tech, or optional modules.
 
 Income is collected **before** the Command phase. This lets you pay for deployments and marches in the same round. It also means a blockade hurts immediately.
@@ -577,34 +589,39 @@ Take your Reveal turn when you choose to reveal, or at the latest when you pass.
 
 **Do not discard the revealed cards and do not finalize combat strength yet.** Keep the cards face up as your **revealed hand** until the end of Combat. A card spent in a Battleground battle is discarded; every other revealed card remains available for policy combat.
 
-**Contested regions.** A region becomes **contested** when it contains troops from two or more sides, or troops and neutral defenders. Contest is resolved in the Secret commitment. No battle is fought during the Command phase.
+**Shared regions.** A region can contain troops from two players. This is a **shared** region: both players have presence, but only a control marker gives control. Shared regions do not fight automatically. A battle happens only where someone chooses **Attack** in the Secret commitment. No battle is fought during the Command phase.
 
 ### Phase 3 — Secret commitment
 
-After every player has passed in the Command phase, the Secret commitment happens **once per round**. It replaces the old troop split: there is no Policy/Battleground allocation. The conflict region is policy-only, and every other region is Battleground.
+After every player has passed in the Command phase, the Secret commitment happens **once per round**. It replaces the old troop split: there is no Policy/Battleground allocation. The conflict region feeds policy combat, and every other region is Battleground.
 
-- Every **contested non-conflict region** will fight. The conflict region never hosts a Battleground battle.
-- Each player secretly records one **Battleground order** on a dial, screen, or folded paper: the region where they will press an attack (optionally with a final march of up to 3 troops into it), or **hold / do nothing**.
-- Reveal all orders simultaneously.
-- Resolve a battle in **every contested non-conflict region**. If one player chose to attack that region, that player is the attacker; if several did, the one with the most troops there attacks (ties: first player in turn order). The controller (or the other occupant) defends. If no one chose to attack, the player with the most troops there attacks.
+- Each player secretly records one **Battleground order** on a dial, screen, or folded paper: **Attack [region]** (optionally with a final march of up to 3 troops into it), or **Hold**.
+- Each player also secretly records a **conflict commitment** if they have troops in the conflict region: how many of those troops move to the **conflict zone**, and how many stay in the **policy base**. Record 0 if you have no troops there.
+- Reveal all orders and commitments simultaneously.
+- Resolve a battle **only in regions where at least one player chose Attack**. A region with two players' troops and no Attack order does not fight; it stays shared.
 - Battle choices — the card, Combat Intrigue, leader battle ability, resource spend, and retreat — are also chosen in secret and revealed together before dice. Hire neutral is chosen publicly after that reveal. This is where the bluff lives.
+- Resolve the Battleground battles first, then resolve the conflict-region commitment in Combat.
 
-Troops in the **conflict region** do not fight here. They are sent to the policy conflict in the Combat phase. Details are in [Secret commitment](#8-secret-commitment) and [Battleground battles](#9-battleground-battles).
+Troops in the **conflict region** do not fight a Battleground battle. They move to policy bases in Combat. Details are in [Secret commitment](#8-secret-commitment) and [Battleground battles](#9-battleground-battles).
 
-A player who wins a battle may place a control marker for free if they have at least one of their own troops there, no other player has troops there, and no neutral defenders remain. Use a normal control marker on an ordinary region or faction seat, and an outpost marker on a non-seat base (an unused home base or a supply outpost). This does not use the normal claim limit.
+A player who wins a battle may place a control marker for free if they have at least one of their own troops there, no other player has troops there, and no neutral defenders remain. Use a normal control marker on an ordinary region or faction seat, and an outpost marker on a non-seat base (an unused home base or a supply outpost). This does not use the normal claim limit. If the defender still has troops, the region stays shared and control does not change.
 
 ### Phase 4 — Combat
 
 Combat is **policy combat only**. The Battleground battles already happened in the Secret commitment.
 
-First, send troops from the conflict region to the policy conflict. Every troop in the conflict region leaves the map and joins its owner's policy combat at **2 strength per troop**. Then resolve the base game conflict using the normal rules, with these changes:
-
-- Only troops that were in the **conflict region** add troop strength. Troops elsewhere on the map do not.
-- The player who **controls the conflict region** when Combat begins gets **+1 combat strength**.
-- Use the **revealed hand** you kept from your Reveal turn. A card spent in a Battleground battle is gone; all other revealed cards add their combat icons to your policy strength as normal. Discard the revealed hand at the end of this phase.
-- A Combat Intrigue card used in a Battleground battle cannot be used again in policy combat.
-- All other base game combat rules apply: combat cards, Combat Intrigue, and conflict rewards. The Battleground leader battle ability is not used in policy combat; only the leader's normal printed ability applies.
-- **Base-game strength rule:** you must have at least one troop in the conflict region to have nonzero troop strength. A player with 0 troops there has 0 strength and cannot play Combat Intrigue; cards and Combat Intrigue cannot create strength from nothing.
+1. **Move to policy bases.** Every troop in the conflict region leaves the map and goes to its owner's **policy base**. Keep the counts separate by player.
+2. **Commit to the conflict zone.** Use the commitment revealed in the Secret commitment. Each player places that many of their conflict-region troops in the **conflict zone**; the rest stay in the base.
+3. **Resolve policy combat.** Committed troops add **2 strength per troop**. Resolve the base game conflict using the normal rules, with these changes:
+   - Only committed troops add strength. Base troops and troops elsewhere on the map do not.
+   - The player who **controls the conflict region** gets **+1 combat strength** if they committed at least one troop.
+   - Use the **revealed hand** you kept from your Reveal turn. A card spent in a Battleground battle is gone; all other revealed cards add their combat icons to your policy strength as normal. Discard the revealed hand at the end of this phase.
+   - A Combat Intrigue card used in a Battleground battle cannot be used again in policy combat.
+   - All other base game combat rules apply: combat cards, Combat Intrigue, and conflict rewards. The Battleground leader battle ability is not used in policy combat; only the leader's normal printed ability applies.
+   - **Base-game strength rule:** you must commit at least one troop to have nonzero troop strength. A player who commits 0 has 0 strength and cannot play Combat Intrigue; cards and Combat Intrigue cannot create strength from nothing.
+4. **Resolve survival.** All troops kept in the policy base survive. Among the committed troops, only the player with the **highest committed count** keeps their committed troops; every other committed troop is eliminated and returns to its owner's supply. If two players tie for highest committed count, the player with the higher policy-combat rank keeps theirs; if still tied, the first player in turn order. Eliminated troops do not return.
+5. **Return survivors.** Return every surviving troop to the conflict region. A player may now have presence there alongside another player.
+6. **Resolve control.** The existing controller keeps control, even with no troops there; control is a marker, not a troop count. If the region had no controller and exactly one player has troops there after the return, that player may place a control marker for free. If two players have troops and no controller, the region stays uncontrolled and shared. If the region still has neutral defenders, see [10.7](#107-what-if-the-conflict-region-is-a-faction-seat).
 
 The policy combat is the main source of conflict VP. The Battleground decides who holds the ground, which regions feed your influence and income, and who gets the conflict region's +1 strength.
 
@@ -631,7 +648,7 @@ The policy combat is the main source of conflict VP. The Battleground decides wh
 | **March** | Command (1 AP) | Free, then 1 Spice each | 1 free + any paid | Move up to 3 troops 1 hex (2 hexes on epic) |
 | **Deploy** | Command (1 AP) | 1 Solari per troop | Any | Home base → captured base |
 | **Orbital deploy** | Command (1 AP) | 2 Spice per troop (1 with Spaceport; region discounts can reduce it, minimum 1) | Any | Home base → conflict region |
-| **Claim** | Command (1 AP) | First free, then 1 Solari | 1 free per round | Place a control marker in a region with your troops and no enemy troops or neutral defenders |
+| **Claim** | Command (1 AP) | First free, then 1 Solari | 1 free per round | Place a control marker in a region with your troops, no other player's troops, and no neutral defenders |
 | **Fortify** | Command (1 AP) | 1 Solari | 1 fortification per region | +1 defense die while its owner defends the region |
 | **Raid** | Battle (Secret commitment), after winning the hit comparison as attacker | Free | Once per battle | Steal 1 resource of your choice instead of taking control; requires a surviving own troop; not neutral defenders |
 | **Hire neutral** | Battle (Secret commitment), before dice | 1 Spice; requires 1 of your own troops in the battle, 2 influence, and not controlling the seat | Once per battle | Add 1 temporary neutral troop to a faction bloc battle |
@@ -645,11 +662,13 @@ The policy combat is the main source of conflict VP. The Battleground decides wh
 - On the 61-hex epic map, a march may move **up to 2 hexes**. The troops must follow a connected path; they cannot jump.
 - You may move fewer than 3 troops. You may leave troops behind.
 - You may move into an empty region, a region with an enemy control marker, a region with enemy troops, or a region with neutral defenders.
-- Moving into a region with enemy troops or neutral defenders makes it **contested** and eligible for a battle in the Secret commitment. Every contested non-conflict region fights; you do not have to declare it separately. **Exception:** neutral defenders in a faction seat stand down if you hold that faction's alliance token. You cannot move through enemy troops or neutral defenders; the march stops there.
-- Troops that enter a region containing enemy troops or neutral defenders are **locked there until the Secret commitment**. Troops already in a contested region at the start of the Command phase are also locked. They cannot leave by a later march, special troop movement, or free march that round. A retreat in the battle can move defending troops out; no march or special movement can. You may still reinforce them.
+- A region can hold troops from at most **two players** (or two teams; a team counts as one player for this limit). You may enter a region that already has one other player's troops, but not a region that already has two other players' troops. Neutral defenders count as one occupant, so a region with neutral defenders can hold only one player's troops until they are removed.
+- Entering a region does not start a battle by itself. A battle happens only if someone chooses **Attack** there in the Secret commitment. **Exception:** neutral defenders in a faction seat stand down if you hold that faction's alliance token.
+- You cannot move **through** a region containing enemy troops, or through a region controlled by another player unless that player permits it. The march stops there. You may always enter and stay. If the controller permits passage and no other player's troops are there, you may pass through.
+- Troops that enter a region containing enemy troops or neutral defenders are **locked there until the Secret commitment**. Troops already in a shared region at the start of the Command phase are also locked. They cannot leave by a later march, special troop movement, or free march that round. A retreat in the battle can move defending troops out; no march or special movement can. You may still reinforce them.
 - You cannot enter another player's home base.
-- You cannot exceed the destination region's **maximum stack**. Excess troops stay behind or the march is not allowed.
-- You may march out of a region with a control marker and leave the marker behind. The region becomes unprotected but remains controlled until an enemy contests or claims it.
+- You cannot exceed the destination region's **maximum stack per player**. Excess troops stay behind or the march is not allowed.
+- You may march out of a region with a control marker and leave the marker behind. The region remains controlled and becomes unprotected until an enemy claims it.
 
 **Deep desert:** A player who does not control Sietch Tabr must pay **1 Water per troop per deep desert hex entered**. The Sietch Tabr controller ignores it.
 
@@ -657,7 +676,7 @@ The policy combat is the main source of conflict VP. The Battleground decides wh
 
 - Send any number of troops from your **home base** to any **captured base** you control.
 - Cost: **1 Solari per troop**.
-- The destination must be controlled and uncontested.
+- The destination must be controlled by you. It may already contain one other player's troops; it cannot contain two other players' troops.
 - The destination must have room under its stack limit; excess troops stay at your home base.
 - Deployed troops may march later in the same Command phase.
 - Deploying does not count as a march.
@@ -666,7 +685,7 @@ The policy combat is the main source of conflict VP. The Battleground decides wh
 
 - Send any number of troops from your **home base** directly to the **conflict region**.
 - Cost: **2 Spice per troop**, or **1 Spice per troop** if you control the **Spaceport**. Region specials such as Shipping Lanes and Heighliner Landing can also reduce this cost; the cost never drops below **1 Spice per troop**.
-- The conflict region does not need to be controlled. You can orbital-drop into a contested region.
+- The conflict region does not need to be controlled. You can orbital-drop into a region that already contains one other player's troops, but not into a region that already contains two other players' troops.
 - The conflict region must have room under its stack limit; excess troops stay at your home base.
 - Orbital deployment cannot target a region with a **pass** type (Wind Pass) or a region that explicitly blocks orbital deployment.
 - Orbital deployment into a **deep desert** conflict region still requires the normal deep desert entry Water cost (1 Water per troop); the Spice cost is separate.
@@ -675,13 +694,14 @@ The policy combat is the main source of conflict VP. The Battleground decides wh
 
 #### Claim
 
-- Place a control marker in a region where you have at least **1 of your own troops** and there are **no enemy troops or neutral defenders**.
-- If the region has an enemy control marker but no enemy troops or neutral defenders, you may **liberate** it: remove the enemy marker and place yours. This is a claim, not a battle.
+- Place a control marker in a region where you have at least **1 of your own troops**, **no other player's troops**, and **no neutral defenders**.
+- If the region has an enemy control marker but no other player's troops and no neutral defenders, you may **liberate** it: remove the enemy marker and place yours. This is a claim, not a battle.
 - Use a normal control marker on an ordinary region or faction seat. Use an **outpost marker** on a non-seat base (an unused home base or a supply outpost).
 - Your **first claim each round is free**. Each additional claim costs **1 Solari**.
 - You may claim a region you just marched into, if you have a claim available.
 - You may claim your home base region only at setup; it is already controlled.
 - The winner of a battle may place a marker **for free**, even if they have already used their free claim. This represents the blood price of conquest.
+- You cannot claim a region that already contains another player's troops; you must defeat them, wait for them to leave, or win the conflict there.
 
 #### Fortify
 
@@ -689,16 +709,16 @@ The policy combat is the main source of conflict VP. The Battleground decides wh
 - A fortified region gives **its owner +1 defense die** while that player is the defender.
 - Maximum **1 fortification per region**.
 - The fortification belongs to the player who placed it. It does not help an enemy who defends the region against the fortification owner.
-- The fortification remains until the region changes control (capture, claim, or liberation) or the fortification is removed. If the region becomes contested, the fortification still applies while its owner is the defender.
-- You cannot fortify a region with enemy troops.
+- The fortification remains until the region changes control (capture, claim, or liberation) or the fortification is removed. If another player's troops enter, the fortification still applies while its owner is the defender.
+- You can fortify a controlled region even if another player's troops are there; the fortification helps only you when you defend.
 
 ### Battle actions
 
 #### Raid
 
-- When you win the **hit comparison as the attacker** and still have at least one of your **own** troops in the region, you may **raid instead of taking control**. This is allowed even if the defender still has troops; the region remains contested in that case.
+- When you win the **hit comparison as the attacker** and still have at least one of your **own** troops in the region, you may **raid instead of taking control**. This is allowed even if the defender still has troops; the region stays shared in that case.
 - Steal **1 resource of your choice** (Solari, Spice, or Water) from among the resources the defender has. If the defender has none of those resources, no resource is stolen.
-- The existing control marker remains. If the defender has no troops, the marker is unprotected; raiding does not remove it. If both sides still have troops, the region is contested with or without a marker. If only your own troops remain and another player's marker remains, the region is also contested while your troops are there.
+- The existing control marker remains. If the defender has no troops, the marker is unprotected; raiding does not remove it. If both sides still have troops, the region stays shared. Control does not change.
 - You cannot both raid and claim the region. Raiding is an alternative to taking control.
 - You cannot raid a home base or **neutral defenders**; neutral defenders have no resource pool.
 - Raiding is useful when you want to hurt an opponent's economy without stretching your own supply line.
@@ -717,7 +737,7 @@ The policy combat is the main source of conflict VP. The Battleground decides wh
 - At the start of the battle, before cards or other battle choices are committed, the **defender** may retreat.
 - Move all defending troops to an adjacent **friendly region** or an **empty region**. Friendly and empty are defined in 9.10. The destination must be able to hold them (stack limit).
 - Retreating into deep desert requires the normal Water entry cost unless the retreating player controls Sietch Tabr.
-- **Exception:** Habbanya Ridge is a legal retreat destination even if contested, provided you have at least one of your own troops there. Normal retreat timing and stack limits apply.
+- **Exception:** Habbanya Ridge is a legal retreat destination even if another player's troops are there, provided you have at least one of your own troops there. Normal retreat timing and stack limits apply.
 - Retreating cedes the defender's claim: remove the retreating defender's control marker. The attacker may claim the vacated region for free **if no other player's troops remain there and the attacker still has at least one of their own troops there**. Remove any remaining control marker and place the attacker's marker.
 - The attacker cannot pursue in the same battle.
 - If there is no legal retreat destination, the defender cannot retreat.
@@ -736,34 +756,38 @@ Stack limits are the map's natural brake on doom stacks. A region with a max sta
 
 ## 8. Secret commitment
 
-The Secret commitment is the once-per-round moment when every player reveals their military intent at the same time. It replaces the old troop split. There is no Policy/Battleground allocation: the **conflict region is policy-only**, and **every other region is Battleground**.
+The Secret commitment is the once-per-round moment when every player reveals their military intent at the same time. It replaces the old troop split. There is no Policy/Battleground allocation: the **conflict region feeds policy combat**, and **every other region is Battleground**.
+
+Battles are **attack-only**. Two players may share a region indefinitely; nothing fights unless someone chooses **Attack** there. This is how control and presence coexist without constant bloodshed.
 
 ### 8.1 Who takes part
 
-Every player who has at least one own troop in a **contested non-conflict region** fights in the Secret commitment. A player with no troops in any contested region still records an order (usually hold), but no battle involves them. A player with troops in the conflict region does not fight here; those troops go to policy combat in the Combat phase.
+Every player records one Battleground order, even if they have no troops. A battle involves only the region named in an Attack order. A player with troops in the conflict region does not fight a Battleground battle; those troops go to policy combat in the Combat phase.
+
+A region can involve at most **two players** total (or two teams; a team counts as one player for this limit): its controller (if any) and at most one other player. If the controller has no troops, only one other player may have troops there. A third player cannot enter. **Neutral defenders count as one occupant**, so a region with neutral defenders can hold only one player's troops until the defenders are removed; this keeps every battle two-sided.
 
 ### 8.2 How to commit
 
 1. Each player takes a dial, screen, or folded paper.
 2. Secretly record one **Battleground order**:
-   - **Attack [region]:** press the attack in a contested non-conflict region where you have troops. You may include a final march of up to 3 troops into that region, following normal march rules.
+   - **Attack [region]:** press the attack in a region where you have at least one own troop and there is at least one other player's troop or neutral defender. You may include a final march of up to 3 troops into that region, following normal march rules. If the region has only an enemy marker and no troops or neutral defenders, Attack resolves as a free liberation instead of a battle.
    - **Hold:** defend where you stand, or do nothing.
-3. For each battle you are in, secretly choose your battle spends: 1 card from your revealed hand, 1 Combat Intrigue, 1 leader battle ability, 1 resource, and whether to retreat. Hire neutral is chosen publicly after the reveal.
-4. Reveal all orders and battle spends simultaneously.
+3. Secretly record your **conflict commitment**: if you have troops in the conflict region, write how many move to the **conflict zone** and how many stay in the **policy base**. Write 0 if you have no troops there.
+4. For each battle you are in, secretly choose your battle spends: 1 card from your revealed hand, 1 Combat Intrigue, 1 leader battle ability, 1 resource, and whether to retreat. Hire neutral is chosen publicly after the reveal.
+5. Reveal all orders, commitments, and battle spends simultaneously.
 
 ### 8.3 What the commitment means
 
 | Situation | Result |
 |---|---|
-| A non-conflict region has troops from two or more sides, or troops and neutral defenders | It is **contested** and fights in the Secret commitment |
-| One player chose **Attack** in that region | That player is the attacker |
-| Several players chose Attack in the same region | The one with the most troops there attacks (ties: first player in turn order); the others are bystanders |
-| A player did not choose Attack | That player defends if they have troops there |
-| No player chose Attack in a contested region | The player with the most troops there attacks (ties: first player in turn order) |
+| A region has troops from two players, or troops and neutral defenders, and **no Attack order** | No battle. The region stays shared; control does not change |
+| One player chose **Attack** in a region with another player's troops or neutral defenders | That player is the attacker; the other player (or the neutral defenders) defends |
+| Both players in a shared region chose Attack | One battle. The player with the most troops there attacks; ties: the controller defends if they are one of the two, otherwise the first player in turn order attacks |
+| The attacked region has only an enemy control marker | No dice; the attacker liberates it for free if they have at least one own troop |
 | Only one player has troops and no neutral defenders | No battle; that player may claim the region normally |
 | The region is the **conflict region** | No Battleground battle; troops go to policy combat |
 
-Every contested non-conflict region fights. You do not need to predict which regions will be contested; you only hide where you will press and what you will spend.
+You do not need to predict which regions will be shared; you only hide where you will press and what you will spend.
 
 ### 8.4 Timing
 
@@ -772,11 +796,11 @@ The commitment happens **after** every player has passed in the Command phase an
 - which conflict card is active;
 - which region is the conflict region;
 - where every player's troops are on the map;
-- which regions are contested;
+- which regions are shared;
 - who controls each region;
 - what cards and resources you have.
 
-You do **not** know your opponents' orders or battle spends. That is the bluff.
+You do **not** know your opponents' orders, conflict commitments, or battle spends. That is the bluff.
 
 ### 8.5 If only one player is in a region
 
@@ -784,13 +808,14 @@ If only one player has troops in a non-conflict region and there are no neutral 
 
 If the region has no enemy troops but an enemy control marker, the occupying player may claim/liberate it during the Command phase or under the same free-claim rule. No dice are needed.
 
-### 8.6 The conflict region is policy-only
+### 8.6 The conflict region feeds policy combat
 
-Troops that enter the **conflict region** do not fight a Battleground battle. At the start of the Combat phase they leave the map and join their owner's policy combat at **2 strength per troop**. The region can still be controlled:
+Troops that enter the **conflict region** do not fight a Battleground battle. At the start of the Combat phase they move to their owner's **policy base**. The region can still be controlled:
 
-- Claim it normally during the Command phase if you have at least one own troop there and no enemy troops or neutral defenders.
-- Its controller gets **+1 policy strength** in the Combat phase.
-- If it is contested, no one controls it and no one gets the bonus; the troops still go to policy combat.
+- Claim it normally during the Command phase if you have at least one own troop there, no other player's troops, and no neutral defenders.
+- Its controller gets **+1 policy strength** in the Combat phase if they commit at least one troop.
+- If another player has troops there, the region can be shared; control stays with the marker holder.
+- The conflict card's control reward is resolved after the conflict, using the normal claim requirements.
 
 This is the key simplification of the expansion: you never split a troop between the conflict and the ground. A troop either goes to the conflict region (and then to policy combat) or stays in a Battleground region (and fights there).
 
@@ -798,28 +823,25 @@ This is the key simplification of the expansion: you never split a troop between
 
 You and an opponent both have troops in two non-conflict regions, and you both have troops in the conflict region.
 
-- In the **conflict region**, neither side fights a Battleground battle. All troops there go to policy combat at 2 strength each.
-- In each **non-conflict region**, the Secret commitment resolves a battle. You secretly chose to attack the first region and hold the second; your opponent chose the opposite. You reveal together.
-- In region one you are the attacker; in region two your opponent is the attacker. Battle spends are revealed, dice are rolled, and control is resolved.
-- In the Combat phase, only the conflict-region troops and the revealed hand matter for the policy conflict.
+- In the **conflict region**, neither side fights a Battleground battle. Both players secretly commit some troops to the conflict zone and keep the rest in their policy base.
+- In the first **non-conflict region**, you choose Attack; your opponent chooses Hold. You are the attacker, battle spends are revealed, dice are rolled, and control is resolved.
+- In the second **non-conflict region**, both of you choose Hold. Nobody fights. The region stays shared and control does not change.
+- In the Combat phase, only the committed conflict-region troops and the revealed hand matter for the policy conflict. After the conflict, base troops survive; only the highest committed count keeps its committed troops.
 
-That is the shape of a round: fight for the ground everywhere except the conflict, then send the conflict-region troops to the political battle.
+That is the shape of a round: fight only where you choose to press, then send the conflict-region troops to the political battle.
 
 ---
 
 ## 9. Battleground battles
 
-Battleground battles use dice, Imperium cards, Combat Intrigue, leader abilities, terrain, and resources. They are resolved in the **Secret commitment**, before the policy combat. Only **non-conflict regions** fight; the conflict region is policy-only and its troops go to policy combat instead.
+Battleground battles use dice, Imperium cards, Combat Intrigue, leader abilities, terrain, and resources. They are resolved in the **Secret commitment**, before the policy combat. Only **attacked non-conflict regions** fight; the conflict region never hosts a Battleground battle, and its troops go to policy combat instead.
 
 ### 9.1 Battle sequence
 
-For battle setup, the **controller** is the player whose control marker is in the region, even though the marker is suppressed while the region is contested. If no control marker is present, there is no controller. This does not make the region controlled for income, influence, dominance, or seat abilities.
+For battle setup, the **controller** is the player whose control marker is in the region. A controller with no troops is still the controller, but has no battle force. If no control marker is present, there is no controller.
 
-1. **Identify the battle.** Every contested non-conflict region fights. A region is contested when it contains troops from two or more sides, or troops and neutral defenders. The attacker is the player who chose **Attack** for that region in the Secret commitment. If several players chose Attack, the one with the most troops there is the attacker (ties: first player in turn order); the others are bystanders for that battle. If no one chose to attack it, the player with the most troops there attacks (ties: first player in turn order). If the region has neutral defenders **and the region is not a faction seat whose alliance token the attacker holds**, the neutral defenders are the defender and all players other than the attacker are bystanders. If the attacker holds that faction's alliance token, the defenders stand down and are removed; if no other player has troops there, no battle occurs and the seat may be claimed normally. If another player has troops there, the region is contested; the token holder may still attack it, with the player who did not attack as the defender, or step 2 if more than one other player. If the neutral defenders do not fight, the defender is the **controller** if the controller did not attack and has at least one own troop there; otherwise it is the other occupant if exactly one other player has troops there, or the defender chosen under step 2 if more than one other player has troops.
-2. **Choose the defender in a multi-player region.** If there are no neutral defenders and more than two players have troops in a non-conflict region, the attacker chooses one enemy with troops as the defender. **Exception:** if the region's controller did not attack and has at least one own troop there, the controller must be the defender. Otherwise, the attacker chooses among the players with troops. Other players' troops are **bystanders** and do not roll. If the defender is eliminated, the attacker controls only if the attacker still has at least one **own** troop and no bystander has troops there; otherwise the region remains contested.
-
-**No battle in the conflict region.** The conflict region never hosts a Battleground battle. Troops there are sent to the policy conflict in the Combat phase, and its control marker gives +1 policy strength instead.
-
+1. **Identify the battle.** Resolve only regions named in an **Attack** order. A region can involve at most two players: its controller (if any) and at most one other player. The attacker is the player who chose Attack. If both players in a shared region chose Attack, the one with the most troops there is the attacker (ties: the controller defends if they are one of the two; otherwise the first player in turn order attacks). The defender is the other player with troops, or the neutral defenders. If the region has only an enemy control marker, no dice are rolled: the attacker liberates it for free if they have at least one own troop.
+2. **No multi-player battle.** Because a region can involve at most two players (or two teams), there are no bystanders. If a third player somehow has troops there, the position is illegal; return the excess to supply before the battle.
 3. **Retreat or fight.** The defender may choose to retreat as part of their secret order; it is revealed with the other orders, before cards and other battle choices are applied (neutral defenders never retreat); see 9.10 for destinations, including the Habbanya Ridge exception and the deep desert entry cost. Retreating cedes the defender's claim: remove the retreating defender's control marker. If no other player's troops remain and the attacker still has at least one of their own troops there, the attacker may claim the region for free; remove any remaining control marker and place the attacker's marker.
 4. **Commit cards.** Each side may discard **1 card from its revealed hand**. The card's combat strength adds dice (maximum 3).
 5. **Use Combat Intrigue.** Each side may discard **1 Combat Intrigue card** to add 1 die or cancel 1 hit.
@@ -832,9 +854,9 @@ For battle setup, the **controller** is the player whose control marker is in th
 9. **Apply terrain.** Add the defender's terrain defense and any battle specials that apply to the defender. Add fortification only if the defender is the player who placed it.
 10. **Roll simultaneously.** Roll all dice and apply the dice chart.
 11. **Resolve rerolls, cancel shields, apply hit cancellation, compare hits, and remove casualties.** Resolve post-roll rerolls first (attacker, then defender; each die can be rerolled only once). Shields cancel first. After shields, apply any effects that cancel hits (Water, Combat Intrigue, Countess Ariana, or the Emperor alliance ability's cancel option). Then compare hits and remove casualties.
-12. **Resolve control.** Follow the control rules in [section 9.9](#99-resolution). Other players' troops are bystanders and can leave the region contested.
+12. **Resolve control.** Follow the control rules in [section 9.9](#99-resolution). If both sides keep troops, the region stays shared and control does not change.
 
-**Neutral defenders.** Neutral defenders are not a player. They never commit troops, use cards, Combat Intrigue, leader abilities, or resources. They defend with their remaining troops and the region's terrain. When a neutral seat or outpost is attacked, the neutral defenders are the defender and the player who attacked is the attacker, **unless the region is a faction seat and the attacker holds that faction's alliance token**. In that case the defenders stand down and are removed. Stand-down happens as soon as the token holder enters the seat, not only at battle resolution; remove the defenders then, and the token holder may claim the seat normally during that Command phase. If no other player has troops there, the region is uncontested and the attacker may claim it normally; if another player has troops there, the region is contested between players, and if a battle is fought, the normal player-vs-player rules apply (the player who did not choose Attack is the defender if only one other player has troops, otherwise the attacker chooses the defender under step 2). In a contested non-conflict region with neutral defenders and multiple players, the first eligible player in turn order is the attacker. If the neutral defenders are eliminated, the attacker controls only if the attacker still has at least one **own** troop and no bystander has troops there; otherwise the region remains contested. If both sides are eliminated and no bystander has troops there, remove any existing control marker; the region is uncontrolled with no defenders. If exactly one other player has troops there and their own marker remains, that player controls it; if more than one other player has troops, or the remaining marker belongs to a wiped-out player, it is contested; if no marker remains, it is uncontrolled if only one player has troops there, and contested if more than one does. If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain.
+**Neutral defenders.** Neutral defenders are not a player. They never commit troops, use cards, Combat Intrigue, leader abilities, or resources. They defend with their remaining troops and the region's terrain. When a neutral seat or outpost is attacked, the neutral defenders are the defender and the player who attacked is the attacker, **unless the region is a faction seat and the attacker holds that faction's alliance token**. In that case the defenders stand down and are removed. Stand-down happens as soon as the token holder enters the seat, not only at battle resolution; remove the defenders then, and the token holder may claim the seat normally during that Command phase. If no other player has troops there, the attacker may claim it normally. If the neutral defenders are eliminated, the attacker controls only if the attacker still has at least one **own** troop and no other player has troops there. If both sides are eliminated, the region remains uncontrolled (or keeps its existing marker, unprotected). If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain.
 
 ### 9.2 Dice chart
 
@@ -942,27 +964,27 @@ Player troops removed as casualties return to their owner's supply, as in the ba
 7. **Winner removes 1 troop.**
 8. **Ties:** the defender wins; both sides remove 1 troop.
 9. If the loser has fewer troops than the losses, remove all of them.
-10. If **both sides have no troops left** and no other player has troops there, the region becomes uncontrolled; remove any control marker. If other players have troops there, do not remove any control marker. If exactly one other player has troops and their own marker remains, that player controls the region. If more than one other player has troops, or the remaining marker belongs to a wiped-out player, the region is contested. If no marker remains, the region is uncontrolled if only one player has troops there, and contested if more than one does; a sole occupant may claim it later.
-11. Otherwise, if the defender has no troops left, the attacker **captures** the region if the attacker still has at least one **own** troop and no other player has troops there: remove any existing control marker, then place the attacker's marker. If another player has troops, the region remains contested; do not place a marker.
+10. If **both sides have no troops left**, no one captures. Any existing control marker remains in place, unprotected. If there is no marker, the region is uncontrolled.
+11. Otherwise, if the defender has no troops left, the attacker **captures** the region if the attacker still has at least one **own** troop and no other player has troops there and no neutral defenders remain: remove any existing control marker, then place the attacker's marker. If neutral defenders remain, the attacker does not capture.
 12. Otherwise, if the attacker has no troops left:
-    - If the defender is neutral and has at least one surviving troop and no other player has troops there, remove any existing control marker; the region remains neutral with its surviving defenders and no player marker.
+    - If the defender is neutral and has at least one surviving troop, the region remains neutral with its surviving defenders and no player marker.
     - If the defender is a player with at least one **own** troop and no other player has troops there, the defender **retains or captures** the region: remove any existing control marker, then place or keep the defender's marker.
-    - If another player has troops there, the region remains contested.
-13. Otherwise, the region remains contested.
+    - If the defender is a controller who still has a marker, that marker remains.
+13. Otherwise, both sides still have troops. The region stays **shared**. Control does not change. The attacker may choose to raid.
 
 A capture under step 11 or 12 is a battle reward. It is free and does not use the normal claim limit.
 
-**Raid instead of control.** If the attacker won the hit comparison and still has at least one **own** troop in the region, they may choose to **raid** instead of capturing (see [Raid](#raid)). A raid steals 1 resource of the attacker's choice from among the resources the defender has. It cannot target neutral defenders. The attacker does not place a marker, and any existing control marker remains in place. If the defender or any other player still has troops there, the region is contested, with or without a marker. If only the attacker's own troops remain and no marker remains, the region is uncontrolled and may be claimed later; if another player's marker remains, the region is contested while the attacker's troops are there. A player cannot raid and capture in the same battle.
+**Raid instead of control.** If the attacker won the hit comparison and still has at least one **own** troop in the region, they may choose to **raid** instead of capturing (see [Raid](#raid)). A raid steals 1 resource of the attacker's choice from among the resources the defender has. It cannot target neutral defenders. The attacker does not place a marker, and any existing control marker remains in place. If the defender still has troops there, the region stays shared. If only the attacker's own troops remain and no marker remains, the region is uncontrolled and may be claimed later; if another player's marker remains, that player still controls it. A player cannot raid and capture in the same battle.
 
-**Important:** A battle can be indecisive. If the attacker wins the hit comparison but the defender still has troops, the attacker does not control the region. The defender's marker remains suppressed but not removed. The attacker must win again or force a retreat.
+**Important:** A battle can be indecisive. If the attacker wins the hit comparison but the defender still has troops, the attacker does not control the region. The defender's marker remains in place. The attacker must win again, force a retreat, or wait for the defender to leave.
 
 ### 9.10 Retreat
 
 The defender may retreat as part of their secret order, **before** cards and other battle choices are revealed. Neutral defenders never retreat:
 
-- Move all of the defender's own troops to an adjacent **friendly region** or an **empty region**. A **friendly region** is one you control with no enemy troops or neutral defenders, or one that contains only your own troops and no other player's marker. **Empty** means no troops and no control marker. A region with enemy troops, neutral defenders, or another player's marker is not friendly.
+- Move all of the defender's own troops to an adjacent **friendly region** or an **empty region**. A **friendly region** is one you control with no other player's troops or neutral defenders, or one that contains only your own troops and no other player's marker. **Empty** means no troops and no control marker. A region with another player's troops, neutral defenders, or another player's marker is not friendly.
 - Hired neutral troops are removed after the battle; they do not retreat and are not part of the moving stack.
-- **Exception:** an adjacent **Habbanya Ridge** is a legal retreat destination even if contested, provided you have at least one of your own troops there. Normal retreat timing and stack limits apply.
+- **Exception:** an adjacent **Habbanya Ridge** is a legal retreat destination even if another player's troops are there, provided you have at least one of your own troops there. Normal retreat timing and stack limits apply.
 - Retreating into deep desert requires the normal Water entry cost unless the retreating player controls Sietch Tabr.
 - The destination must have room under its stack limit, and you must be able to pay any entry cost.
 - Retreating cedes the defender's claim: remove the retreating defender's control marker, even if another player's troops remain. If no other player's troops remain and the attacker still has at least one of their own troops there, the attacker may claim the region for free; remove any remaining control marker and place the attacker's marker.
@@ -984,10 +1006,10 @@ Retreating is not cowardice; it preserves troops for the next round. Retreating 
 
 Cancel shields: attacker's 2 shields cancel 2 defender hits (defender 5 → 3). Defender's 1 shield cancels 1 attacker hit (attacker 5 → 4). Attacker wins by 1.
 
-- Defender: 3 troops, sacrifices 1 to *Ruthless* (2 left), then loses 1 to the battle (1 left). The region remains contested.
+- Defender: 3 troops, sacrifices 1 to *Ruthless* (2 left), then loses 1 to the battle (1 left). The region stays shared.
 - Attacker: loses 1 troop (3 left).
 
-The attacker won the exchange but did not take the region. Next round, the defender may reinforce or retreat. This is a good example of why stack size and follow-up matter.
+The attacker won the exchange but did not take the region. Next round, the defender may reinforce, retreat, or choose not to attack; the attacker must attack again to finish the job. This is a good example of why stack size and follow-up matter.
 
 ### 9.12 Low-luck variant
 
@@ -1007,12 +1029,13 @@ This variant is faster and more strategic, but it removes the drama of a lucky s
 
 ### 9.13 Battle limits
 
-- **Every contested non-conflict region fights once** per round in the Secret commitment. There is no separate declaration limit; you cannot opt out of a region you contest.
+- **Only attacked regions fight.** A shared region with no Attack order does not fight, even if two players have troops there.
 - **The conflict region never fights a Battleground battle.** Its troops go to policy combat in the Combat phase.
-- A region can be the target of only **one battle** per round.
-- You cannot fight in a region where you have no troops.
+- A region can be the target of only **one battle** per round. If both players in a shared region attack, it is still one battle.
+- You cannot attack in a region where you have no troops.
 - You cannot fight a player who has no troops there. If the region has only an enemy control marker, claim/liberate it instead.
 - If you have troops in a region with an enemy control marker but no enemy troops or neutral defenders, you can claim/liberate it without a battle.
+- A region can involve at most **two players**. A third player cannot enter or attack there.
 
 ---
 
@@ -1025,31 +1048,33 @@ The policy combat is the normal Dune: Imperium conflict. Dune: Ultimate changes 
 | Normal rule | Dune: Ultimate rule |
 |---|---|
 | Troops are deployed from your garrison to the Conflict | Troops must march, deploy to a captured base, or orbital-deploy to the conflict region; base-game Combat-space deployment is replaced (see Phase 2) |
-| Every troop in the Conflict adds 2 strength | Every troop in the conflict region adds 2 strength; troops elsewhere on the map do not |
-| Troops in the Conflict return to your supply after combat | Troops in the conflict region return to your supply after combat |
-| Control of the conflict region is irrelevant | Controller gets **+1 combat strength** |
+| Every troop in the Conflict adds 2 strength | Only troops committed from the conflict region add 2 strength; base troops and troops elsewhere do not |
+| Troops in the Conflict return to your supply after combat | Base troops survive; only the highest committed count keeps its committed troops |
+| Control of the conflict region is irrelevant | Controller gets **+1 combat strength** if they commit at least one troop |
 | Cards and Combat Intrigue are used normally | Cards/Combat Intrigue used in a Battleground battle are unavailable |
-| At least one troop in the Conflict is needed for any strength | At least one troop in the conflict region is needed for any troop strength |
+| At least one troop in the Conflict is needed for any strength | At least one committed troop is needed for any troop strength |
 
 ### 10.2 Sending troops to the conflict
 
 - During the Command phase, move troops into the conflict region by march, by deploy to a captured base and then march, or by orbital deployment.
-- At the start of the Combat phase, every troop in the conflict region leaves the map and joins your policy combat at **2 strength per troop** (plus any card/leader modifiers).
-- After the policy combat, those troops return to your supply, even if you win. You may recruit them again later through normal troop gains.
-- There is no separate **Policy** allocation: being in the conflict region *is* the allocation. Troops in any other region do not add strength to the policy combat.
+- In the Secret commitment, record how many of your conflict-region troops move to the **conflict zone** and how many stay in your **policy base**.
+- At the start of the Combat phase, every troop in the conflict region leaves the map and goes to its owner's policy base. Place the committed number in the conflict zone; the rest remain in the base.
+- Committed troops add **2 strength per troop** (plus any card/leader modifiers). Base troops add nothing.
+- After the policy combat, all base troops survive. Among committed troops, only the player with the **highest committed count** keeps theirs; every other committed troop is eliminated and returns to supply. On a tie for highest committed count, the player with the higher policy-combat rank keeps theirs; if still tied, the first player in turn order. Survivors return to the conflict region.
+- There is no separate **Policy** allocation at movement: being in the conflict region puts you in line for the commitment. Troops in any other region do not add strength to the policy combat.
 
 ### 10.3 Conflict region bonus
 
 - At the start of the Combat phase, determine who controls the conflict region.
-- If you control it, you get **+1 combat strength** in the policy combat.
-- If the region is contested, no one gets the bonus.
-- If you have a control marker there and no enemy troops or neutral defenders, you control it and get the bonus, provided you have at least one troop in the conflict region. A political hold counts, but the bonus cannot give strength to a player with 0 troops there.
+- If you control it and commit at least one troop, you get **+1 combat strength** in the policy combat.
+- If the region is shared, the controller still gets the bonus; presence does not suppress control.
+- If you have no control marker, you do not get the bonus even if you have troops there.
 - If the conflict region is **Arrakeen**, its controller also gets Arrakeen's **+1 combat strength in policy combat**; this stacks with the +1 for controlling the conflict region.
 - The bonus is applied before comparing strength.
 
 ### 10.4 Cards and Combat Intrigue
 
-- You may play combat cards and Combat Intrigue as normal, but only if you have at least one troop in the conflict region. With 0 troops there you have 0 troop strength, cannot play Combat Intrigue, and cannot win the conflict with cards alone.
+- You may play combat cards and Combat Intrigue as normal, but only if you committed at least one troop to the conflict zone. With 0 committed troops you have 0 troop strength, cannot play Combat Intrigue, and cannot win the conflict with cards alone.
 - A card used in the Battleground battle was discarded and cannot be used.
 - A Combat Intrigue card used in the Battleground battle was discarded and cannot be used.
 - You may use a **different** card and a **different** Combat Intrigue card in policy combat.
@@ -1060,18 +1085,21 @@ The policy combat is the normal Dune: Imperium conflict. Dune: Ultimate changes 
 Resolve the conflict card's rewards normally:
 
 - The highest-strength player gains the top reward and the second-highest gains the second reward. In a 4-, 5-, or 6-player game, the third-highest also gains the third reward; in a 2- or 3-player game there is no third reward. A player with 0 strength receives nothing. In a 5–6 player crowded-council game, use the same top/second/third structure as a 4-player game; the fourth-highest and lower players receive nothing. Use the base game's tie rules.
-- **Control rewards.** If a conflict card's reward grants control of its named region, treat it as a **free claim** of this round's **conflict region**; it does not use your normal claim limit. You must still have at least one own troop there and no enemy troops or neutral defenders. If you do not meet those requirements, the control portion does nothing; the card's other rewards still apply. **Deliberate conversion:** in Dune: Ultimate, political control still requires ground, so a base-game control reward becomes a free claim rather than an unconditional marker.
+- **Control rewards.** Resolve a control reward **after** the conflict survivors return. If the card grants control of its named region, treat it as a **free claim** of this round's **conflict region**; it does not use your normal claim limit. You must still have at least one own troop there, no other player's troops, and no neutral defenders. If you do not meet those requirements, the control portion does nothing; the card's other rewards still apply. **Deliberate conversion:** in Dune: Ultimate, political control still requires ground, so a base-game control reward becomes a free claim rather than an unconditional marker.
+- **Influence rewards in a bloc conflict.** If the conflict region belongs to a faction bloc, any reward that lets the winner choose a faction is locked to that bloc's faction. For example, a Fremen-region conflict that awards "1 influence with any faction" must give Fremen influence. Neutral conflicts keep a free choice.
 - The first player token is not a conflict reward; it passes at the end of the round as normal (Phase 5).
 - The Spice Must Flow **Reserve** card is acquired from the Reserve as normal; it is not a Battleground battle reward. Each copy in your deck is worth 1 VP under the base card's rules. If a base-game conflict card awards one, take it from the Reserve as that card says.
 - Influence rewards are tracked normally, subject to the end-of-round cap.
 
 ### 10.6 What if no one has troops in the conflict region?
 
-Policy combat still happens, but no player has a troop there, so every player has **0 strength**. No one can play Combat Intrigue or win the conflict with cards alone, and no conflict rewards are awarded. The region bonus has no effect because no one has strength to increase.
+Policy combat still happens, but no player has a troop there, so every player commits **0** and has **0 strength**. No one can play Combat Intrigue or win the conflict with cards alone, and no conflict rewards are awarded. The region bonus has no effect because no one has strength to increase.
 
 ### 10.7 What if the conflict region is a faction seat?
 
-The seat is still **policy-only**. You cannot win it with a Battleground battle there. Claim it normally during the Command phase if you have at least one own troop there and no enemy troops or neutral defenders; if it is contested, no one controls it. Its controller gains the seat ability and +1 influence cap as usual; start-of-round abilities begin next round, and the cap bonus applies at this round's influence-cap check. The seat's neutral defenders are removed if they were defeated or stood down.
+The seat is still **policy-only**; no Battleground battle is fought there. Claim it normally during the Command phase if you have at least one own troop there, no other player's troops, and no neutral defenders. Its controller gains the seat ability and +1 influence cap as usual; start-of-round abilities begin next round, and the cap bonus applies at this round's influence-cap check.
+
+If the seat still has neutral defenders at the end of policy combat, the **winner of the conflict** may remove them and claim the seat for free if they have at least one own troop there and no other player's troops. This is the one way a policy victory can clear a seat garrison. If the conflict winner is not present in the seat, the defenders remain and the seat stays neutral.
 
 ### 10.8 What if the conflict card's reward includes troops?
 
@@ -1115,8 +1143,8 @@ If your influence is above the cap, reduce it to the cap. This does **not** by i
 You **dominate** a faction's bloc if you control more **faction** regions in that bloc than any other player. Neutral regions never count.
 
 - A faction seat counts as a region.
-- Contested regions count for no one.
-- A region with your marker but no troops still counts, unless an enemy or neutral defenders have troops there.
+- An uncontrolled region counts for no one, even if you have troops there.
+- A region with your marker but no troops still counts, even if another player has troops there.
 - Ties mean **no one** dominates.
 - Regions outside the faction's bloc (Arrakeen, home bases, deep desert) and **neutral regions** do not count, even if you control them. Only regions belonging to that faction count. An uncontrolled faction region in the bloc counts for no one.
 - Other factions' regions do not count.
@@ -1174,7 +1202,7 @@ These abilities are active while you control the seat. They do not require the a
 | Faction | Seat | Seat ability |
 |---|---|---|
 | **Emperor** | Imperial Basin | *Sardaukar Garrison:* at the start of each round, gain 1 troop at your home base. |
-| **Spacing Guild** | Spaceport | *Orbital Hub:* orbital deployment costs 1 less Spice per troop; once per round, during your Command phase, move 1 troop between two controlled bases. This does not count as a march. |
+| **Spacing Guild** | Spaceport | *Orbital Hub:* orbital deployment costs 1 less Spice per troop; once per round, during your Command phase, spend 1 military action point to move 1 troop between two controlled bases. This does not count as a march. |
 | **Fremen** | Sietch Tabr | *Water Discipline:* gain 1 Water at the start of each round; your troops ignore region water costs and deep desert entry costs. |
 | **Bene Gesserit** | Chapter House | *Chapter House:* draw 1 intrigue card at the start of each round. |
 
@@ -1185,18 +1213,18 @@ These abilities are active while you hold the alliance token. They do not requir
 | Faction | Alliance ability |
 |---|---|
 | **Emperor** | *Sardaukar:* once per battle, add 1 hit or cancel 1 enemy hit. This is separate from the optional Sardaukar keyword in 15.3. |
-| **Spacing Guild** | *Heighliner:* once per round, during your Command phase, move up to 2 troops between any two controlled bases. This does not count as a march. |
-| **Fremen** | *Desert Power:* your troops gain +1 die in desert battles; once per game, during your Command phase, ride a worm to move a stack up to 3 hexes through deep desert. This does not count as a march. The ride ignores deep desert entry costs for that move, but it does not grant ongoing water immunity. It cannot start in a contested region, cannot pass through enemy troops or neutral defenders, and must end in a legal region with room under its stack limit. |
+| **Spacing Guild** | *Heighliner:* once per round, during your Command phase, spend 1 military action point to move up to 2 troops between any two controlled bases. This does not count as a march. |
+| **Fremen** | *Desert Power:* your troops gain +1 die in desert battles; once per game, during your Command phase, spend 1 military action point to ride a worm and move a stack up to 3 hexes through deep desert. This does not count as a march. The ride ignores deep desert entry costs for that move, but it does not grant ongoing water immunity. It cannot start in a region with another player's troops, cannot pass through enemy troops or neutral defenders, and must end in a legal region with room under its stack limit. |
 | **Bene Gesserit** | *The Voice:* once per battle, force an enemy die to be rerolled; once per round, after the conflict card is revealed, look at the next conflict card. |
 
-Unless stated otherwise, alliance abilities apply to **Battleground battles**, map movement, and political intelligence, never to policy combat. The Emperor's Sardaukar hit, the Bene Gesserit Voice reroll, and the Fremen Desert Power battle bonus are Battleground battle abilities. The Guild's Heighliner, the Fremen's worm ride, and the Bene Gesserit conflict peek are map or political abilities, not policy combat strength. Alliance and other teleport-style special troop movements must end in a legal region with room under its stack limit; they cannot enter a region containing enemy troops or neutral defenders, and they cannot move troops out of a contested region. A free march granted by an effect, such as Arrakeen Outskirts, follows normal march rules and may enter a region with enemy troops or neutral defenders, but it still cannot move troops out of a contested region. Commitment to Policy is not movement; it may still remove those troops from the map.
+Unless stated otherwise, alliance abilities apply to **Battleground battles**, map movement, and political intelligence, never to policy combat. The Emperor's Sardaukar hit, the Bene Gesserit Voice reroll, and the Fremen Desert Power battle bonus are Battleground battle abilities. The Guild's Heighliner, the Fremen's worm ride, and the Bene Gesserit conflict peek are map or political abilities, not policy combat strength. Alliance and other teleport-style special troop movements must end in a legal region with room under its stack limit; they cannot enter a region containing enemy troops or neutral defenders, and they cannot move troops out of a region that contains another player's troops. A free march granted by an effect, such as Arrakeen Outskirts, follows normal march rules and may enter a region with enemy troops or neutral defenders, but it still cannot move troops out of a region that contains another player's troops. Commitment to Policy is not movement; it may still remove those troops from the map.
 
 ### 11.9 Influence strategy
 
 Influence is not a passive track. It is a claim on territory:
 
 - If you want a faction's alliance, you need **ground in that bloc**.
-- If you want to deny an opponent's alliance, take or contest their regions.
+- If you want to deny an opponent's alliance, take their regions or sit in them to threaten the next battle.
 - A faction seat is the fastest way to raise your cap, but it is also a target.
 - The influence cap means you cannot bank influence indefinitely. You must keep territory to keep politics.
 - The 2-influence VP lasts only while you keep at least 2 influence; the alliance token is also conditional. Do not assume either is safe just because you reached it once.
@@ -1224,7 +1252,7 @@ At the start of each round, choose up to your income limit:
 - **37-hex:** 3 regions
 - **61-hex:** 4 regions
 
-Each chosen region must be **controlled** and **uncontested**. Collect its income:
+Each chosen region must be **controlled**. Enemy presence does not stop a controlled region from producing income. Collect its income:
 
 - **Solari** goes to your Solari pool.
 - **Spice** goes to your Spice pool.
@@ -1233,7 +1261,7 @@ Each chosen region must be **controlled** and **uncontested**. Collect its incom
 - **Intrigue** means draw 1 intrigue card.
 - **Influence** means gain influence on the faction track, subject to the end-of-round cap.
 
-You may choose fewer regions. You cannot choose the same region twice. A region with a control marker but no troops still produces income unless an enemy or neutral defenders have troops there.
+You may choose fewer regions. You cannot choose the same region twice. A region with a control marker but no troops still produces income, even if another player has troops there. Home bases and captured neutral outposts produce no region income.
 
 ### 12.2 Home base bonus
 
@@ -1250,7 +1278,7 @@ At the start of each round, gain your home base's bonus:
 
 On the **19-hex map**, Mount Idaho and Broken Land both give **1 Spice** instead of the values above. The 19-hex bases are mirrored for the duel.
 
-The bonus is in addition to region income. It is not affected by the conflict region or by influence. If the bonus produces Solari, Spice, or Water, it can be reduced by a blockade like other income; a troop bonus cannot.
+The bonus is your home base's only yield; home bases produce no region income. It is not affected by the conflict region or by influence. If the bonus produces Solari, Spice, or Water, it can be reduced by a blockade like other income; a troop bonus cannot. A captured neutral outpost produces no base bonus.
 
 ### 12.3 Seat income and abilities
 
@@ -1293,7 +1321,7 @@ Water is also used for:
 
 At the start of the round, count regions adjacent to your home base that contain at least one enemy player's troop:
 
-- Each such region reduces your income by **1**, regardless of how many enemy troops or enemy players are there. Neutral defenders do not blockade.
+- Each such region reduces your **total income** by **1**, regardless of how many enemy troops or enemy players are there. Neutral defenders and teammates do not blockade.
 - Multiple regions can each contribute a blockade, but each region contributes only once.
 - Apply these reductions after you collect income in Phase 1. For each reduction, choose a Solari, Spice, or Water income you have at least 1 of and reduce it by 1. If you have none of those resources, the reduction is wasted.
 - The reductions can be split among resources and include the home base bonus.
@@ -1324,7 +1352,7 @@ Each region has a maximum stack, usually 3–5 **per player**. If a march, deplo
 - for a march or deployment, the moving player chooses which troops stay behind;
 - for a retreat, the destination is not legal unless all defending troops fit.
 
-Stack limits are **per player**, not per region. Each player may have up to the region's maximum stack there, and neutral defenders are a separate force that does not count against a player's limit. A contested region can therefore contain more than the printed maximum in total.
+Stack limits are **per player**, not per region. Each player may have up to the region's maximum stack there, and neutral defenders are a separate force that does not count against a player's limit. A shared region can therefore contain up to twice the printed maximum in total, from at most two players.
 
 Stack limits keep the map readable and prevent a single unbeatable doom stack. They also make staging bases valuable: you may need two adjacent regions to hold your army.
 
@@ -1337,7 +1365,7 @@ Nothing catastrophic. You can still:
 - play cards;
 - recruit new troops at your home base;
 - deploy to captured bases;
-- compete in policy combat once you have moved at least one troop into the conflict region; a troop there is required to have strength, so cards alone cannot score a conflict.
+- compete in policy combat once you have moved at least one troop into the conflict region and committed it to the conflict zone; committed troops are required to have strength, so cards alone cannot score a conflict.
 
 You are never eliminated. A wiped-out army is a temporary setback, not a loss condition. This is deliberate: the expansion should add pressure, not player elimination.
 
@@ -1375,8 +1403,8 @@ The 2-influence VP is checked continuously, exactly as in the base game: if your
 
 At the end of the game, after the final round:
 
-- **Arrakeen:** the player who controls Arrakeen gains **+1 VP**. If contested, no one gains it.
-- **Most faction seats:** the player who controls the most faction seats gains **+1 VP**. A faction seat is controlled if you have a control marker there and no enemy troops or neutral defenders. If tied, no one gains it.
+- **Arrakeen:** the player who controls Arrakeen gains **+1 VP**. If no one controls it, no one gains it. Enemy presence does not take the bonus away from the controller.
+- **Most faction seats:** the player who controls the most faction seats gains **+1 VP**. A faction seat is controlled if you have a control marker there; enemy presence does not remove control. If tied, no one gains it.
 - **House Objective:** if you are using the optional module, score your objective. Maximum **1 VP** per player from House Objectives.
 
 ### 13.4 Tiebreakers
@@ -1400,9 +1428,9 @@ For the 61-hex map, use the same condition: 3 of 4 seats and 8+ VP.
 
 ### 13.6 What counts as control at game end?
 
-- A region is controlled if you have a control marker there and no enemy troops or neutral defenders.
-- A contested region counts for no one.
-- A region with your marker and no troops still counts, unless an enemy or neutral defenders have troops there.
+- A region is controlled if you have a control marker there. Enemy presence does not remove control.
+- An uncontrolled region counts for no one.
+- A region with your marker and no troops still counts, even if another player has troops there.
 - A home base is always controlled by its owner, but it is not a faction region and does not count for most seats or Arrakeen.
 - A captured neutral outpost is a base but not a faction seat.
 
@@ -1478,7 +1506,7 @@ Use the standard setup in 5.2–5.4 for faction seats, starting troops, and neut
 - Alliance: **4 influence + dominance + at least 4 controlled faction regions**.
 - Epic movement: a march may move up to **2 hexes**.
 
-Five players on the epic map is a good balance of space and tension. The neutral outpost gives the table an early target and a contested base on the outer ring. Five players also use the crowded-council policy-board note in 14.5; the base board is designed for four.
+Five players on the epic map is a good balance of space and tension. The neutral outpost gives the table an early target and a hotly disputed base on the outer ring. Five players also use the crowded-council policy-board note in 14.5; the base board is designed for four.
 
 ### 14.5 Six players — 61-hex Epic map
 
@@ -1502,7 +1530,7 @@ The 61-hex map has **six bases but four factions**. The Emperor and the Spacing 
 
 For six players, consider:
 
-- **Team mode:** 3 teams of 2. Teammates may coordinate but cannot attack each other's troops or regions, and do not share VP or resources. Add both teammates' VP at the end; the highest team total wins. On the Battleground, teammates never fight each other. If teammates have troops in the same region, they coexist and do not count as opposing sides; if another player fights them there, treat the teammates as a formal alliance under 15.5 for that battle, and only one teammate can control the region afterward. Their policy combat remains separate.
+- **Team mode:** 3 teams of 2. Teammates may coordinate but cannot attack each other's troops or regions, and do not share VP or resources. Add both teammates' VP at the end; the highest team total wins. On the Battleground, teammates never fight each other. A team counts as one side for the two-player limit: up to two teams may have troops in a region, and teammates coexist there. The team has one battle force and one control marker at a time; if another team fights it there, the team defends as one side under the formal alliance variant in 15.5. Their policy combat remains separate.
 - **Two-board mode:** split into two 3-player groups, each on a 37-hex map, and compare VP at the end. This is faster than one six-player epic.
 
 ### 14.6 One player
@@ -1608,7 +1636,7 @@ The worm is a moving hazard, not a unit.
   - 4–5: each side loses 1 troop.
   - 6: each side loses 2 troops.
 - The Sietch Tabr controller ignores worm attacks.
-- A player who holds the Fremen alliance may ride the worm: once per game, during their Command phase, move a stack up to 3 hexes through deep desert. This does not count as a march, and the ride ignores deep desert entry costs for that move; it does not grant ongoing water immunity. The ride follows the normal movement restrictions: it cannot start in a contested region, cannot pass through enemy troops or neutral defenders, and the destination must be a legal region with room under its stack limit. This is the same once-per-game ride as the Fremen alliance ability; having both does not grant a second ride.
+- A player who holds the Fremen alliance may ride the worm: once per game, during their Command phase, spend 1 military action point to move a stack up to 3 hexes through deep desert. This does not count as a march, and the ride ignores deep desert entry costs for that move; it does not grant ongoing water immunity. The ride follows the normal movement restrictions: it cannot start in a region with another player's troops, cannot pass through enemy troops or neutral defenders, and the destination must be a legal region with room under its stack limit. This is the same once-per-game ride as the Fremen alliance ability; having both does not grant a second ride.
 
 The worm track makes the deep desert feel alive and gives the Sietch Tabr controller another reason to fight there. It also adds bookkeeping; use it only if your group enjoys environmental hazards.
 
@@ -1618,14 +1646,16 @@ Players may make non-binding agreements:
 
 - coordinate attacks;
 - divide blocs;
-- promise not to contest a region;
+- promise not to attack a region;
 - trade resources (if your group allows table talk and trades).
 
-Diplomacy is allowed, but betrayal is allowed too. The game does not enforce deals. If two players both have troops in the same region and one declares a battle, use the multi-player rule: the attacker chooses one defender, subject to the controller exception in 9.1, and the other player's troops are bystanders. They do not combine rolls unless you use the formal alliance variant below.
+Diplomacy is allowed, but betrayal is allowed too. The game does not enforce deals. A region can contain at most two players' troops, so a battle is always between the attacker and the other player in the region. There are no bystanders. If two players both have troops in the same region, a battle is fought only if one of them chooses **Attack** in the Secret commitment.
 
-For a more formal alliance variant, two players may agree to fight as a team in one battle:
+For team play, a team counts as **one side** for the two-player limit. Up to two teams may have troops in a region. If a team's members both have troops there, they coexist, and the team has one battle force and one control marker at a time. The formal alliance variant below intentionally overrides the two-player limit for one battle; use it only if your group wants larger battles.
 
-- **Joining a side.** After the normal attacker and defender are chosen, one other player with at least one own troop in the region may join either side as a formal ally, if the original attacker and defender agree. At most one ally may join each side, and a player may join at most one battle per round as an ally. A joining player is no longer a bystander for that battle. You cannot join a side if doing so would leave the other side with no player. This variant is for **player-vs-player** battles only; neutral defenders neither join nor accept allies.
+For a more formal alliance variant within team mode, two teammates may agree to fight as a team in one battle:
+
+- **Joining a side.** After the normal attacker and defender are chosen, one teammate with at least one own troop in the region may join their teammate's side, if the original attacker and defender agree. At most one ally may join each side, and a player may join at most one battle per round as an ally. You cannot join a side if doing so would leave the other side with no player. This variant is for **player-vs-player** battles only; neutral defenders neither join nor accept allies.
 - Both allies on a side must be on the **same side** of the battle (both attackers or both defenders), and each must have at least one of their own troops in the battle.
 - Each ally builds a separate Battleground side (troops, card, leader, resource) and rolls separately. The 8-die cap applies to each ally separately.
 - Add the allies' hits and shields together. Apply the combined shields to cancel the opposing side's hits, then compare remaining hits as normal.
@@ -1633,7 +1663,7 @@ For a more formal alliance variant, two players may agree to fight as a team in 
 - If the allied side wins, the allied side removes 1 troop from an ally that still has one (the allies choose which), and the losing opposing side removes losses equal to the difference (minimum 1), as in a normal battle. If the opposing side also has a formal ally, divide its losses between those allies the same way. If the allied side loses, the allied side removes losses equal to the difference (minimum 1), divided as evenly as possible between the two allies; each ally chooses which of their own troops are removed, and any remainder beyond one ally's troops is removed from the other ally. The winning opposing side removes 1 troop as normal; if that side also has a formal ally, its allies choose which of them removes it.
 - If the hit totals tie, the defending side wins and both sides remove 1 troop, as in a normal battle. If a side has a formal ally, that side's players choose which of them removes the troop. Resolve control under 9.9.
 - If the allied side is the defender and retreats, both allies' surviving own troops must retreat to legal destinations; if either ally cannot retreat legally, the allied side cannot retreat.
-- If the allied side wins and no enemy or bystander troops remain, the ally who contributed more hits controls the region, provided that ally still has at least one own troop there; otherwise the other ally controls it if they still have at least one own troop. On a tie in contributed hits, the first player among the allies who still has an own troop controls. If neither ally has an own troop, no ally controls the region; resolve control under 9.9.
+- If the allied side wins and no enemy troops remain, the ally who contributed more hits controls the region, provided that ally still has at least one own troop there; otherwise the other ally controls it if they still have at least one own troop. On a tie in contributed hits, the first player among the allies who still has an own troop controls. If neither ally has an own troop, no ally controls the region; resolve control under 9.9.
 - If the allied side controls the region afterward, the non-controlling ally gains 1 resource of their choice. If the region is not controlled by the allied side, no one gains the resource.
 - This variant applies to **Battleground battles only**; policy combat remains individual.
 - The alliance ends immediately after the battle.
@@ -1666,7 +1696,7 @@ Dune: Ultimate is designed to sit under the base game and to be compatible with 
 
 ### 16.1 Rise of Ix
 
-**Shipping track:** When you ship troops, place them at your **home base** (or the Spaceport, if you control it and it is uncontested). This is a special exception to the pipeline. They do not go directly to the conflict region.
+**Shipping track:** When you ship troops, place them at your **home base** (or the Spaceport, if you control it). This is a special exception to the pipeline. They do not go directly to the conflict region.
 
 **Dreadnoughts:** A dreadnought can bombard a region:
 
@@ -1692,7 +1722,7 @@ Dune: Ultimate is designed to sit under the base game and to be compatible with 
 
 **Gholas:** When you lose troops in a Battleground battle, you may spend **1 specimen** to return **1 troop** to your home base. Limit: once per battle.
 
-**Face Dancers:** Once per game, during your Command phase, spend 1 intrigue to remove an enemy control marker in a region where you have at least 1 of your own troops. The region becomes uncontrolled, or contested if other troops remain; no battle is fought. This is a political assassination of a claim, not a military conquest.
+**Face Dancers:** Once per game, during your Command phase, spend 1 intrigue to remove an enemy control marker in a region where you have at least 1 of your own troops. The region becomes uncontrolled, even if other troops remain; no battle is fought. This is a political assassination of a claim, not a military conquest.
 
 **Tleilaxu:** The Tleilaxu board is off-map. Its effects apply to your home base and battles; it does not add a region to the map.
 
@@ -1740,7 +1770,7 @@ Dune: Ultimate rewards players who plan two rounds ahead. The base game rewards 
 
 Every Dune: Ultimate game has three bottlenecks:
 
-1. **Troops in the conflict region.** They are the only way to add troop strength to policy combat. Cards alone cannot score a conflict; you need at least one troop in the conflict region. Recruiting is not enough; troops have to arrive. The Battleground is fought in the other regions, so you also need troops there to hold ground.
+1. **Troops in the conflict region.** They are the only way to add troop strength to policy combat. Cards alone cannot score a conflict; you need at least one troop in the conflict region and must commit it. Recruiting is not enough; troops have to arrive. The Battleground is fought in the other regions, so you also need troops there to hold ground.
 2. **Bases.** You cannot deploy forward without a captured base. Your home base is safe but slow.
 3. **Influence cap.** You cannot bank political power without territory. A high influence track with no regions is a house of cards.
 
@@ -1785,10 +1815,10 @@ A troop at your home base is worth less than a troop at a captured base, which i
 
 The commitment is a bluffing game, but it is no longer a troop split. You choose a **Battleground order** (attack a region, or hold) and your battle spends in secret, then everyone reveals together. Consider:
 
-- **Attack where you can win the exchange.** Because every contested non-conflict region fights, the hidden part is *where you press* and *what you spend*, not how many troops you divide.
-- **Hold when you are ahead.** If you already control a region and the opponent must come to you, defending gives you terrain and the tie.
+- **Attack where you can win the exchange.** Because battles are attack-only, the hidden part is *where you press* and *what you spend*, not how many troops you divide.
+- **Hold when you are ahead.** If you already control a region and the opponent must come to you, defending gives you terrain and the tie. A shared region with no Attack order simply stays shared.
 - **Keep a card for policy combat.** A card spent on the Battleground is gone; a card saved can win the conflict.
-- **Do not contest more ground than you can supply.** Troops in the conflict region add policy strength but leave the map; troops on the Battleground hold ground but score no conflict.
+- **Do not take more ground than you can supply.** Troops in the conflict region can add policy strength but leave the map; troops on the Battleground hold ground but score no conflict.
 
 A useful rule of thumb:
 
@@ -1796,14 +1826,15 @@ A useful rule of thumb:
 
 ### 17.5 When to fight a Battleground region
 
-Every contested non-conflict region fights in the Secret commitment, so you cannot opt out of a region you contest. Use your attacks to:
+Only regions you choose to attack fight in the Secret commitment. Use your attacks to:
 
 - **Capture a seat** you need for influence.
 - **Punish an overextended opponent** who left a region with 1 troop.
 - **Open a supply base** near the next conflict region.
 - **Raid** a resource-rich region instead of taking it.
+- **Break a shared region** that blocks your claim or your line of march.
 
-Do not contest a region just because you can. Every battle costs troops, cards, and resources. A battle that does not change control, influence, or the next conflict is usually a waste.
+Do not attack a region just because you can. Every battle costs troops, cards, and resources. A battle that does not change control, influence, or the next conflict is usually a waste.
 
 ### 17.6 Faction strategies
 
@@ -1853,7 +1884,7 @@ Do not contest a region just because you can. Every battle costs troops, cards, 
 5. **Spreading across all four blocs.** Pick one or two. A focused player beats a scattered one.
 6. **Leaving home base naked.** A blockade is cheap and painful. Keep one adjacent region under control.
 7. **Ignoring water.** Desert regions are cheap to enter and expensive to hold.
-8. **Contesting every Battleground region.** Every contested region fights, so pick your contests carefully; one well-chosen battle is better than three pointless ones.
+8. **Attacking every Battleground region.** Only attacked regions fight, so pick your battles carefully; one well-chosen attack is better than three pointless ones. Sitting in a shared region is a threat, not an obligation.
 9. **Hoarding cards.** A card unused in a battle is a card that could have won the conflict.
 10. **Forgetting the 8-dice cap.** Extra modifiers beyond 8 are wasted. Build a balanced pool.
 
@@ -1868,7 +1899,7 @@ Do not contest a region just because you can. Every battle costs troops, cards, 
 
 **Three to four players (37-hex):**
 
-- The center is contested, but the outer ring is where supply bases live.
+- The center is valuable, but the outer ring is where supply bases live.
 - Negotiation and timing matter; attacking the leader is often correct.
 - Do not ignore the player in last place; they can sell their position cheaply.
 
@@ -1913,11 +1944,11 @@ No. A player's home base cannot be captured and enemy troops cannot enter it. Yo
 
 ### 18.8 Can I capture a faction seat from another player?
 
-Yes. Win a battle in the seat, or claim/liberate it if it has no enemy troops or neutral defenders and you have at least one own troop there. You capture it only if no other player's troops or neutral defenders remain and at least one of your own troops survives. The seat ability and the +1 influence cap transfer to the new controller immediately. Start-of-round abilities take effect next round; a once-per-round ability can be used later in the same phase if its timing has not passed. The +1 cap applies at this round's end-of-round check. The previous controller loses the ability as soon as the seat is captured. If the seat is contested, neither player controls it, so neither gains the seat ability until the contest is resolved.
+Yes. Win a battle in the seat, or claim/liberate it if it has no other player's troops or neutral defenders and you have at least one own troop there. You capture it only if no other player's troops or neutral defenders remain and at least one of your own troops survives. The seat ability and the +1 influence cap transfer to the new controller immediately. Start-of-round abilities take effect next round; a once-per-round ability can be used later in the same phase if its timing has not passed. The +1 cap applies at this round's end-of-round check. The previous controller loses the ability as soon as the seat is captured. If another player's troops are in the seat, the controller keeps the seat and its ability until someone eliminates those troops and takes the marker.
 
 ### 18.9 Do neutral faction seats respawn?
 
-No. Once the 2 neutral defenders are defeated, the attacker can capture the seat if no other player's troops remain there and the attacker still has at least one of their own troops; otherwise it stays contested. Neutral defenders do not return. If the seat is later lost, it transfers to the new winner.
+No. Once the 2 neutral defenders are defeated, the attacker can capture the seat if no other player's troops remain there and the attacker still has at least one of their own troops; otherwise it stays uncontrolled or shared. Neutral defenders do not return. If the seat is later lost, it transfers to the new winner.
 
 ### 18.10 What happens if I lose all my troops?
 
@@ -1925,11 +1956,13 @@ You are not eliminated. You can still play the policy board, gain influence, rec
 
 ### 18.11 Do control markers count if I have no troops there?
 
-Yes, for income, dominance, the influence cap, and alliance-region counts, unless an enemy or neutral defenders have troops in the region. A controlled faction seat still grants its seat ability and its +1 influence cap. A marker with no troops is **unprotected**; an enemy can claim the region without a battle if they have at least one own troop there and spend a claim.
+Yes, for income, dominance, the influence cap, and alliance-region counts, even if another player has troops in the region. A controlled faction seat still grants its seat ability and its +1 influence cap. A marker with no troops is **unprotected**; an enemy can claim the region without a battle if they have at least one own troop there and no other player's troops are present.
 
-### 18.12 Do contested regions count for dominance or income?
+### 18.12 Do shared regions count for dominance or income?
 
-No. A contested region counts for nothing: no income, no dominance, no influence cap, no seat ability, no alliance requirement. The control marker is suppressed until the contest is resolved.
+Yes, for the controller. A region is controlled by the player whose marker is there, even if another player has troops in it. The controller gets income, dominance, influence cap, seat ability, and alliance credit. The other player has **presence** only and gets none of those benefits.
+
+If no one has a marker, the region is uncontrolled and counts for no one, no matter how many troops are there.
 
 ### 18.13 Does a faction seat count for dominance?
 
@@ -1961,7 +1994,7 @@ You can move through deep desert only if your troops ignore the water cost (norm
 
 ### 18.20 Can I move through a neutral faction seat?
 
-A neutral faction seat has 2 defenders. Treat it as enemy-occupied: entering makes the region contested, and the neutral defenders must be fought in the Secret commitment. If you hold that faction's **alliance token**, the neutral defenders stand down and are removed. If no other player has troops there, you may enter and claim the seat peacefully with a normal claim; if another player has troops there, the region is contested between players and the battle is resolved normally in the Secret commitment (if more than one other player has troops, use the normal multi-player rule). If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain. A neutral outpost has no faction, so no alliance token makes its defenders stand down. If another player controls the seat, it is a normal enemy region.
+A neutral faction seat has 2 defenders. Treat it as enemy-occupied: you may enter, but you must choose **Attack** there in the Secret commitment to fight the defenders. If you hold that faction's **alliance token**, the neutral defenders stand down and are removed. If no other player has troops there, you may enter and claim the seat peacefully with a normal claim; if another player has troops there, the region is shared and the battle is resolved normally in the Secret commitment. If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain. A neutral outpost has no faction, so no alliance token makes its defenders stand down. If another player controls the seat, it is a normal enemy region.
 
 ### 18.21 Can I deploy to a captured base and march in the same round?
 
@@ -1973,19 +2006,19 @@ Yes, at the normal cost of **2 Spice per troop**. If you control the Spaceport, 
 
 ### 18.23 What if a march or deployment would exceed a region's stack limit?
 
-The excess cannot enter. Each region has a maximum stack (usually 3–5) **per player**. For a march or deployment, send only as many troops as fit; the excess stays behind. A retreat must fit entirely; if it cannot, that destination is not legal. Neutral defenders are a separate force and do not count against a player's limit. A region with a max stack of 3 cannot hold 6 of **your** troops, even if you have the Spice. The 8-dice battle cap is separate and does not limit stack size.
+The excess cannot enter. Each region has a maximum stack (usually 3–5) **per player**. For a march or deployment, send only as many troops as fit; the excess stays behind. A retreat must fit entirely; if it cannot, that destination is not legal. Neutral defenders are a separate force and do not count against a player's limit. A region can contain at most two players' troops (or two teams; a team counts as one player for this limit), so a max stack of 3 holds at most 6 troops in total (3 from each of two players). A third player cannot enter. Neutral defenders count as one occupant, so a region with neutral defenders can hold only one player's troops until the defenders are removed. The 8-dice battle cap is separate and does not limit stack size.
 
 ### 18.24 Do troops in the conflict region count for region control?
 
-They can claim the conflict region during the Command phase, but at the start of Combat they leave the map and join policy combat. They do not defend any other region, and they cannot hold ground while scoring the conflict. Troops in non-conflict regions are the ones that defend and contest ground.
+They can claim the conflict region during the Command phase, but at the start of Combat they leave the map for their owner's policy base. They do not defend any other region, and they cannot hold ground while scoring the conflict. Troops in non-conflict regions are the ones that defend and hold ground.
 
 ### 18.25 Can the defender retreat after seeing the dice?
 
-No. Retreat is chosen as part of your secret order, **before** battle spends are revealed. Once dice are rolled, the battle is resolved. The defender can retreat at that step, ceding their claim and preserving their own troops; remove the retreating defender's control marker. Hired neutral troops are removed rather than retreating. If another player's troops remain, the region stays contested rather than passing automatically to the attacker.
+No. Retreat is chosen as part of your secret order, **before** battle spends are revealed. Once dice are rolled, the battle is resolved. The defender can retreat at that step, ceding their claim and preserving their own troops; remove the retreating defender's control marker. Hired neutral troops are removed rather than retreating. If another player's troops remain, the region stays shared rather than passing automatically to the attacker.
 
 ### 18.26 What if both sides are wiped out?
 
-If no other player has troops there, the region becomes **uncontrolled**. Remove any control marker from it. Neither player controls the region, so it counts for no one at the end of the round. If other players still have troops there, do not remove any control marker. If exactly one bystander has troops and the marker belongs to that bystander, the bystander controls the region; if more than one bystander has troops, or the marker belongs to a wiped-out player, the region is contested. If no marker remains, the region is uncontrolled if only one player has troops there and contested if more than one does; a sole occupant may claim it normally in a later round.
+If both sides are wiped out, no one captures. Any existing control marker stays in place, unprotected. If there is no marker, the region is uncontrolled. A wiped-out controller keeps the marker and its benefits until an enemy claims or captures the region. A sole surviving occupant may claim an uncontrolled region normally in a later round.
 
 ### 18.27 What if both players reach the VP target in the same round?
 
@@ -2009,11 +2042,11 @@ Yes. The alliance token gives the alliance ability. You do not need the seat. Th
 
 ### 18.32 What happens to my seat ability if I lose the seat?
 
-You lose the ability immediately. The new controller gains it. If the seat is contested, neither player controls it, so neither gains the seat ability until the contest is resolved.
+You lose the ability immediately. The new controller gains it. If another player has troops in the seat but you still hold the marker, you keep the seat ability until someone takes the marker.
 
 ### 18.33 Can I fortify a region I do not control?
 
-No. You must control the region (marker, no enemy troops or neutral defenders) to fortify it. You cannot fortify a contested region.
+No. You must control the region (have a marker there) to fortify it. You may fortify a controlled region even if another player's troops are there; the fortification helps only you when you defend.
 
 ### 18.34 Can I fortify a region with no troops?
 
@@ -2021,7 +2054,7 @@ Yes, if you control it, but a fortification only matters when its owner has troo
 
 ### 18.35 Can I raid a region and then claim it?
 
-No. Raid is an alternative to taking control. If you won the hit comparison as the attacker and still have at least one of your own troops in the region, you either raid (steal 1 resource, any marker remains) or, if eligible, capture (remove the existing marker, place yours). You cannot do both in the same battle. You may raid even if the defender still has troops; in that case the region remains contested, with or without a marker. If only your own troops remain and no marker remains, the region is uncontrolled and you may claim it later. If a marker remains, the region is contested while your troops are there. You also cannot raid neutral defenders; they have no resource pool.
+No. Raid is an alternative to taking control. If you won the hit comparison as the attacker and still have at least one of your own troops in the region, you either raid (steal 1 resource, any marker remains) or, if eligible, capture (remove the existing marker, place yours). You cannot do both in the same battle. You may raid even if the defender still has troops; in that case the region stays shared. If only your own troops remain and no marker remains, the region is uncontrolled and you may claim it later. If a marker remains, its owner still controls the region. You also cannot raid neutral defenders; they have no resource pool.
 
 ### 18.36 Can I hire neutral troops if I control the faction seat?
 
@@ -2029,11 +2062,11 @@ No. Hire Neutral requires at least one of your own troops in the battle, **2 inf
 
 ### 18.37 What if a Battleground region has three or more players' troops?
 
-The attacker chooses one enemy with troops as the defender. **Exception:** if the region's controller (the player whose control marker is there, even if suppressed) did not choose Attack and has at least one own troop there, the controller must be the defender. The controller may instead choose Attack; if they do, they are the attacker, their control marker is suppressed while contested, and they choose an enemy defender. Other players' troops are bystanders and do not roll. After the battle, if the attacker wins and the defender has no troops, the attacker controls only if no other player has troops there and the attacker still has at least one of their own troops; otherwise the region remains contested.
+A region can involve at most **two players** (or two teams), so there is no three-player battle. If a third player's troops are there, the position is illegal; return the extra player's troops to supply before resolving anything. In a shared region, the attacker is the player who chose Attack; if both chose Attack, the player with the most troops attacks (ties: the controller defends if they are one of the two; otherwise first player in turn order). The other player is the defender. If the attacker wins and the defender has no troops, the attacker controls only if no other player has troops there and the attacker still has at least one of their own troops; otherwise the region stays shared or uncontrolled.
 
 ### 18.38 Can I fight a Battleground battle in the conflict region?
 
-No. The conflict region is **policy-only**. It never hosts a Battleground battle. Troops there leave the map at the start of Combat and join the policy conflict at 2 strength each; its control marker gives +1 policy strength. All Battleground battles happen in contested non-conflict regions during the Secret commitment.
+No. The conflict region is **policy-only**. It never hosts a Battleground battle. Troops there move to policy bases at the start of Combat; committed troops add 2 strength each, and its control marker gives +1 policy strength if the controller commits at least one troop. All Battleground battles happen only in attacked non-conflict regions during the Secret commitment.
 
 ### 18.39 What if no one has troops in the conflict region?
 
@@ -2041,7 +2074,7 @@ The policy combat still happens, but no player has a troop there, so every playe
 
 ### 18.40 Do I have to choose between Policy and Battleground for each troop?
 
-No. There is no split. A troop in the conflict region adds 2 policy strength; a troop in any other region is a Battleground troop. You decide by where you move the troop, not by a secret allocation.
+No. There is no split at the movement stage. A troop in the conflict region can be committed to the conflict zone for 2 policy strength; troops kept in the policy base and troops in any other region are Battleground or reserve troops. You decide by where you move the troop, then by how many you commit.
 
 ### 18.41 Can I send all my troops to the conflict region, or keep them all on the map?
 
@@ -2072,15 +2105,16 @@ Yes, if another player becomes the **unique dominant player** in that bloc and a
    - Acquired cards join your revealed hand, resolve their Reveal effect immediately, and stay for combat.
 3. **Secret commitment**
    - Once per round, after all Command turns.
-   - Every contested non-conflict region fights.
    - Secretly choose a Battleground order: attack a region (with an optional final march) or hold.
-   - Reveal all orders and battle spends simultaneously.
-   - Resolve every contested non-conflict region. The conflict region is policy-only.
+   - Secretly record your conflict commitment: how many conflict-region troops move to the conflict zone, and how many stay in the policy base.
+   - Reveal all orders, commitments, and battle spends simultaneously.
+   - Resolve battles only in attacked regions. A shared region with no Attack order does not fight.
 4. **Combat**
-   - Policy combat only. Troops in the conflict region add 2 strength each, then return to supply.
+   - Policy combat only. Conflict-region troops move to policy bases; committed troops add 2 strength each.
    - Base game conflict with the remaining revealed hand.
-   - You need at least one troop in the conflict region to have strength and score the conflict.
-   - Controller of the conflict region gets +1 strength.
+   - You need at least one committed troop to have strength and score the conflict.
+   - Controller of the conflict region gets +1 strength if they committed at least one troop.
+   - After combat, base troops survive; only the highest committed count keeps its committed troops. Survivors return to the conflict region.
    - Discard the revealed hand at the end of the phase.
 5. **End of round**
    - Army upkeep: pay 1 Spice or remove 1 troop per set of 3 troops over support (3 per home base or controlled captured base, including faction seats).
@@ -2093,7 +2127,7 @@ Yes, if another player becomes the **unique dominant player** in that bloc and a
 
 ### 19.2 Battle checklist
 
-1. Determine attacker and defender in each contested non-conflict region (after the secret commitment reveal).
+1. Determine attacker and defender in each **attacked** non-conflict region (after the secret commitment reveal). A shared region with no Attack order does not fight.
 2. Defender may retreat (not neutral defenders; see 9.10 for the Habbanya Ridge exception).
 3. Each side **may** discard 1 card from its revealed hand (printed combat strength = dice, max 3).
 4. Each side may use 1 Combat Intrigue (1 die or cancel 1 hit).
@@ -2105,12 +2139,12 @@ Yes, if another player becomes the **unique dominant player** in that bloc and a
 10. Resolve rerolls first (attacker, then defender; each die only once), then cancel shields, then apply hit cancellation (Water, Combat Intrigue, Countess Ariana, Emperor alliance).
 11. Compare hits; loser loses difference (min 1); winner loses 1.
 12. Defender wins ties.
-13. If both sides have 0 troops and no other player has troops there, the region becomes uncontrolled; remove any control marker.
-14. If the defender has 0 troops, the attacker captures the region if the attacker still has at least one of their own troops and no other player has troops there: remove any existing control marker and place the attacker's. Instead of capturing, the attacker may raid a player defender if the attacker still has at least one own troop: steal 1 resource of the attacker's choice from among those the defender has and leave any existing control marker in place. Neutral defenders cannot be raided.
-15. If the attacker has 0 troops, the defender retains or captures the region if the defender still has at least one of their own troops and no other player has troops there: remove any existing control marker, then place or keep the defender's control marker. If the defender is neutral, remove any existing control marker and place none; the region remains neutral with its surviving defenders.
-16. Otherwise, the region is contested if opposing troops or another player's marker remain. If only one player has troops and their own marker remains, they control it. If no marker remains and only one player has troops, it is uncontrolled and that player may claim it later; if no marker remains and more than one player has troops, it is contested. If the attacker won the hit comparison but did not capture and still has at least one own troop, they may raid a player defender instead: steal 1 resource of the attacker's choice from among those the defender has and leave any existing control marker. Neutral defenders cannot be raided.
+13. If both sides have 0 troops, no one captures. Any existing control marker stays in place, unprotected. If there is no marker, the region is uncontrolled.
+14. If the defender has 0 troops, the attacker captures the region if the attacker still has at least one of their own troops, no other player has troops there, and no neutral defenders remain: remove any existing control marker and place the attacker's. Instead of capturing, the attacker may raid a player defender if the attacker still has at least one own troop: steal 1 resource of the attacker's choice from among those the defender has and leave any existing control marker in place. Neutral defenders cannot be raided.
+15. If the attacker has 0 troops, the defender retains or captures the region if the defender still has at least one of their own troops and no other player has troops there: remove any existing control marker, then place or keep the defender's control marker. If the defender is neutral, place no marker; the region remains neutral with its surviving defenders.
+16. Otherwise, both sides still have troops. The region stays **shared**; control does not change. If the attacker won the hit comparison but did not capture and still has at least one own troop, they may raid a player defender instead: steal 1 resource of the attacker's choice from among those the defender has and leave any existing control marker. Neutral defenders cannot be raided.
 
-**Neutral defenders:** they defend with their remaining troops and terrain. They use no cards, Combat Intrigue, leaders, or resources, never retreat, and in a **faction seat** stand down if the token holder enters the seat, or if the token holder has an own troop there at commitment in the conflict region and held the token at the start of the round. If they stand down and another player has troops there, the region is contested between players. Neutral outposts have no faction and never stand down.
+**Neutral defenders:** they defend with their remaining troops and terrain. They use no cards, Combat Intrigue, leaders, or resources, never retreat, and in a **faction seat** stand down if the token holder enters the seat, or if the token holder has an own troop there at commitment in the conflict region and held the token at the start of the round. If they stand down and another player has troops there, the region is shared between players. Neutral outposts have no faction and never stand down.
 
 ### 19.3 Dice chart
 
@@ -2150,7 +2184,8 @@ You may use only **one** of the three battle resource spends (Spice, Water, or S
 
 **Seat:** counts as a controlled faction region and gives +1 cap in that faction (max 4).  
 **Dominance:** most controlled faction regions in the bloc; ties = no one.  
-**Contested:** counts for nothing.  
+**Presence:** troops without a marker give no income, dominance, influence cap, seat ability, or alliance credit.  
+**Uncontrolled:** counts for no one.  
 **Alliance token:** 1 VP while held; a holder keeps it unless another player becomes the unique dominant claimant and also meets the influence and minimum-region requirements. An unheld token goes to the unique dominant player who meets those requirements.
 
 ### 19.6 VP checklist
@@ -2191,22 +2226,47 @@ Region special text overrides the general rules. These rulings cover the special
 - **Terrain restatements.** Some specials repeat the terrain bonus already in the `Def` column (ridge cover, pass, sink, sietch, craggy, fortress). Do not add it twice; `Def` is the final defense bonus.
 - **Sardaukar Barracks.** The Barracks special applies to **all** your defending dice in a battle there. It is a region special, not the optional Sardaukar keyword in section 15.3, which affects one die (two with the Emperor alliance). The two are separate abilities.
 - **Fremen support.** A player has "Fremen support" if they control Sietch Tabr or hold the Fremen alliance token. An attacker without Fremen support loses 1 die in Cielago North, Cielago South, and Meridian. The Great Flat's end-of-round hazard also spares a player with Fremen support.
-- **Battle control.** If a battle special says "while you control this region," the defender counts as controlling it for that battle even though the control marker is suppressed, provided they controlled it when the battle began. This does not make the region count for income, influence, dominance, or seat abilities during the contest.
+- **Control and presence.** A region is controlled by the player whose control marker is there. Presence (troops without a marker) gives no income, influence, dominance, seat ability, or conflict bonus. Enemy troops do not remove or suppress a marker. A region can involve at most two players: its controller (if any) and at most one other player. A third player cannot enter. See section 4.
 - **Local recruitment.** Carthag and Corrino Garrison recruit at the named region at the start of the round; the Imperial Basin recruits at your home base. These are deliberate local levies; they do not change the general pipeline for other troop gains. If the local region is at its stack limit, the recruited troop is lost.
 - **Special deployment.** While you control **Imperial Depot**, it counts as a captured base for supply and deployment, and you place 1 additional troop there when you deploy to it. While you control **Guild Waystation**, it counts as a captured base for supply, and you may deploy to it from any controlled base for 1 Solari per troop. **Shipping Lanes** is not a supply base. A region that "counts as a captured base for supply" counts for army support and deployment while controlled, but it does not grant the printed home base bonus. Regions that count as a captured base for supply (supply outposts, Imperial Depot, Guild Waystation) do not place neutral defenders; claim them normally unless another rule does. An unused home base is different: it is a neutral outpost with 2 neutral defenders, and it becomes a supply base only after capture.
 - **Forward orbital deployment.** While you control **Shipping Lanes**, your orbital deployments cost 1 Spice per troop (minimum 1). **Heighliner Landing** reduces orbital deployment to 1 Spice per troop when it is the conflict region; this applies to any player deploying there. The Spaceport's discount also applies. These discounts do not reduce the cost below 1 Spice per troop. Orbital deployment into a deep desert conflict region also pays the normal deep desert entry Water cost; the Spice cost is separate.
 - **Retreat and control.** A retreating defender cedes the region: remove that defender's control marker. If no other player's troops remain and the attacker still has at least one own troop there, the attacker may claim the vacated region for free. Habbanya Ridge changes only the destination rules, not this control result.
-- **Habbanya Ridge.** On the 37-hex map it is a smuggler water cache: it produces 1 Water and has no water cost. On the 19- and 61-hex maps it is a spice ridge with water cost 1. On every map it is a legal retreat destination even if contested, as long as you have at least one of your own troops there. Normal retreat timing and stack limits apply.
+- **Habbanya Ridge.** On the 37-hex map it is a smuggler water cache: it produces 1 Water and has no water cost. On the 19- and 61-hex maps it is a spice ridge with water cost 1. On every map it is a legal retreat destination even if another player's troops are there, as long as you have at least one of your own troops there. Normal retreat timing and stack limits apply.
 - **The Emperor's Road.** A march whose path includes The Emperor's Road may move one additional hex, even on a map with normal 1-hex marches. No control of the road is required. The extra hex must continue along a legal connected path, cannot pass through enemy troops or neutral defenders, and cannot exceed the destination's stack limit. On the 61-hex map this can make a 3-hex march.
-- **Arrakeen Outskirts.** Its free march applies when a card or special effect places troops there; a normal march does not trigger it. It is an additional free march and does not use the round's normal free march. It follows normal movement restrictions and cannot move troops out of a contested region by this free march.
+- **Arrakeen Outskirts.** Its free march applies when a card or special effect places troops there; a normal march does not trigger it. It is an additional free march and does not use the round's normal free march. It follows normal movement restrictions and cannot move troops out of a region containing another player's troops by this free march.
 - **The Great Flat hazard.** Resolve it in Phase 5 (End of round) after desert water and before influence caps. Each player with troops there rolls separately; a player with Fremen support or who spends 1 Water ignores the result. The hazard can remove the last troop from the region.
 - **Worm risk.** Worm risk is a scenario tag. The core worm track (section 15.4) uses only deep desert hexes and does not require a check in named regions. If a War Event or scenario calls for a worm risk check, roll 1d6: the worm attacks on a result less than or equal to the rating (risk 1 on a 1; risk 2 on a 1–2).
-- **Troop movement specials.** Effects that move troops between controlled bases (Spaceport seat, Navigator's Keep, and the Guild alliance's Heighliner ability) are used during the Command phase and cost 1 military action point. They do not count as a march. They cannot move troops out of a contested region by special movement; sending troops to the conflict region is not movement and does not unlock a region.
+- **Troop movement specials.** Effects that move troops between controlled bases (Spaceport seat, Navigator's Keep, and the Guild alliance's Heighliner ability) are used during the Command phase and cost 1 military action point. They do not count as a march. They cannot move troops out of a region containing another player's troops by special movement; sending troops to the conflict region is not movement and does not unlock a region.
 - **Arrakeen.** Its +1 combat strength applies in **policy combat** only, and only when Arrakeen is the conflict region. It stacks with the +1 for controlling the conflict region.
 
 ### 20.2 Conflict region mapping
 
-When a conflict card names a location, place the region flag there. If the name is not on your map, use the closest match below, then the nearest thematic region, then Arrakeen.
+Every core conflict card has a designed region on all three maps. The region's bloc, terrain, income, defense, water cost, and special rules apply to that round's conflict. Use the card table first; use the location table only for an expansion card that names a place not in the card table.
+
+| Conflict card | Region | Bloc |
+|---|---|---|
+| Skirmish IIII | **Shield Wall** (`shield_wall`) | Neutral |
+| Skirmish III | **Heighliner Landing** (`heighliner_landing`) | Spacing Guild |
+| Skirmish II | **Tuek's Sietch** (`tueks_sietch`) | Fremen |
+| Skirmish I | **Funeral Plain** (`funeral_plain`) | Bene Gesserit |
+| Desert Power | **Cielago North** (`cielago_north`) | Fremen |
+| Raid Stockpiles | **Arrakeen Outskirts** (`arrakeen_outskirts`) | Emperor |
+| Cloak and Dagger | **Sihaya Ridge** (`sihaya_ridge`) | Bene Gesserit |
+| Machinations | **Chapter House** (`chapter_house`) | Bene Gesserit |
+| Sort Through the Chaos | **The Sink** (`the_sink`) | Neutral |
+| Terrible Purpose | **Cielago North** (`cielago_north`) | Fremen |
+| Guild Bank Raid | **Guild Bank** (`guild_bank`) | Spacing Guild |
+| Siege of Arrakeen | **Arrakeen** (`arrakeen`) | Neutral |
+| Siege of Carthag | **Carthag** (`carthag`) | Emperor |
+| Secure Imperial Basin | **Imperial Basin** (`imperial_basin`) | Emperor |
+| Battle for Imperial Basin | **Imperial Basin** (`imperial_basin`) | Emperor |
+| Grand Vision | **Arrakeen** (`arrakeen`) | Neutral |
+| Battle for Carthag | **Carthag** (`carthag`) | Emperor |
+| Battle for Arrakeen | **Arrakeen** (`arrakeen`) | Neutral |
+
+If a conflict region belongs to a faction bloc, any reward that lets the winner choose a faction is locked to that bloc's faction. Neutral conflicts keep a free choice.
+
+**Expansion cards.** If a card names a location not in the card table, use this location mapping, then the nearest thematic region.
 
 | Conflict card location | Region id |
 |---|---|
@@ -2225,7 +2285,7 @@ When a conflict card names a location, place the region flag there. If the name 
 | Wind Pass | `wind_pass` |
 | The Sink | `the_sink` |
 
-The 19- and 61-hex maps use the same mapping where the region exists. If a region does not exist on that map, use the nearest equivalent or Arrakeen. On the 19-hex map, use **Cielago North** for both **Cielago South** and **The Great Flat**.
+The 19-, 37-, and 61-hex maps use the card assignments above. Optional shape maps use the location table; if a card has no matching region there, use the nearest thematic region, then Arrakeen. On the 19-hex map, use **Cielago North** for both **Cielago South** and **The Great Flat** if an expansion card names them.
 
 ### 20.3 19-hex Tight map (2 players)
 
@@ -2301,7 +2361,7 @@ The 19- and 61-hex maps use the same mapping where the region exists. If a regio
 |---|---|
 | **Arrakeen** | The Imperial capital. The player controlling Arrakeen gets +1 combat strength in policy combat when Arrakeen is the conflict region. |
 | **Shield Wall** | Defender rolls +2 dice. Attacker may spend 2 Spice to ignore the bonus for one battle. |
-| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
+| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if another player's troops are there, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
 | **Wind Pass** | Chokepoint: no orbital deployment into or out of Wind Pass; defender +1 die. |
 | **The Sink** | Exposed depression: defender -1 die (minimum 0). |
 
@@ -2412,7 +2472,7 @@ Deep desert hexes are summarized at the end of this map. The exact adjacency for
 |---|---|
 | **Arrakeen** | The Imperial capital. The player controlling Arrakeen gets +1 combat strength in policy combat when Arrakeen is the conflict region. |
 | **Shield Wall** | Defender rolls +2 dice. Attacker may spend 2 Spice to ignore this bonus for one battle. |
-| **Habbanya Ridge** | Smuggler water cache: produces 1 Water and has no water cost. Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
+| **Habbanya Ridge** | Smuggler water cache: produces 1 Water and has no water cost. Smuggler routes: you may retreat into this region even if another player's troops are there, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
 | **Wind Pass** | Chokepoint: troops cannot use orbital deployment into or out of Wind Pass; defender +1 die. |
 | **Cielago Depression** | Deep desert depression: worm risk 2. |
 | **The Minor Erg** | Erg: open sand, no cover. |
@@ -2556,7 +2616,7 @@ Deep desert hexes are summarized at the end of this map. The exact adjacency for
 |---|---|
 | **Arrakeen** | The Imperial capital. The player controlling Arrakeen gets +1 combat strength in policy combat when Arrakeen is the conflict region. |
 | **Shield Wall** | Defender rolls +2 dice. Attacker may spend 2 Spice to ignore the bonus for one battle. |
-| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
+| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if another player's troops are there, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
 | **Cielago Depression** | Deep desert depression: worm risk 2. |
 | **The Sink** | Exposed depression: defender -1 die (minimum 0). |
 | **Wind Pass** | Chokepoint: no orbital deployment into or out of Wind Pass; defender +1 die. |
@@ -2689,7 +2749,7 @@ The expansion is built on four principles:
 
 - **The base game stays in charge.** The policy board is still the main engine. The map feeds it, taxes it, and sometimes denies it.
 - **Territory is a means, not a score.** In the core game, ordinary regions do not give VP directly. They give influence capacity, troop access, and conflict bonuses. Only Arrakeen and the most-faction-seats bonus are control-based VP (campaign mode is the optional exception). This keeps the game from becoming a map-painting contest.
-- **Every battle is a trade.** Troops sent to the conflict region score the conflict but leave the map. Troops held on the Battleground defend the ground but score no conflict. The Secret commitment makes that trade explicit.
+- **Every battle is a trade.** Troops sent to the conflict region score the conflict but leave the map. Troops held on the Battleground defend the ground but score no conflict. The Secret commitment makes that trade explicit: you choose where to attack, and how many conflict-region troops to commit.
 - **No player elimination.** Losing a battle should hurt, not end the game. Rebuilding is part of the strategy.
 
 The design borrows ideas from:
@@ -2710,7 +2770,7 @@ The goal is not to copy those games. It is to use their lessons to make Dune: Im
 - 19-hex tight map for 2 players.
 - 61-hex epic map for 5–6 players.
 - Troop pipeline: home base → captured base → conflict region → policy combat.
-- Secret commitment: simultaneous hidden Battleground orders; the conflict region is policy-only.
+- Secret commitment: simultaneous hidden Battleground orders; battles are attack-only; the conflict region feeds policy combat through policy bases.
 - Dice combat with Imperium cards, intrigue, leaders, terrain, and resources.
 - Influence cap, dominance, faction seats, and alliance tokens.
 - Region income, army support, desert water, and blockades.
@@ -2770,7 +2830,7 @@ Both checks must print `ISSUES: 0`.
 
 - Keep the base game's policy board, deck-building, worker placement, influence tracks, and conflict deck as the engine.
 - Troops are recruited at home bases; do not restore the base game's free Combat-space deployment.
-- A troop in the conflict region adds policy strength; a troop in any other region fights on the Battleground. Do not let one troop do both.
+- A troop in the conflict region can be committed for policy strength; a troop in any other region fights on the Battleground. Do not let one troop do both.
 - Control still requires an own troop and the absence of enemy troops and neutral defenders.
 - Influence caps and alliances still depend on controlled faction regions.
 - Update every affected section, FAQ entry, quick-reference row, and optional-module rule when changing a number or timing rule.
@@ -2788,11 +2848,11 @@ If you are about to play your first game, do this:
 4. Reveal the first conflict and place the flag.
 5. Play the normal policy board.
 6. In the Command phase, move troops from your home base toward the conflict region and other regions.
-7. After Command, secretly choose your Battleground orders, reveal together, and fight every contested non-conflict region.
-8. In Combat, send troops in the conflict region to policy combat at 2 strength each and resolve the conflict.
+7. After Command, secretly choose your Battleground order and conflict commitment, reveal together, and fight only the regions you attacked.
+8. In Combat, move conflict-region troops to policy bases, commit to the conflict zone, resolve the conflict, then return survivors.
 9. Check influence caps and alliances at the end of the round.
 10. Do not use optional modules until game 2.
 
 If you only remember one rule, remember this:
 
-> **A troop in the conflict region must choose: win the conflict, or hold the ground. It cannot do both.**
+> **A troop in the conflict region chooses how much to commit: win the conflict, or preserve troops in the base. Committed troops survive only for the highest committer; base troops always survive.**

@@ -15,22 +15,47 @@ Region special text overrides the general rules. These rulings cover the special
 - **Terrain restatements.** Some specials repeat the terrain bonus already in the `Def` column (ridge cover, pass, sink, sietch, craggy, fortress). Do not add it twice; `Def` is the final defense bonus.
 - **Sardaukar Barracks.** The Barracks special applies to **all** your defending dice in a battle there. It is a region special, not the optional Sardaukar keyword in section 15.3, which affects one die (two with the Emperor alliance). The two are separate abilities.
 - **Fremen support.** A player has "Fremen support" if they control Sietch Tabr or hold the Fremen alliance token. An attacker without Fremen support loses 1 die in Cielago North, Cielago South, and Meridian. The Great Flat's end-of-round hazard also spares a player with Fremen support.
-- **Battle control.** If a battle special says "while you control this region," the defender counts as controlling it for that battle even though the control marker is suppressed, provided they controlled it when the battle began. This does not make the region count for income, influence, dominance, or seat abilities during the contest.
+- **Control and presence.** A region is controlled by the player whose control marker is there. Presence (troops without a marker) gives no income, influence, dominance, seat ability, or conflict bonus. Enemy troops do not remove or suppress a marker. A region can involve at most two players: its controller (if any) and at most one other player. A third player cannot enter. See section 4.
 - **Local recruitment.** Carthag and Corrino Garrison recruit at the named region at the start of the round; the Imperial Basin recruits at your home base. These are deliberate local levies; they do not change the general pipeline for other troop gains. If the local region is at its stack limit, the recruited troop is lost.
 - **Special deployment.** While you control **Imperial Depot**, it counts as a captured base for supply and deployment, and you place 1 additional troop there when you deploy to it. While you control **Guild Waystation**, it counts as a captured base for supply, and you may deploy to it from any controlled base for 1 Solari per troop. **Shipping Lanes** is not a supply base. A region that "counts as a captured base for supply" counts for army support and deployment while controlled, but it does not grant the printed home base bonus. Regions that count as a captured base for supply (supply outposts, Imperial Depot, Guild Waystation) do not place neutral defenders; claim them normally unless another rule does. An unused home base is different: it is a neutral outpost with 2 neutral defenders, and it becomes a supply base only after capture.
 - **Forward orbital deployment.** While you control **Shipping Lanes**, your orbital deployments cost 1 Spice per troop (minimum 1). **Heighliner Landing** reduces orbital deployment to 1 Spice per troop when it is the conflict region; this applies to any player deploying there. The Spaceport's discount also applies. These discounts do not reduce the cost below 1 Spice per troop. Orbital deployment into a deep desert conflict region also pays the normal deep desert entry Water cost; the Spice cost is separate.
 - **Retreat and control.** A retreating defender cedes the region: remove that defender's control marker. If no other player's troops remain and the attacker still has at least one own troop there, the attacker may claim the vacated region for free. Habbanya Ridge changes only the destination rules, not this control result.
-- **Habbanya Ridge.** On the 37-hex map it is a smuggler water cache: it produces 1 Water and has no water cost. On the 19- and 61-hex maps it is a spice ridge with water cost 1. On every map it is a legal retreat destination even if contested, as long as you have at least one of your own troops there. Normal retreat timing and stack limits apply.
+- **Habbanya Ridge.** On the 37-hex map it is a smuggler water cache: it produces 1 Water and has no water cost. On the 19- and 61-hex maps it is a spice ridge with water cost 1. On every map it is a legal retreat destination even if another player's troops are there, as long as you have at least one of your own troops there. Normal retreat timing and stack limits apply.
 - **The Emperor's Road.** A march whose path includes The Emperor's Road may move one additional hex, even on a map with normal 1-hex marches. No control of the road is required. The extra hex must continue along a legal connected path, cannot pass through enemy troops or neutral defenders, and cannot exceed the destination's stack limit. On the 61-hex map this can make a 3-hex march.
-- **Arrakeen Outskirts.** Its free march applies when a card or special effect places troops there; a normal march does not trigger it. It is an additional free march and does not use the round's normal free march. It follows normal movement restrictions and cannot move troops out of a contested region by this free march.
+- **Arrakeen Outskirts.** Its free march applies when a card or special effect places troops there; a normal march does not trigger it. It is an additional free march and does not use the round's normal free march. It follows normal movement restrictions and cannot move troops out of a region containing another player's troops by this free march.
 - **The Great Flat hazard.** Resolve it in Phase 5 (End of round) after desert water and before influence caps. Each player with troops there rolls separately; a player with Fremen support or who spends 1 Water ignores the result. The hazard can remove the last troop from the region.
 - **Worm risk.** Worm risk is a scenario tag. The core worm track (section 15.4) uses only deep desert hexes and does not require a check in named regions. If a War Event or scenario calls for a worm risk check, roll 1d6: the worm attacks on a result less than or equal to the rating (risk 1 on a 1; risk 2 on a 1–2).
-- **Troop movement specials.** Effects that move troops between controlled bases (Spaceport seat, Navigator's Keep, and the Guild alliance's Heighliner ability) are used during the Command phase and cost 1 military action point. They do not count as a march. They cannot move troops out of a contested region by special movement; sending troops to the conflict region is not movement and does not unlock a region.
+- **Troop movement specials.** Effects that move troops between controlled bases (Spaceport seat, Navigator's Keep, and the Guild alliance's Heighliner ability) are used during the Command phase and cost 1 military action point. They do not count as a march. They cannot move troops out of a region containing another player's troops by special movement; sending troops to the conflict region is not movement and does not unlock a region.
 - **Arrakeen.** Its +1 combat strength applies in **policy combat** only, and only when Arrakeen is the conflict region. It stacks with the +1 for controlling the conflict region.
 
 ### 20.2 Conflict region mapping
 
-When a conflict card names a location, place the region flag there. If the name is not on your map, use the closest match below, then the nearest thematic region, then Arrakeen.
+Every core conflict card has a designed region on all three maps. The region's bloc, terrain, income, defense, water cost, and special rules apply to that round's conflict. Use the card table first; use the location table only for an expansion card that names a place not in the card table.
+
+| Conflict card | Region | Bloc |
+|---|---|---|
+| Skirmish IIII | **Shield Wall** (`shield_wall`) | Neutral |
+| Skirmish III | **Heighliner Landing** (`heighliner_landing`) | Spacing Guild |
+| Skirmish II | **Tuek's Sietch** (`tueks_sietch`) | Fremen |
+| Skirmish I | **Funeral Plain** (`funeral_plain`) | Bene Gesserit |
+| Desert Power | **Cielago North** (`cielago_north`) | Fremen |
+| Raid Stockpiles | **Arrakeen Outskirts** (`arrakeen_outskirts`) | Emperor |
+| Cloak and Dagger | **Sihaya Ridge** (`sihaya_ridge`) | Bene Gesserit |
+| Machinations | **Chapter House** (`chapter_house`) | Bene Gesserit |
+| Sort Through the Chaos | **The Sink** (`the_sink`) | Neutral |
+| Terrible Purpose | **Cielago North** (`cielago_north`) | Fremen |
+| Guild Bank Raid | **Guild Bank** (`guild_bank`) | Spacing Guild |
+| Siege of Arrakeen | **Arrakeen** (`arrakeen`) | Neutral |
+| Siege of Carthag | **Carthag** (`carthag`) | Emperor |
+| Secure Imperial Basin | **Imperial Basin** (`imperial_basin`) | Emperor |
+| Battle for Imperial Basin | **Imperial Basin** (`imperial_basin`) | Emperor |
+| Grand Vision | **Arrakeen** (`arrakeen`) | Neutral |
+| Battle for Carthag | **Carthag** (`carthag`) | Emperor |
+| Battle for Arrakeen | **Arrakeen** (`arrakeen`) | Neutral |
+
+If a conflict region belongs to a faction bloc, any reward that lets the winner choose a faction is locked to that bloc's faction. Neutral conflicts keep a free choice.
+
+**Expansion cards.** If a card names a location not in the card table, use this location mapping, then the nearest thematic region.
 
 | Conflict card location | Region id |
 |---|---|
@@ -49,7 +74,7 @@ When a conflict card names a location, place the region flag there. If the name 
 | Wind Pass | `wind_pass` |
 | The Sink | `the_sink` |
 
-The 19- and 61-hex maps use the same mapping where the region exists. If a region does not exist on that map, use the nearest equivalent or Arrakeen. On the 19-hex map, use **Cielago North** for both **Cielago South** and **The Great Flat**.
+The 19-, 37-, and 61-hex maps use the card assignments above. Optional shape maps use the location table; if a card has no matching region there, use the nearest thematic region, then Arrakeen. On the 19-hex map, use **Cielago North** for both **Cielago South** and **The Great Flat** if an expansion card names them.
 
 ### 20.3 19-hex Tight map (2 players)
 
@@ -125,7 +150,7 @@ The 19- and 61-hex maps use the same mapping where the region exists. If a regio
 |---|---|
 | **Arrakeen** | The Imperial capital. The player controlling Arrakeen gets +1 combat strength in policy combat when Arrakeen is the conflict region. |
 | **Shield Wall** | Defender rolls +2 dice. Attacker may spend 2 Spice to ignore the bonus for one battle. |
-| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
+| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if another player's troops are there, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
 | **Wind Pass** | Chokepoint: no orbital deployment into or out of Wind Pass; defender +1 die. |
 | **The Sink** | Exposed depression: defender -1 die (minimum 0). |
 
@@ -236,7 +261,7 @@ Deep desert hexes are summarized at the end of this map. The exact adjacency for
 |---|---|
 | **Arrakeen** | The Imperial capital. The player controlling Arrakeen gets +1 combat strength in policy combat when Arrakeen is the conflict region. |
 | **Shield Wall** | Defender rolls +2 dice. Attacker may spend 2 Spice to ignore this bonus for one battle. |
-| **Habbanya Ridge** | Smuggler water cache: produces 1 Water and has no water cost. Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
+| **Habbanya Ridge** | Smuggler water cache: produces 1 Water and has no water cost. Smuggler routes: you may retreat into this region even if another player's troops are there, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
 | **Wind Pass** | Chokepoint: troops cannot use orbital deployment into or out of Wind Pass; defender +1 die. |
 | **Cielago Depression** | Deep desert depression: worm risk 2. |
 | **The Minor Erg** | Erg: open sand, no cover. |
@@ -380,7 +405,7 @@ Deep desert hexes are summarized at the end of this map. The exact adjacency for
 |---|---|
 | **Arrakeen** | The Imperial capital. The player controlling Arrakeen gets +1 combat strength in policy combat when Arrakeen is the conflict region. |
 | **Shield Wall** | Defender rolls +2 dice. Attacker may spend 2 Spice to ignore the bonus for one battle. |
-| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if it is contested, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
+| **Habbanya Ridge** | Smuggler routes: you may retreat into this region even if another player's troops are there, as long as you have at least one of your own troops there. The retreating troops must fit the stack limit. |
 | **Cielago Depression** | Deep desert depression: worm risk 2. |
 | **The Sink** | Exposed depression: defender -1 die (minimum 0). |
 | **Wind Pass** | Chokepoint: no orbital deployment into or out of Wind Pass; defender +1 die. |

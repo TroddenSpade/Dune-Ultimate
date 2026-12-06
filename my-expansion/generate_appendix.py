@@ -222,10 +222,10 @@ def main():
         "The Great Flat's end-of-round hazard also spares a player with Fremen support."
     )
     out.append(
-        "- **Battle control.** If a battle special says \"while you control this region,\" the defender counts as "
-        "controlling it for that battle even though the control marker is suppressed, provided they controlled it when "
-        "the battle began. This does not make the region count for income, influence, dominance, or seat abilities "
-        "during the contest."
+        "- **Control and presence.** A region is controlled by the player whose control marker is there. Presence "
+        "(troops without a marker) gives no income, influence, dominance, seat ability, or conflict bonus. Enemy "
+        "troops do not remove or suppress a marker. A region can involve at most two players: its controller (if any) "
+        "and at most one other player. A third player cannot enter. See section 4."
     )
     out.append(
         "- **Local recruitment.** Carthag and Corrino Garrison recruit at the named region at the start of the round; "
@@ -257,8 +257,8 @@ def main():
     out.append(
         "- **Habbanya Ridge.** On the 37-hex map it is a smuggler water cache: it produces 1 Water and has no water "
         "cost. On the 19- and 61-hex maps it is a spice ridge with water cost 1. On every map it is a legal retreat "
-        "destination even if contested, as long as you have at least one of your own troops there. Normal retreat "
-        "timing and stack limits apply."
+        "destination even if another player's troops are there, as long as you have at least one of your own troops "
+        "there. Normal retreat timing and stack limits apply."
     )
     out.append(
         "- **The Emperor's Road.** A march whose path includes The Emperor's Road may move one additional hex, even "
@@ -269,7 +269,8 @@ def main():
     out.append(
         "- **Arrakeen Outskirts.** Its free march applies when a card or special effect places troops there; a normal "
         "march does not trigger it. It is an additional free march and does not use the round's normal free march. It "
-        "follows normal movement restrictions and cannot move troops out of a contested region by this free march."
+        "follows normal movement restrictions and cannot move troops out of a region containing another player's troops "
+        "by this free march."
     )
     out.append(
         "- **The Great Flat hazard.** Resolve it in Phase 5 (End of round) after desert water and before influence caps. Each player "
@@ -284,8 +285,9 @@ def main():
     out.append(
         "- **Troop movement specials.** Effects that move troops between controlled bases (Spaceport seat, "
         "Navigator's Keep, and the Guild alliance's Heighliner ability) are used during the Command phase and cost 1 "
-        "military action point. They do not count as a march. They cannot move troops out of a contested region by "
-        "special movement; sending troops to the conflict region is not movement and does not unlock a region."
+        "military action point. They do not count as a march. They cannot move troops out of a region containing "
+        "another player's troops by special movement; sending troops to the conflict region is not movement and does "
+        "not unlock a region."
     )
     out.append(
         "- **Arrakeen.** Its +1 combat strength applies in **policy combat** only, and only when Arrakeen is the "
@@ -295,9 +297,34 @@ def main():
     out.append("### 20.2 Conflict region mapping")
     out.append("")
     out.append(
-        "When a conflict card names a location, place the region flag there. If the name is not on your map, "
-        "use the closest match below, then the nearest thematic region, then Arrakeen."
+        "Every core conflict card has a designed region on all three maps. The region's bloc, terrain, income, "
+        "defense, water cost, and special rules apply to that round's conflict. Use the card table first; use the "
+        "location table only for an expansion card that names a place not in the card table."
     )
+    out.append("")
+    out.append("| Conflict card | Region | Bloc |")
+    out.append("|---|---|---|")
+    cards = DOCS["37"].get("conflict_region_mapping", {}).get("cards", {})
+    regions = {r["id"]: r for r in DOCS["37"]["regions"]}
+    bloc_labels = {
+        "emperor": "Emperor",
+        "guild": "Spacing Guild",
+        "fremen": "Fremen",
+        "bene_gesserit": "Bene Gesserit",
+        None: "Neutral",
+    }
+    for card, rid in cards.items():
+        r = regions.get(rid)
+        if not r:
+            continue
+        out.append(f"| {esc(card)} | **{esc(r['name'])}** (`{rid}`) | {bloc_labels.get(r.get('bloc'), 'Neutral')} |")
+    out.append("")
+    out.append(
+        "If a conflict region belongs to a faction bloc, any reward that lets the winner choose a faction is locked "
+        "to that bloc's faction. Neutral conflicts keep a free choice."
+    )
+    out.append("")
+    out.append("**Expansion cards.** If a card names a location not in the card table, use this location mapping, then the nearest thematic region.")
     out.append("")
     out.append("| Conflict card location | Region id |")
     out.append("|---|---|")
@@ -305,7 +332,7 @@ def main():
     for name, rid in mapping.items():
         out.append(f"| {esc(name)} | `{rid}` |")
     out.append("")
-    out.append("The 19- and 61-hex maps use the same mapping where the region exists. If a region does not exist on that map, use the nearest equivalent or Arrakeen. On the 19-hex map, use **Cielago North** for both **Cielago South** and **The Great Flat**.")
+    out.append("The 19-, 37-, and 61-hex maps use the card assignments above. Optional shape maps use the location table; if a card has no matching region there, use the nearest thematic region, then Arrakeen. On the 19-hex map, use **Cielago North** for both **Cielago South** and **The Great Flat** if an expansion card names them.")
     out.append("")
 
     for num, key, title in [

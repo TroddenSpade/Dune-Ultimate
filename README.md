@@ -102,8 +102,9 @@ rules live in `engine-ultimate.js` (an overlay on the base engine via
 `window.Game.hooks`). A round runs Start → Command → Secret commitment → Combat →
 End: you use agents, then spend **military actions** to march, deploy, orbital
 drop, claim, and fortify; after everyone passes, the **Secret commitment**
-resolves a battle in every contested non-conflict region, and the **Combat**
-phase sends troops from the conflict region to the normal policy conflict.
+resolves battles only in regions a player chose to **Attack**, and the
+**Combat** phase moves conflict-region troops to policy bases, commits troops to
+the normal policy conflict, then returns survivors.
 
 The expansion ships **15 selectable map shapes** with balance measurements
 (`my-expansion/maps/balance_results.csv`), from the 12-hex *Dumbbell* to the

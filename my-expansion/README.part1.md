@@ -15,7 +15,7 @@ Dune: Ultimate is not a replacement for Dune: Imperium. It is a military layer w
 - **The policy board remains the engine.** You still use agents, cards, influence, intrigue, and the Imperium row exactly as before.
 - **The map is the military theater.** Troops are recruited at your home base, staged through captured bases, marched across Arrakis, and only then committed to the conflict.
 - **Territory gates politics.** Controlling regions raises your influence cap and determines who can claim a faction alliance.
-- **Ground and conflict are separate.** Troops in the conflict region add policy strength; troops in every other region fight for the ground. A troop can do only one.
+- **Ground and conflict are separate.** Troops in the conflict region can be committed to add policy strength; troops in every other region fight for the ground. A troop can do only one.
 - **No player elimination.** Losing every troop on the map is a setback, not the end of the game.
 
 Dune: Ultimate is designed for 2–6 players. The standard game is 3–4 players on the 37-hex map. The 19-hex map is a tight two-player duel, and the 61-hex map is an epic 5–6 player campaign.
@@ -209,7 +209,7 @@ Each player starts with one **home base**, marked by a square on the map. A home
 - It cannot be captured.
 - Enemy troops cannot enter it.
 - It projects deployment and supply.
-- An enemy player's troops in adjacent regions can **blockade** it, reducing its income.
+- An enemy player's troops in adjacent regions can **blockade** it, reducing your total income.
 
 Home bases are the start of the troop pipeline. Everything you recruit arrives here first.
 
@@ -223,7 +223,7 @@ Each player uses their **12 troop cubes**. At setup, **3 troops** are at your ho
 - Troop gains are limited by the destination's stack limit and your supply. If the destination cannot hold all gained troops, the excess is not gained and stays in your supply; if your supply is empty, you cannot gain more.
 - When a troop is **removed** from the map for any reason, return it to its owner's supply, unless it is a hired neutral or a neutral defender (return those to the box).
 - If your supply is empty, you cannot gain more troops until some return.
-- Troops sent to policy combat return to your supply after combat; they do not stay in the policy combat area.
+- Troops sent to policy combat do not all return to supply: base troops and the highest committer's committed troops return to the conflict region; other committed troops are eliminated. See [10.2](#102-sending-troops-to-the-conflict).
 
 ### Faction seats
 
@@ -238,7 +238,7 @@ Faction seats start neutral with **2 neutral defenders**. A player who wins a ba
 
 **Faction shorthand.** In these rules, "Emperor," "Guild," "Fremen," and "Bene Gesserit" mean the player who controls that faction's seat. "Fremen alliance" means the player holding the Fremen alliance token, who may be a different player. A player can control a seat without holding its alliance, and vice versa. A player has **Fremen support** if they control Sietch Tabr or hold the Fremen alliance token. A **desert battle** is any battle in a region with a water cost greater than 0; deep desert counts.
 
-If you hold a faction's **alliance token**, that faction's neutral defenders stand down when you enter the seat. Remove them. If no other player has troops there, claim the seat peacefully with a normal claim (free first claim, or 1 Solari if the free claim is already used). If another player has troops there, the region is contested between players; if a battle is declared, resolve it normally, with the other player as the defender (if more than one other player has troops, use the normal multi-player rule). If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain. This is one of the benefits of winning the political game before the military one.
+If you hold a faction's **alliance token**, that faction's neutral defenders stand down when you enter the seat. Remove them. If no other player has troops there, claim the seat peacefully with a normal claim (free first claim, or 1 Solari if the free claim is already used). If another player has troops there, the region is shared between players; if a battle is declared, resolve it normally, with the other player as the defender. If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain. This is one of the benefits of winning the political game before the military one.
 
 Seats are the military key to political power. You do not need the seat to hold an alliance, but the seat makes an alliance much easier to reach and gives you a concrete ability while you hold it.
 
@@ -261,14 +261,19 @@ Deep desert hexes are neutral regions: they can be occupied and controlled as st
 
 Deep desert is not a shortcut for most armies. It is a route for the Fremen seat holder, a flank for a desperate player, and a place where battles are expensive.
 
-### Control markers and outposts
+### Control markers, presence, and outposts
 
-A **control marker** claims a region. A region is controlled when:
+A **control marker** claims a region. A region is **controlled** by the player whose marker is there. Only one player can control a region.
 
-- you have a control marker there, **and**
-- there are no enemy troops or neutral defenders there.
-
-A control marker with no friendly troops is **unprotected**. It still counts for income and dominance until enemy troops or neutral defenders contest it, or an enemy claims it, but an enemy can take it without a battle.
+- **Control is a marker, not a troop count.** Enemy troops do not remove or suppress the marker.
+- **Presence** means you have at least one of your own troops in the region. Presence alone gives no income, influence, dominance, seat ability, alliance credit, or conflict bonus.
+- A region can hold troops from at most **two players** (or two teams, in team mode; a team counts as one player for this limit). A third player cannot enter until one of the two leaves or is eliminated. The two may be controller + challenger, or two players who neither controls.
+- **Neutral defenders count as one occupant.** A region with neutral defenders can hold only one player's troops until the defenders are removed. This prevents a three-sided battle.
+- A controller may have no troops in the region.
+- A controlled region produces its income and counts for dominance, influence cap, seat ability, and alliance requirements **even if another player has troops there**. The controller keeps those benefits until control changes.
+- A control marker with no friendly troops is **unprotected**. An enemy with at least one troop there can claim or liberate it without a battle, because the region contains no other player's troops.
+- To place a marker (claim or liberate), you need at least one own troop, **no other player's troops**, and no neutral defenders. You cannot claim a region that already contains another player's troops; you must fight them or wait them out.
+- Control changes only by claim, liberation, capture, or the conflict-region resolution. It is not re-decided every round.
 
 An **outpost marker** is a control marker used for a captured base that is not a faction seat: an unused home base in a 3- or 5-player game, or a neutral region whose special rule makes it a supply base. It claims the region and also marks the base as a supply base. Outposts are supply bases, not political seats. They support troops and extend deployment, but give no seat ability and no influence. You do not need a separate control marker on the same base.
 
@@ -308,7 +313,7 @@ The type sets the default terrain. Individual regions can have special text that
 |---|---|---:|---:|---:|---|
 | Capital | 1 Solari + 1 Spice | 0 | 0 | 5 | Arrakeen; +1 combat strength in policy combat when it is the conflict region, and +1 VP at game end |
 | Seat | Listed resource | 0 | 0 | 4 | Imperial Basin; +1 influence cap; seat ability |
-| Home base | Base bonus | +2 | 0 | 5 | Cannot be captured; projects supply |
+| Home base | — (see 12.2) | +2 | 0 | 5 | Cannot be captured; projects supply; its only yield is the base bonus |
 | City | 1 Solari | +1 | 0 | 4 | Urban cover |
 | Desert | 1 Spice | 0 | 1 | 3 | Worm risk |
 | Sietch | 1 Water | +1 | 0 | 3 | Fremen settlement |
@@ -332,32 +337,39 @@ The type sets the default terrain. Individual regions can have special text that
 
 **All faction seats**, regardless of type, start with 2 neutral defenders, grant +1 influence cap while controlled, and have a seat ability. Spaceport, Sietch Tabr, and Chapter House are seats with their own terrain types.
 
-### Control, presence, and contest
+### Control and presence
 
-These three words have precise meanings:
+These words have precise meanings:
 
 - **Presence:** you have at least one of your own troops in the region.
-- **Contested:** two or more players have troops in the region, player troops face neutral defenders, or one player's troops occupy a region where another player has a control marker.
-- **Controlled:** you have a control marker in the region and no enemy troops or neutral defenders there.
+- **Controlled:** you have a control marker in the region. Exactly one player can control a region.
+- **Shared:** two players have troops in the region. Shared regions are legal and stable; they do not automatically fight.
+- **Uncontrolled:** no player has a control marker.
 
-A region can be controlled without troops, but it is unprotected. A region with your troops but no marker is not controlled. You must claim it.
+Presence does not suppress control. A controller keeps income, dominance, influence cap, seat ability, alliance credit, and the conflict bonus even while enemy troops are present. Presence alone gives none of those benefits.
 
-A contested region counts for **nothing**: no income, no dominance, no influence cap, no seat ability, no alliance requirement. The control marker is **suppressed**, not removed. If the enemy leaves or is destroyed, the marker becomes active again. **Battle exception:** a defender whose marker is suppressed still counts as controlling the region for a battle special that says "while you control this region," provided they controlled it when the battle began. This does not make the region count for income, influence, dominance, or seat abilities during the contest (see 20.1).
+A region can be controlled without troops, but it is unprotected. A region with your troops but no marker is not controlled. You must claim it. A region with an enemy marker and no enemy troops can be liberated by a claim if you have at least one own troop and no other player's troops there.
 
-**Controller for battle setup.** For choosing a defender, the **controller** is the player whose control marker is in the region, even while that marker is suppressed by enemy troops. If no marker is present, there is no controller. This battle-setup use of "controller" does not make the region controlled for any other purpose.
+A **shared** region does not automatically produce a battle. Battles happen only where a player chooses an **Attack** order in the Secret commitment. If nobody attacks, both players' troops remain, the controller keeps control, and the shared region simply stays shared.
+
+**Controller for battle setup.** The controller is the player whose marker is in the region, whether or not they have troops there. If no marker is present, there is no controller.
 
 ### The conflict region
 
-Each round, the revealed conflict card names a location. Place the region flag on that region. That is the **conflict region** for the round.
+Each round, the revealed conflict card names a location. Use the **Conflict card** table in [20.2](#202-conflict-region-mapping) to place the region flag. Every core conflict card has a designed region; no fallback is needed for the 18 core cards. An expansion card not in the table uses the nearest thematic region.
 
-The conflict region is where the two games meet, and it is **policy-only**:
+The conflict region is where the two games meet:
 
-- Troops there join the **policy combat** (the base game conflict) at 2 strength each, then return to your supply.
-- No Battleground battle is fought there. Every other region is Battleground.
-- The player who controls the conflict region gets **+1 combat strength** in the policy combat.
-- You can still claim the region during the Command phase and hold its control marker; the marker gives the +1, not the troops.
+- Troops there do not fight a Battleground battle. At the start of Combat they move off the map to their owner's **policy base**.
+- Each player secretly commits any number of those troops to the **conflict zone**; the rest stay in the base.
+- Committed troops add **2 strength each** to the base-game conflict. Base troops add nothing.
+- After the conflict, all base troops survive. Among committed troops, only the player with the highest committed count keeps theirs; every other committed troop is eliminated. Survivors return to the conflict region.
+- The controller of the conflict region gets **+1 combat strength** in the policy combat if they commit at least one troop.
+- A conflict card's "control this region" reward is resolved after survivors return, using the normal claim requirements.
 
-If a conflict card does not name a region on your map, use the map's `conflict_region_mapping`; if there is no exact match, use the nearest thematic equivalent on that map, then Arrakeen. Do not skip the conflict; every conflict has a location.
+This is the only place troops leave the map for policy combat. A troop in any other region stays on the Battleground. The full sequence is in [10.2](#102-sending-troops-to-the-conflict).
+
+**Policy base and conflict zone.** Your **policy base** is an off-map holding area for your conflict-region troops during Combat. The **conflict zone** is the part of that base whose troops count for the base-game conflict. Troops in the policy base are safe; troops in the conflict zone are the ones that fight and risk elimination.
 
 ### Deployment network
 
@@ -374,7 +386,7 @@ This keeps the logistics game readable. The cost is in Solari, Spice, and turns,
 
 An enemy player's troops adjacent to your home base can **blockade** it:
 
-- Each adjacent region containing at least one enemy player's troop reduces your income by **1** that round, no matter how many enemy troops or enemy players are there. Neutral defenders do not blockade.
+- Each adjacent region containing at least one enemy player's troop reduces your **total income** by **1** that round, no matter how many enemy troops or enemy players are there. Neutral defenders do not blockade. Teammates do not blockade each other.
 - You choose which resource (Solari, Spice, or Water) is reduced.
 - A blockade does not stop deployment; it reduces income, not deployment.
 - Enemy troops still cannot enter the home base.
