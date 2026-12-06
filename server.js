@@ -24,7 +24,9 @@ const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1';
 const DATA_SRC = fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8');
 const UPRISING_SRC = fs.readFileSync(path.join(ROOT, 'data-uprising.js'), 'utf8');
+const ULTIMATE_SRC = fs.readFileSync(path.join(ROOT, 'data-ultimate.js'), 'utf8');
 const ENGINE_SRC = fs.readFileSync(path.join(ROOT, 'engine.js'), 'utf8');
+const ULTIMATE_ENGINE_SRC = fs.readFileSync(path.join(ROOT, 'engine-ultimate.js'), 'utf8');
 
 /* ------------------------------------------------------------------ */
 /* catalog: load both game variants once and share definitions         */
@@ -35,6 +37,7 @@ catalogCtx.globalThis = catalogCtx;
 vm.createContext(catalogCtx, { name: 'catalog' });
 vm.runInContext(DATA_SRC, catalogCtx, { filename: 'data.js' });
 vm.runInContext(UPRISING_SRC, catalogCtx, { filename: 'data-uprising.js' });
+vm.runInContext(ULTIMATE_SRC, catalogCtx, { filename: 'data-ultimate.js' });
 const DATA = catalogCtx.window.DATA;
 const DATA_VARIANTS = catalogCtx.window.DATA_VARIANTS;
 
@@ -273,8 +276,8 @@ function raiseDecision(game, spec) {
 /* ------------------------------------------------------------------ */
 function createGame(body) {
   body = body || {};
-  const variant = body.variant === 'uprising' ? 'uprising' : 'imperium';
-  const cat = CATALOGS[variant];
+  const variant = (body.variant === 'uprising' || body.variant === 'ultimate') ? body.variant : 'imperium';
+  const cat = CATALOGS[variant] || CATALOGS.imperium;
   const playerCount = clampInt(body.playerCount, 1, 4, 2);
   const rawSeats = Array.isArray(body.seats) ? body.seats : [];
   const rawLeaders = Array.isArray(body.leaders) ? body.leaders : [];
@@ -321,6 +324,7 @@ function createGame(body) {
     chain: Promise.resolve(),
     seed: seed === undefined ? null : seed,
     baronChoices: Array.isArray(body.baronChoices) ? body.baronChoices.slice(0, 2) : null,
+    rules: (body.rules && typeof body.rules === 'object') ? body.rules : null,
     variant,
     catalog: cat,
   };
@@ -345,6 +349,7 @@ function bootEngine(game) {
   sandbox.DATA = game.catalog.DATA;
   sandbox.window.DATA = game.catalog.DATA;
   sandbox.window.DATA_VARIANTS = DATA_VARIANTS;
+  sandbox.window.DATA_ULTIMATE_BATTLEGROUND = (game.catalog.DATA && game.catalog.DATA.BATTLEGROUND) || null;
   if (game.seed !== null && game.seed !== undefined) {
     const m = Object.create(Math);
     m.random = mulberry32(hashSeed(String(game.seed) + ':engine'));
@@ -353,6 +358,7 @@ function bootEngine(game) {
   sandbox.UI = makeUI(game);
   vm.createContext(sandbox, { name: game.id });
   vm.runInContext(ENGINE_SRC, sandbox, { filename: 'engine.js' });
+  vm.runInContext(ULTIMATE_ENGINE_SRC, sandbox, { filename: 'engine-ultimate.js' });
   game.sandbox = sandbox;
   game.engine = sandbox.window.Game;
 }
@@ -364,6 +370,7 @@ function startEngine(game) {
     isAI: game.seats.map((s) => s.type === 'ai'),
     leaders: game.seats.map((s) => s.leaderId),
     baronChoices: game.baronChoices,
+    rules: game.rules,
     variant: game.variant,
   };
   game.activity = Date.now();
@@ -483,6 +490,43 @@ function sanitizePlayer(p, seat) {
   return out;
 }
 
+function sanitizeBg(bg, seat) {
+  if (!bg) return null;
+  const out = {
+    mapKey: bg.mapKey,
+    mapName: bg.mapName,
+    conflictRegion: bg.conflictRegion,
+    phase: bg.phase,
+    revealedOrders: !!bg.revealedOrders,
+    rules: bg.rules,
+    order: bg.order,
+    homeBaseOf: bg.homeBaseOf,
+    p: bg.p,
+    lastBattles: bg.lastBattles || [],
+    regions: {},
+  };
+  for (const id of Object.keys(bg.regions)) {
+    const r = bg.regions[id];
+    out.regions[id] = {
+      id: r.id, name: r.name, type: r.type,
+      troops: Object.assign({}, r.troops),
+      control: r.control, outpost: !!r.outpost,
+      fortify: Object.assign({}, r.fortify || {}),
+      neutral: r.neutral || 0,
+      homeBonus: r.homeBonus || null,
+      unusedBase: !!r.unusedBase,
+      deep: !!r.deep, named: r.named !== false,
+      x: r.x, y: r.y, adjacent: r.adjacent || [],
+      defense: r.defense || 0, income: r.income || null,
+      bloc: r.bloc || null, seat: !!r.seat, home: !!r.home,
+      maxStack: r.maxStack || 6,
+    };
+  }
+  if (bg.revealedOrders) out.secret = bg.secret;
+  else if (seat >= 0 && bg.secret && bg.secret[seat] !== undefined) out.secret = { [seat]: bg.secret[seat] };
+  return out;
+}
+
 function sanitizeState(S, seat) {
   return {
     round: S.round,
@@ -504,6 +548,7 @@ function sanitizeState(S, seat) {
     shieldWall: S.shieldWall,
     mentatOnBoard: S.mentatOnBoard,
     lastRewards: S.lastRewards,
+    bg: sanitizeBg(S.bg, seat),
     players: S.players.map((p) => sanitizePlayer(p, seat)),
     log: S.log.map((e) => ({ msg: e.msg, cls: e.cls })),
   };
@@ -590,10 +635,17 @@ function legalActions(game, seat) {
       }
     }
   }
-  actions.push({ type: 'takeReveal' });
+  const ult = game.variant === 'ultimate';
+  if (!(ult && p.bgRevealed)) actions.push({ type: 'takeReveal' });
   for (const id of p.intrigue) {
     const def = cat.INTRIGUE_BY_ID.get(id);
     if (def && (def.type === 'plot' || (def.plot && def.plot.length))) actions.push({ type: 'playIntrigue', cardId: id });
+  }
+  if (ult && typeof game.engine.bgLegalActions === 'function') {
+    for (const a of game.engine.bgLegalActions(seat) || []) {
+      if (a.action === 'reveal') continue; // covered by takeReveal
+      actions.push({ type: 'battleground', action: a.action, to: a.to, from: a.from, region: a.region, n: a.n });
+    }
   }
   return actions;
 }
@@ -681,6 +733,7 @@ function normalizeAction(body) {
   if (t === 'playagent' || t === 'agent') return 'playAgent';
   if (t === 'takereveal' || t === 'reveal') return 'takeReveal';
   if (t === 'playintrigue' || t === 'intrigue') return 'playIntrigue';
+  if (t === 'battleground' || t === 'bg' || t === 'military') return 'battleground';
   return null;
 }
 
@@ -753,7 +806,7 @@ async function handleApi(req, res, url) {
   }
 
   if (pathname === '/api/catalog' && req.method === 'GET') {
-    return json(res, 200, catalogPayload());
+    return json(res, 200, catalogPayload(url.searchParams.get('variant')));
   }
 
   if (pathname === '/api/games' && req.method === 'GET') {
@@ -865,7 +918,7 @@ async function handleApi(req, res, url) {
         if (game.lastError) throw httpError(500, 'engine error: ' + game.lastError);
         const { p } = validateAction(game, seat, body);
         const type = normalizeAction(body);
-        if (!type) throw httpError(400, 'type must be playAgent, takeReveal, or playIntrigue');
+        if (!type) throw httpError(400, 'type must be playAgent, takeReveal, playIntrigue, or battleground');
 
         if (type === 'playAgent') {
           if (typeof body.cardUid !== 'string' || typeof body.spaceId !== 'string') {
@@ -889,6 +942,19 @@ async function handleApi(req, res, url) {
             throw httpError(409, 'combat and endgame Intrigues are played through decisions, not actions');
           }
           runEngine(game, () => game.engine.playIntrigue(body.cardId));
+        } else if (type === 'battleground') {
+          if (typeof game.engine.bgAction !== 'function') {
+            throw httpError(409, 'battleground actions are not available in this game');
+          }
+          const payload = { action: body.action, to: body.to, from: body.from, n: body.n, region: body.region };
+          let ok;
+          try {
+            ok = await game.engine.bgAction(payload);
+          } catch (err) {
+            game.lastError = err && err.stack ? err.stack : String(err);
+            throw httpError(500, 'engine error: ' + (err && err.message ? err.message : err));
+          }
+          if (!ok) throw httpError(400, 'illegal battleground action');
         }
 
         await settle(game, 15000);
@@ -967,25 +1033,36 @@ async function waitForChange(game, seat, since, timeoutMs) {
   }
 }
 
-function catalogPayload() {
-  return {
+function catalogPayload(variant) {
+  const name = (variant && CATALOGS[variant]) ? variant : 'imperium';
+  const dat = CATALOGS[name].DATA;
+  const out = {
     version: 1,
-    game: 'Dune: Imperium — base game',
-    factions: DATA.FACTIONS,
-    control: DATA.CONTROL,
-    spaces: DATA.SPACES,
-    cards: DATA.CARDS,
-    leaders: DATA.LEADERS,
-    intrigues: DATA.INTRIGUES,
-    conflicts: DATA.CONFLICTS,
+    variant: name,
+    game: dat.NAME || ('Dune: Imperium (' + name + ')'),
+    factions: dat.FACTIONS,
+    control: dat.CONTROL,
+    spaces: dat.SPACES,
+    cards: dat.CARDS,
+    leaders: dat.LEADERS,
+    intrigues: dat.INTRIGUES,
+    conflicts: dat.CONFLICTS,
     startingDeck: STARTING_DECK,
+    variants: Object.keys(CATALOGS),
     notes: {
       hiddenInformation: 'Your view includes your hand, discard, Intrigue cards, set-aside card and Baron choices. Opponent hands, decks, discards and Intrigues are counts only. Deck order is never revealed.',
-      turnPhases: ['roundStart', 'playerTurns', 'combat', 'makers', 'recall', 'end'],
+      turnPhases: name === 'ultimate'
+        ? ['roundStart', 'playerTurns', 'combat', 'makers', 'recall', 'end']
+        : ['roundStart', 'playerTurns', 'combat', 'makers', 'recall', 'end'],
       winning: 'Reach 10 VP, or finish the Conflict deck. Tiebreak: spice, Solari, water, garrison troops.',
       decisions: 'When pending is non-null and pending.mine is true, answer it with POST /decisions before sending more actions.',
+      ultimate: name === 'ultimate'
+        ? 'The Battleground adds a hex map: military actions (POST /actions type=battleground), region income, secret commitment and battles. The rules object is in state.bg.rules and is fully overridable at game creation via body.rules.'
+        : undefined,
     },
   };
+  if (name === 'ultimate' && dat.BATTLEGROUND) out.battleground = dat.BATTLEGROUND;
+  return out;
 }
 
 /* ------------------------------------------------------------------ */

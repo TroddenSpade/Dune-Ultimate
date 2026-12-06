@@ -456,3 +456,28 @@ main{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr) 316px;gap:0;m
 .spyrow .spyname{color:var(--muted)}
 .spyown{color:var(--gold);font-weight:700}
 .spymeta{margin-top:6px;font-size:11px;color:var(--muted)}
+
+/* ---------------- Dune: Imperium - Ultimate (Battleground) ---------------- */
+.ult-toggle{margin:12px 0 2px}
+.ult-toggle .seg{margin-top:6px;display:inline-flex}
+.ult-config{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.ult-config label{display:flex;gap:6px;align-items:center}
+.ult-config select,.ult-config input{background:#14161d;color:inherit;border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+#bgpanel{margin-top:14px}
+#bgpanel .bgwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:14px;align-items:start}
+@media (max-width:1100px){#bgpanel .bgwrap{grid-template-columns:1fr}}
+.bgmap{width:100%;height:auto;max-height:440px;background:radial-gradient(ellipse at 50% 40%,rgba(110,90,40,.18),rgba(10,11,16,.6));border:1px solid var(--line);border-radius:12px}
+.bgedges line{stroke:rgba(255,255,255,.12);stroke-width:1}
+.bgnode circle{transition:stroke .15s ease}
+.bgnode:hover circle{stroke:#fff}
+.bgnum{fill:#fff;font:700 11px system-ui,sans-serif;pointer-events:none}
+.bglabel{fill:rgba(255,255,255,.72);font:9px system-ui,sans-serif;pointer-events:none}
+.bgseat{fill:var(--gold,#e3b85a);font:11px system-ui,sans-serif;pointer-events:none}
+.bghome{fill:#7ee0ff;font:12px system-ui,sans-serif;pointer-events:none}
+.bgside{display:flex;flex-direction:column;gap:8px;min-width:0}
+.bgstatus{display:flex;gap:6px;flex-wrap:wrap}
+.bghint{font-size:12px;color:var(--muted)}
+.bgactions{display:flex;flex-direction:column;gap:5px;max-height:400px;overflow:auto}
+.bgbtn{text-align:left;background:#1a1d26;border:1px solid var(--line);color:inherit;border-radius:7px;padding:6px 9px;font-size:12px;cursor:pointer}
+.bgbtn:hover{background:#23283a;border-color:#555}
+.bgbtn.sel{border-color:var(--gold,#e3b85a);box-shadow:0 0 0 1px var(--gold,#e3b85a) inset}

@@ -30,6 +30,7 @@
   let busy = false;
   let promptText = '';
   let toastTimer = null;
+  let bgSel = null;
 
   /* ---------------- helpers ---------------- */
   function humanPlayer() {
@@ -414,6 +415,7 @@
     renderTopbar(S);
     renderPlayers(S);
     renderBoard(S);
+    renderBattleground(S);
     renderRow(S);
     renderHand(S);
     renderInspector(S);
@@ -730,6 +732,130 @@
     if (cc) cc.onclick = () => { if (S.conflict) openCardModal({ type: 'conflict', data: S.conflict }); };
   }
 
+  function renderBattleground(S) {
+    const el = $('#bgpanel');
+    if (!el) return;
+    if (D.VARIANT !== 'ultimate' || !S.bg) { el.hidden = true; return; }
+    el.hidden = false;
+    const bg = S.bg;
+    const h = humanPlayer();
+    const yourTurn = isYourTurn();
+    const acts = (yourTurn && window.Game.bgLegalActions) ? (window.Game.bgLegalActions(h.idx) || []) : [];
+    const home = h ? bg.homeBaseOf[h.idx] : null;
+    const regs = bg.order.map((id) => bg.regions[id]).filter((r) => r && r.named !== false).filter((r) => r.x != null);
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    regs.forEach((r) => { minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.x); minY = Math.min(minY, r.y); maxY = Math.max(maxY, r.y); });
+    const W = 660, H = 400, pad = 28;
+    const sx = (x) => pad + ((x - minX) / ((maxX - minX) || 1)) * (W - 2 * pad);
+    const sy = (y) => pad + ((y - minY) / ((maxY - minY) || 1)) * (H - 2 * pad);
+    const seen = {};
+    let edges = '';
+    regs.forEach((r) => {
+      (r.adjacent || []).forEach((nb) => {
+        const key = r.id < nb ? r.id + '|' + nb : nb + '|' + r.id;
+        if (seen[key]) return; seen[key] = true;
+        const o = bg.regions[nb]; if (!o || o.named === false || o.x == null) return;
+        edges += `<line x1="${sx(r.x)}" y1="${sy(r.y)}" x2="${sx(o.x)}" y2="${sy(o.y)}" />`;
+      });
+    });
+    let nodes = '';
+    regs.forEach((r) => {
+      const cx = sx(r.x), cy = sy(r.y);
+      const ctrl = r.control;
+      const fill = (ctrl === null || ctrl === undefined) ? '#2a2a3a' : S.players[ctrl].color;
+      let tot = r.neutral || 0;
+      Object.keys(r.troops || {}).forEach((k) => { tot += r.troops[k]; });
+      const isConflict = bg.conflictRegion === r.id;
+      const isSel = bgSel === r.id;
+      const isHome = home === r.id;
+      const ring = isConflict ? '#e3b85a' : (isSel ? '#ffffff' : 'rgba(255,255,255,.22)');
+      const dash = isConflict ? 'stroke-dasharray="3 2"' : '';
+      const detail = r.name + (r.seat ? ' (seat)' : '') + (isHome ? ' (your base)' : '') + ' · def ' + (r.defense || 0) + ' · troops ' + tot;
+      nodes += `<g class="bgnode" data-region="${esc(r.id)}">
+        <title>${esc(detail)}</title>
+        <circle cx="${cx}" cy="${cy}" r="13" fill="${fill}" fill-opacity="0.82" stroke="${ring}" stroke-width="${isSel || isConflict ? 2.4 : 1.2}" ${dash} />
+        ${tot ? `<text x="${cx}" y="${cy + 3}" text-anchor="middle" class="bgnum">${tot}</text>` : ''}
+        <text x="${cx}" y="${cy + 26}" text-anchor="middle" class="bglabel">${esc(shortName(r.name))}</text>
+        ${r.seat ? '<text x="' + cx + '" y="' + (cy - 16) + '" text-anchor="middle" class="bgseat">★</text>' : ''}
+        ${isHome ? '<text x="' + cx + '" y="' + (cy - 16) + '" text-anchor="middle" class="bghome">⌂</text>' : ''}
+      </g>`;
+    });
+    const selR = bgSel ? bg.regions[bgSel] : null;
+    const groups = {};
+    const consider = acts.filter((a) => {
+      if (a.action === 'pass' || a.action === 'reveal') return true;
+      if (!selR) return false;
+      if (selR.id === home) return a.action === 'deploy' || a.action === 'orbital' || a.from === selR.id;
+      return a.from === selR.id || a.to === selR.id || a.region === selR.id;
+    });
+    consider.forEach((a) => {
+      const key = a.action + '|' + (a.from || '') + '|' + (a.to || '') + '|' + (a.region || '');
+      if (!groups[key]) groups[key] = { a: a, max: 0 };
+      groups[key].max = Math.max(groups[key].max || 0, a.n || 0);
+    });
+    let btns = '';
+    Object.keys(groups).forEach((k) => {
+      const g = groups[k], a = g.a;
+      let label = a.action;
+      if (a.action === 'reveal') label = 'Take Reveal';
+      else if (a.action === 'pass') label = 'Pass turn';
+      else if (a.action === 'march') label = 'March ' + (g.max > 1 ? g.max + ' ' : '') + nm(a.from) + ' → ' + nm(a.to);
+      else if (a.action === 'deploy') label = 'Deploy ' + (g.max > 1 ? g.max + ' ' : '') + '→ ' + nm(a.to);
+      else if (a.action === 'orbital') label = 'Orbital ' + (g.max > 1 ? g.max + ' ' : '') + '→ conflict';
+      else if (a.action === 'claim') label = 'Claim ' + nm(a.region);
+      else if (a.action === 'fortify') label = 'Fortify ' + nm(a.region);
+      const sel = (a.region === bgSel || a.to === bgSel || a.from === bgSel) ? ' sel' : '';
+      btns += `<button class="bgbtn${sel}" data-bg="${esc(JSON.stringify(a))}" data-max="${g.max}">${esc(label)}</button>`;
+    });
+    const apron = h && bg.p ? bg.p[h.idx] : null;
+    el.innerHTML = `
+      <header class="panel-head">
+        <h2>The Battleground</h2>
+        <span class="phead-sub">${esc(bg.mapName || '')} · Conflict: <b>${esc(nm(bg.conflictRegion))}</b></span>
+      </header>
+      <div class="bgwrap">
+        <svg class="bgmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+          <g class="bgedges">${edges}</g>
+          ${nodes}
+        </svg>
+        <div class="bgside">
+          <div class="bgstatus">
+            <span class="pill">Military: <b>${yourTurn && apron ? apron.ap : '—'}</b></span>
+            ${h && h.bgRevealed ? '<span class="pill">Revealed</span>' : ''}
+          </div>
+          <div class="bghint">${yourTurn ? (selR ? ('Selected: <b>' + esc(selR.name) + '</b>') : 'Click one of your regions (or your home base) to act.') : 'Waiting for other players…'}</div>
+          <div class="bgactions">${btns || (yourTurn ? '<span class="dim">No actions available here.</span>' : '')}</div>
+        </div>
+      </div>`;
+    el.querySelectorAll('.bgnode').forEach((n) => {
+      n.onclick = () => { bgSel = (bgSel === n.dataset.region) ? null : n.dataset.region; render(); };
+    });
+    el.querySelectorAll('.bgbtn').forEach((b) => {
+      b.onclick = async () => {
+        let a; try { a = JSON.parse(b.dataset.bg); } catch (e) { return; }
+        const mx = parseInt(b.dataset.max, 10) || 1;
+        if (a.action === 'reveal') { window.Game.takeReveal(); return; }
+        let n = a.n;
+        if ((a.action === 'march' || a.action === 'deploy' || a.action === 'orbital') && mx > 1) {
+          n = await uiChooseNumber(bgActionTitle(a), 1, mx, Math.min(mx, a.n || mx));
+        }
+        try { await window.Game.bgAction(Object.assign({}, a, { n: n })); } catch (err) { window.UI.toast('Error: ' + err.message); }
+      };
+    });
+  }
+  function stateBgRegion(id) { const S = window.Game.getState(); return S && S.bg ? S.bg.regions[id] : null; }
+  function nm(id) { const r = stateBgRegion(id); return r ? r.name : id; }
+  function shortName(name) {
+    const s = String(name || '').replace(/^The\s+/i, '');
+    return s.length > 12 ? s.slice(0, 11) + '…' : s;
+  }
+  function bgActionTitle(a) {
+    if (a.action === 'march') return 'March how many troops?';
+    if (a.action === 'deploy') return 'Deploy how many troops?';
+    if (a.action === 'orbital') return 'Orbital-deploy how many troops?';
+    return 'How many?';
+  }
+
   function renderRow(S) {
     $('#row').innerHTML = S.imperiumRow.map((c) => {
       const def = cardDef(c);
@@ -1026,6 +1152,7 @@
   let chosenLeader = 'paul';
   let chosenCount = 4;
   let chosenVariant = 'imperium';
+  let chosenUltimate = false;
 
   const VARIANT_META = {
     imperium: { name: 'Dune: Imperium', sub: 'The original deck-building & worker-placement game', img: 'assets/DuneImperium_BoxArtKey.webp' },
@@ -1048,22 +1175,70 @@
       b.onclick = () => {
         chosenCount = parseInt(b.dataset.count, 10);
         $('#playerCount').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        populateMapOptions();
       };
     });
 
+    const ultMode = $('#ultMode');
+    if (ultMode) {
+      ultMode.querySelectorAll('button').forEach((b) => {
+        b.onclick = () => { chosenUltimate = b.dataset.ult === '1'; updateUltToggle(); };
+      });
+    }
+
+    populateMapOptions();
     selectVariant(chosenVariant);
     $('#startBtn').onclick = startGame;
   }
 
+  function populateMapOptions() {
+    const sel = $('#ultMap');
+    if (!sel) return;
+    const bgData = window.DATA_ULTIMATE_BATTLEGROUND;
+    if (!bgData || !bgData.SHAPES) return;
+    const n = chosenCount;
+    const shapes = bgData.SHAPES.filter((s) => s.minPlayers <= n && n <= s.maxPlayers)
+      .sort((a, b) => a.totalHexes - b.totalHexes);
+    const autoKey = bgData.DEFAULT_BY_COUNT ? bgData.DEFAULT_BY_COUNT[String(n)] : null;
+    const autoShape = shapes.find((s) => s.key === autoKey);
+    let html = `<option value="auto">Auto — ${esc(autoShape ? autoShape.family : 'default')}</option>`;
+    html += shapes.map((s) => `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join('');
+    sel.innerHTML = html;
+  }
+
+  function updateUltToggle() {
+    const show = chosenVariant === 'imperium';
+    const wrap = $('#ultToggle');
+    if (wrap) wrap.hidden = !show;
+    const mode = $('#ultMode');
+    if (mode) mode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.ult === '1') === chosenUltimate));
+    const cfg = $('#ultConfig');
+    if (cfg) cfg.hidden = !(show && chosenUltimate);
+    const tag = document.querySelector('.start-brand .tagline');
+    if (tag) {
+      if (chosenVariant === 'uprising') tag.innerHTML = 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Uprising';
+      else if (chosenUltimate) tag.innerHTML = 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Ultimate (Battleground)';
+      else tag.innerHTML = 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game';
+    }
+  }
+
+  function ultimateRules() {
+    const rules = {};
+    const map = $('#ultMap');
+    const ap = $('#ultAP');
+    const dice = $('#ultDice');
+    if (map && map.value !== 'auto') rules.map = map.value;
+    if (ap) rules.military = { actionPoints: Math.max(1, Math.min(6, parseInt(ap.value, 10) || 3)) };
+    if (dice && dice.value === 'deck') rules.battle = { dice: 'deck' };
+    return rules;
+  }
+
   function selectVariant(v) {
     chosenVariant = v;
+    if (v !== 'imperium') chosenUltimate = false;
     D = window.DATA_VARIANTS[v] || window.DATA;
     const grid = $('#gameSelect');
     if (grid) grid.querySelectorAll('.game-tile').forEach((b) => b.classList.toggle('on', b.dataset.variant === v));
-    const tag = document.querySelector('.start-brand .tagline');
-    if (tag) tag.innerHTML = D.VARIANT === 'uprising'
-      ? 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Uprising'
-      : 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game';
     const gallery = $('#leaderGallery');
     if (gallery) {
       gallery.innerHTML = D.LEADERS.map((l) =>
@@ -1075,6 +1250,7 @@
     }
     if (D.LEADERS[0]) chosenLeader = D.LEADERS[0].id;
     selectLeader(chosenLeader);
+    updateUltToggle();
   }
 
   function selectLeader(id) {
@@ -1094,7 +1270,8 @@
   async function startGame() {
     const count = chosenCount;
     const chosen = chosenLeader;
-    D = window.DATA_VARIANTS[chosenVariant] || window.DATA;
+    const playVariant = (chosenVariant === 'imperium' && chosenUltimate) ? 'ultimate' : chosenVariant;
+    D = window.DATA_VARIANTS[playVariant] || window.DATA;
     let baronChoices = null;
     if (chosen === 'baron') {
       const factionOpts = FACTIONS.map((f) => ({ label: `${D.FACTIONS[f].name}`, value: f }));
@@ -1113,7 +1290,7 @@
     $('#start').hidden = true;
     $('#game').hidden = false;
     selectedUid = null; inspect = null; busy = false; promptText = '';
-    window.Game.start({ playerCount: count, names, isAI, leaders, baronChoices, variant: chosenVariant }).catch((err) => {
+    window.Game.start({ playerCount: count, names, isAI, leaders, baronChoices, variant: playVariant, rules: playVariant === 'ultimate' ? ultimateRules() : null }).catch((err) => {
       console.error(err);
       window.UI.toast('Startup error: ' + err.message);
     });

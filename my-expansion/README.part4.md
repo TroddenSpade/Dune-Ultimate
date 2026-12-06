@@ -44,7 +44,7 @@ The bonus is in addition to region income. It is not affected by the conflict re
 
 A faction seat's **listed region income** is collected only if you choose the seat as one of your income regions. Its **seat ability** is separate and applies while you control the seat. For example, when chosen, the Imperial Basin produces 1 Spice; its ability gives a troop at your home base. The Spaceport produces 1 Solari when chosen; its ability reduces orbital costs and can move a troop. Sietch Tabr produces 1 Water when chosen, and its ability grants another Water at the start of the round. The Chapter House produces 1 Water when chosen, and its ability draws exactly 1 intrigue card (not an extra card).
 
-The seat also counts as a controlled region for dominance and influence cap. That is its political value. Choosing the seat uses one of your income slots. Resolve the start-of-round portion of the seat ability at the start of the round; a seat ability with a different timing (such as the Spaceport's march-phase move) is used at that timing.
+The seat also counts as a controlled region for dominance and influence cap. That is its political value. Choosing the seat uses one of your income slots. Resolve the start-of-round portion of the seat ability at the start of the round; a seat ability with a different timing (such as the Spaceport's Command-phase move) is used at that timing.
 
 ### 12.4 Army support
 
@@ -125,7 +125,7 @@ Nothing catastrophic. You can still:
 - play cards;
 - recruit new troops at your home base;
 - deploy to captured bases;
-- compete in policy combat once you have committed at least one Policy troop; a Policy troop is required to have strength, so cards alone cannot score a conflict.
+- compete in policy combat once you have moved at least one troop into the conflict region; a troop there is required to have strength, so cards alone cannot score a conflict.
 
 You are never eliminated. A wiped-out army is a temporary setback, not a loss condition. This is deliberate: the expansion should add pressure, not player elimination.
 
@@ -396,7 +396,7 @@ The worm is a moving hazard, not a unit.
   - 4–5: each side loses 1 troop.
   - 6: each side loses 2 troops.
 - The Sietch Tabr controller ignores worm attacks.
-- A player who holds the Fremen alliance may ride the worm: once per game, during their march phase, move a stack up to 3 hexes through deep desert. This does not count as a march, and the ride ignores deep desert entry costs for that move; it does not grant ongoing water immunity. The ride follows the normal movement restrictions: it cannot start in a contested region, cannot pass through enemy troops or neutral defenders, and the destination must be a legal region with room under its stack limit. This is the same once-per-game ride as the Fremen alliance ability; having both does not grant a second ride.
+- A player who holds the Fremen alliance may ride the worm: once per game, during their Command phase, move a stack up to 3 hexes through deep desert. This does not count as a march, and the ride ignores deep desert entry costs for that move; it does not grant ongoing water immunity. The ride follows the normal movement restrictions: it cannot start in a contested region, cannot pass through enemy troops or neutral defenders, and the destination must be a legal region with room under its stack limit. This is the same once-per-game ride as the Fremen alliance ability; having both does not grant a second ride.
 
 The worm track makes the deep desert feel alive and gives the Sietch Tabr controller another reason to fight there. It also adds bookkeeping; use it only if your group enjoys environmental hazards.
 
@@ -480,7 +480,7 @@ Dune: Ultimate is designed to sit under the base game and to be compatible with 
 
 **Gholas:** When you lose troops in a Battleground battle, you may spend **1 specimen** to return **1 troop** to your home base. Limit: once per battle.
 
-**Face Dancers:** Once per game, during your march phase, spend 1 intrigue to remove an enemy control marker in a region where you have at least 1 of your own troops. The region becomes uncontrolled, or contested if other troops remain; no battle is fought. This is a political assassination of a claim, not a military conquest.
+**Face Dancers:** Once per game, during your Command phase, spend 1 intrigue to remove an enemy control marker in a region where you have at least 1 of your own troops. The region becomes uncontrolled, or contested if other troops remain; no battle is fought. This is a political assassination of a claim, not a military conquest.
 
 **Tleilaxu:** The Tleilaxu board is off-map. Its effects apply to your home base and battles; it does not add a region to the map.
 
@@ -514,7 +514,7 @@ The mode is fixed when the spy is placed; you cannot change it later. A spy is r
 ### 16.5 General compatibility rules
 
 - **One expansion at a time** for the first game. Dune: Ultimate already adds a lot.
-- **Base game effects still resolve.** If a card says "deploy 2 troops," the effect still happens, but under the deployment conversion the troops arrive at your home base unless the effect explicitly names a conflict or region, in which case they arrive there. Base-game Combat-space deployment is replaced; see Phase 2.
+- **Base game effects still resolve.** If a card says "deploy 2 troops," the effect still happens, but under the deployment conversion the troops arrive at your home base unless the effect explicitly names a conflict or region, in which case they arrive there. Base-game Combat-space deployment is replaced; see Phase 2 (Command).
 - **No new decks required.** Use the expansion's cards and the base game's cards. Dune: Ultimate only changes where troops are and how territory works.
 - **Influence cap applies to all sources.** Expansion influence gains are subject to the same end-of-round cap.
 - **Alliance tokens from expansions:** If an expansion adds a new faction or alliance track, use the Dune: Ultimate seat rules for the four core factions and treat the new faction as a neutral bloc with no seat. Or ignore the new alliance track for the first game.

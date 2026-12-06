@@ -23,6 +23,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let state=null;
 const G = window.Game = {};
+// Extension hooks. The base game leaves these empty; optional overlay modules
+// (for example engine-ultimate.js) install handlers to add phases and actions.
+G.hooks = G.hooks || {};
 
 G.getState=()=>state;
 G.factions=FACTIONS;
@@ -107,6 +110,7 @@ G.start=async function(cfg){
     shieldWall:variant()==='uprising',
     log:[], pending:null, over:false, lastRewards:[],
     mentatOnBoard:variant()!=='uprising',
+    rules: cfg.rules || null,
   };
   for(const s of D.SPACES) state.spaces[s.id]={agents:[],bonusSpice:0,voiceBlock:null,usedBy:null};
   // players
@@ -144,6 +148,7 @@ G.start=async function(cfg){
   state.players[state.first].firstPlayer=true;
   state.phase='roundStart';
   log('Game begins. First player: '+state.players[state.first].name,'hl');
+  if(G.hooks && G.hooks.init) G.hooks.init(state);
   render();
   await nextRound();
 };
@@ -171,6 +176,7 @@ async function nextRound(){
   }
   // mentat next round
   for(const p of state.players){ if(p.mentatNextRound){p.mentatNextRound=false;p.hasMentat=true;state.mentatOnBoard=false;log(`${p.name} takes the Mentat for this round.`);} }
+  if(hookActive('startRound')) await G.hooks.startRound(state);
   // draw hands to 5
   for(const p of state.players){ drawCards(p, 5-p.hand.length); p.done=false; p.agentsAvail=p.agentsTotal; p.combatSwords=0; p.combatPassed=false; p.ignoreBlocking=false; p.anyIconThisTurn=false; p.persuasion=0; p.troopsInConflict=p.troopsInConflict||0; p.acquiredTop=false; p.manipDiscount=0; p.smfDiscount=0; p.bypassLimit=null; p.lastDeploy=0; }
   // council persuasion handled in reveal
@@ -178,6 +184,7 @@ async function nextRound(){
   state.current=state.first;
   if(state.players[state.current].firstPlayer){} // marker already
   render();
+  if(hookActive('commandPhase')){ await G.hooks.commandPhase(); return; }
   await beginTurn();
 }
 
@@ -196,6 +203,7 @@ async function beginTurn(){
   // voice markers clear at start of the blocker's turn
   for(const s of Object.values(state.spaces)) if(s.voiceBlock===p.idx) s.voiceBlock=null;
   render();
+  if(hookActive('beginTurn')){ await G.hooks.beginTurn(p); return; }
   if(p.isAI){ await sleep(420); render(); await aiTurn(p); }
   else UI.setPrompt(`${p.name}: choose a card and a board space, or take your Reveal turn.`, p.idx);
 }
@@ -208,6 +216,17 @@ function advancePlayer(){
   }
   state.current=state.first;
   startCombat();
+}
+// Called at the end of an agent or Reveal action. An overlay can take over the
+// turn loop; otherwise the base game advances to the next player.
+function afterAction(){
+  if(hookActive('afterAction')){ G.hooks.afterAction(); return; }
+  advancePlayer();
+}
+// A hook only applies when it is installed and its optional isActive() gate
+// says so. Without a gate the hook is assumed active.
+function hookActive(name){
+  return !!(G.hooks && typeof G.hooks[name]==='function' && (!G.hooks.isActive || G.hooks.isActive()));
 }
 
 function hasKwisatz(def){ return (def.agent||[]).some(e=>e.kind==='kwisatz'); }
@@ -274,7 +293,10 @@ G.playAgent=async function(cardUid,spaceId){
   p.played.push(card);
   await applyEffects(p,def.agent||[],ctx);
   // deploy step
-  if(sp.combat){ await deployPrompt(p, ctx.recruited||0); }
+  if(sp.combat){
+    if(hookActive('combatDeploy')){ await G.hooks.combatDeploy(p, ctx); }
+    else { await deployPrompt(p, ctx.recruited||0); }
+  }
   // Baron Masterstroke: triggered by deploying 4+ troops this turn
   if(p.leader.id==='baron' && !p.baronUsed && p.lastDeploy>=4){
     p.baronUsed=true;
@@ -283,7 +305,7 @@ G.playAgent=async function(cardUid,spaceId){
   }
   if(p.agentsAvail>0) p.agentsAvail--;
   render();
-  advancePlayer();
+  afterAction();
 };
 
 function spaceControlKey(spaceId){ return (D.CONTROL&&D.CONTROL[spaceId])?spaceId:null; }
@@ -628,7 +650,7 @@ async function voiceEffect(p){
 function adjustStrength(p){
   const units=(p.troopsInConflict||0)+(p.sandwormsInConflict||0);
   if(units<=0){ p.combatSwords=0; }
-  p.strength = units>0 ? (p.troopsInConflict||0)*2 + (p.sandwormsInConflict||0)*3 + p.combatSwords : 0;
+  p.strength = units>0 ? (p.troopsInConflict||0)*2 + (p.sandwormsInConflict||0)*3 + p.combatSwords + (p.combatBonus||0) : 0;
 }
 
 /* ---------- influence ---------- */
@@ -805,6 +827,7 @@ function costText(cost){ return (cost||[]).map(c=>{const k=c.kind||c.k; if(k==='
 G.takeReveal=async function(){
   const p=state.players[state.current];
   if(p.done||p.isAI) return;
+  if(hookActive('canReveal') && !G.hooks.canReveal(p)) return;
   await revealTurn(p);
 };
 async function revealTurn(p){
@@ -829,10 +852,11 @@ async function revealTurn(p){
   log(`${p.name}: strength ${p.strength}.`);
   render();
   // clean up
+  if(hookActive('didReveal')) G.hooks.didReveal(p, revealed);
   p.discard.push(...p.played); p.played=[];
   p.done=true; p.persuasion=0; p.inReveal=false; p.acquiredTop=false; p.ignoreBlocking=false; p.anyIconThisTurn=false;
   render();
-  advancePlayer();
+  afterAction();
 }
 
 async function acquirePhase(p){
@@ -959,6 +983,7 @@ async function playWinIntrigues(p){
 async function startCombat(){
   state.phase='combat';
   log('— Combat Phase —','hl');
+  if(hookActive('beforeCombat')) await G.hooks.beforeCombat();
   for(const p of state.players){ adjustStrength(p); p.combatPassed=false; }
   // participants in first-player order
   const order=[]; for(let i=0;i<state.players.length;i++){order.push(state.players[(state.first+i)%state.players.length]);}
@@ -1200,6 +1225,29 @@ G.canPlayIntrigue=(p,def)=>{
 };
 G.hasAlliance=hasAlliance;
 G.countSMF=countSMF;
+/* Exposed internals for optional overlay modules (engine-ultimate.js). */
+G.advancePlayer=advancePlayer;
+G.afterAction=afterAction;
+G.beginTurn=beginTurn;
+G.startCombat=startCombat;
+G.revealTurn=revealTurn;
+G.aiTurn=aiTurn;
+G.applyEffects=applyEffects;
+G.applyEffect=applyEffect;
+G.applyReward=applyReward;
+G.applyRewards=applyRewards;
+G.gainInfluence=gainInfluence;
+G.drawIntrigue=drawIntrigue;
+G.drawCards=drawCards;
+G.adjustStrength=adjustStrength;
+G.logMsg=log;
+G.render=render;
+G.endgame=endgame;
+G.cardDef=id=>CARD_BY_ID[id];
+G.intrigueDef=id=>INTRIGUE_BY_ID[id];
+G.spaceDef=id=>SPACE_BY_ID[id];
+G.shuffle=shuffle;
+G.sleep=sleep;
 
 function effectText(e){
   if(!e)return '';

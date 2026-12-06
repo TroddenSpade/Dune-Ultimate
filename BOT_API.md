@@ -548,6 +548,59 @@ DUNE_API=http://127.0.0.1:8787 GAME_ID=g1-abc123 SEAT=0 TOKEN=9d1f... node examp
 
 ---
 
+## Dune: Imperium – Ultimate (optional variant)
+
+Create the game with `"variant": "ultimate"` and an optional `rules` object. The
+base game plays exactly as documented above; the Battleground adds a hex map and
+a Command-phase military economy on top.
+
+```bash
+curl -s -X POST http://127.0.0.1:8787/api/games \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "playerCount": 4,
+    "seed": 7,
+    "variant": "ultimate",
+    "rules": { "map": "cross4", "military": { "actionPoints": 3 } },
+    "seats": [
+      { "name": "Bot A", "type": "external", "leader": "paul" },
+      { "name": "AI 1", "type": "ai" },
+      { "name": "AI 2", "type": "ai" },
+      { "name": "AI 3", "type": "ai" }
+    ]
+  }'
+```
+
+**Map shapes.** `GET /api/catalog?variant=ultimate` returns
+`battleground.shapes` (15 balance-measured boards), `battleground.maps` (full map
+data) and `battleground.RULES` (all tunable defaults). Set `rules.map` to
+`"auto"` (the per-player-count default) or a shape key such as `"standard"`,
+`"cross4"`, `"diamond4"`, `"hourglass4"` or `"dumbbell"`. Numeric aliases `19`,
+`37` and `61` map to `duel`, `standard` and `epic`. Every field under
+`battleground.RULES` is overridable through `rules` so an LLM can sweep the dials
+and measure the result.
+
+**State.** `state.bg` contains `mapKey`, `mapName`, `conflictRegion`, `phase`,
+`regions` (each with `troops` per seat, `control`, `neutral`, `fortify`, and the
+`x`/`y`/`adjacent` geometry), `p` (per-seat military points left), and — during
+the Secret commitment — your own hidden `secret` order.
+
+**Actions.** While it is your turn, `legalActions` also includes
+`{ "type": "battleground", ... }` entries. Submit one exactly as listed:
+
+```json
+{ "seat": 0, "token": "...", "type": "battleground",
+  "action": "march", "from": "mount_idaho", "to": "carthag", "n": 2 }
+```
+
+Battleground actions are `march`, `deploy`, `orbital`, `claim`, `fortify`, and
+`pass`. `takeReveal` still works; after you reveal, only military actions and
+`pass` remain. When you have troops in a contested region, the engine asks a
+`choose` decision for your **Secret commitment** order, and resolves every
+contested non-conflict region before the normal policy Combat phase.
+
+---
+
 ## 8. Error handling
 
 | Status | Meaning |

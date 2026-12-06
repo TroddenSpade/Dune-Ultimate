@@ -15,7 +15,7 @@ Dune: Ultimate is not a replacement for Dune: Imperium. It is a military layer w
 - **The policy board remains the engine.** You still use agents, cards, influence, intrigue, and the Imperium row exactly as before.
 - **The map is the military theater.** Troops are recruited at your home base, staged through captured bases, marched across Arrakis, and only then committed to the conflict.
 - **Territory gates politics.** Controlling regions raises your influence cap and determines who can claim a faction alliance.
-- **Every battle is a choice.** Troops in the conflict region can fight for the conflict or fight for the ground under it. They cannot do both.
+- **Ground and conflict are separate.** Troops in the conflict region add policy strength; troops in every other region fight for the ground. A troop can do only one.
 - **No player elimination.** Losing every troop on the map is a setback, not the end of the game.
 
 Dune: Ultimate is designed for 2–6 players. The standard game is 3–4 players on the 37-hex map. The 19-hex map is a tight two-player duel, and the 61-hex map is an epic 5–6 player campaign.
@@ -223,7 +223,7 @@ Each player uses their **12 troop cubes**. At setup, **3 troops** are at your ho
 - Troop gains are limited by the destination's stack limit and your supply. If the destination cannot hold all gained troops, the excess is not gained and stays in your supply; if your supply is empty, you cannot gain more.
 - When a troop is **removed** from the map for any reason, return it to its owner's supply, unless it is a hired neutral or a neutral defender (return those to the box).
 - If your supply is empty, you cannot gain more troops until some return.
-- Troops committed to policy combat return to your supply after combat; they do not stay in the policy combat area.
+- Troops sent to policy combat return to your supply after combat; they do not stay in the policy combat area.
 
 ### Faction seats
 
@@ -238,7 +238,7 @@ Faction seats start neutral with **2 neutral defenders**. A player who wins a ba
 
 **Faction shorthand.** In these rules, "Emperor," "Guild," "Fremen," and "Bene Gesserit" mean the player who controls that faction's seat. "Fremen alliance" means the player holding the Fremen alliance token, who may be a different player. A player can control a seat without holding its alliance, and vice versa. A player has **Fremen support** if they control Sietch Tabr or hold the Fremen alliance token. A **desert battle** is any battle in a region with a water cost greater than 0; deep desert counts.
 
-If you hold a faction's **alliance token**, that faction's neutral defenders stand down when you enter the seat. Remove them. If no other player has troops there, claim the seat peacefully with a normal claim (free first claim, or 1 Solari if the free claim is already used). If another player has troops there, the region is contested between players; if a battle is declared, resolve it normally, with the other player as the defender (if more than one other player has troops, use the normal multi-player rule). If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's march phase (in the conflict region, before that round's commitment); you may claim the seat then if no other player's troops remain. This is one of the benefits of winning the political game before the military one.
+If you hold a faction's **alliance token**, that faction's neutral defenders stand down when you enter the seat. Remove them. If no other player has troops there, claim the seat peacefully with a normal claim (free first claim, or 1 Solari if the free claim is already used). If another player has troops there, the region is contested between players; if a battle is declared, resolve it normally, with the other player as the defender (if more than one other player has troops, use the normal multi-player rule). If you gain the token while your troops are already in the seat, the defenders stand down at the start of the next round's Command phase; you may claim the seat then if no other player's troops remain. This is one of the benefits of winning the political game before the military one.
 
 Seats are the military key to political power. You do not need the seat to hold an alliance, but the seat makes an alliance much easier to reach and gives you a concrete ability while you hold it.
 
@@ -350,11 +350,12 @@ A contested region counts for **nothing**: no income, no dominance, no influence
 
 Each round, the revealed conflict card names a location. Place the region flag on that region. That is the **conflict region** for the round.
 
-The conflict region is where the two games meet:
+The conflict region is where the two games meet, and it is **policy-only**:
 
-- Troops there can be committed to the **policy combat** (the base game conflict).
-- Troops there can fight the **Battleground battle** for control of the region.
-- The player who controls the region after the Battleground battle gets **+1 combat strength** in the policy combat.
+- Troops there join the **policy combat** (the base game conflict) at 2 strength each, then return to your supply.
+- No Battleground battle is fought there. Every other region is Battleground.
+- The player who controls the conflict region gets **+1 combat strength** in the policy combat.
+- You can still claim the region during the Command phase and hold its control marker; the marker gives the +1, not the troops.
 
 If a conflict card does not name a region on your map, use the map's `conflict_region_mapping`; if there is no exact match, use the nearest thematic equivalent on that map, then Arrakeen. Do not skip the conflict; every conflict has a location.
 

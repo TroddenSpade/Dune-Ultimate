@@ -27,7 +27,7 @@ If a rule does not serve that loop, cut it. If a rule makes the map feel like a 
 Watch for:
 
 - How many rounds does it take for the first troop to reach the conflict region?
-- Does anyone run out of things to do in the march phase?
+- Does anyone run out of things to do in the Command phase?
 - Is the 3-troop support per base too tight or too generous?
 - Does the influence cap feel like a constraint or a punishment?
 - Are battles decisive enough, or do they stall?
@@ -44,14 +44,14 @@ Watch for:
 - 5 or 6 players, 61-hex map, 10 VP.
 - Test the 2-hex march.
 - Test the six-base/four-faction overlap.
-- Test downtime. If a round takes more than 15 minutes per player, the map is too big or the battle phase is too slow.
+- Test downtime. If a round takes more than 15 minutes per player, the map is too big or the Secret commitment is too slow.
 
 ### 21.3 Known risks
 
 1. **Complexity.** The expansion adds a second board, a troop pipeline, a secret commitment, and a battle sub-system. That is a lot for new players. Teach the base game first, then add the map in the second game.
 2. **Length.** The 61-hex map can run long, especially with 6 players. Use the 10 VP target, or split into two 3-player tables.
 3. **Supply bookkeeping.** Counting troops and bases at the end of each round is the least elegant part. A player aid with a support track helps. If it becomes tedious, drop army support and keep only desert water.
-4. **Secret commitment paralysis.** Some players will agonize over the split. Use a 30-second timer once everyone knows the rules. The bluff is fun; the analysis is not.
+4. **Secret commitment paralysis.** Some players will agonize over their order and battle spends. Use a 30-second timer once everyone knows the rules. The bluff is fun; the analysis is not.
 5. **Faction seat power.** The Chapter House (intrigue) and Imperial Basin (free troop) are strong. If one seat dominates your table, reduce its start-of-round ability to once every other round.
 6. **Sietch Tabr water immunity.** The Sietch Tabr controller can camp in the deep desert for free. If that becomes oppressive, charge that player 1 Water per **two** troops in deep desert, or limit the immunity to desert regions adjacent to a region they control.
 7. **Six bases, four factions.** The 61-hex map gives the Emperor and the Spacing Guild two bases each. This is deliberate, but it may create a kingmaker or a crowded bloc. Test drafting and base placement carefully.
@@ -80,7 +80,7 @@ The expansion is built on four principles:
 
 - **The base game stays in charge.** The policy board is still the main engine. The map feeds it, taxes it, and sometimes denies it.
 - **Territory is a means, not a score.** In the core game, ordinary regions do not give VP directly. They give influence capacity, troop access, and conflict bonuses. Only Arrakeen and the most-faction-seats bonus are control-based VP (campaign mode is the optional exception). This keeps the game from becoming a map-painting contest.
-- **Every battle is a trade.** Troops committed to the conflict cannot defend the ground. Troops defending the ground cannot win the conflict. The secret commitment makes that trade explicit.
+- **Every battle is a trade.** Troops sent to the conflict region score the conflict but leave the map. Troops held on the Battleground defend the ground but score no conflict. The Secret commitment makes that trade explicit.
 - **No player elimination.** Losing a battle should hurt, not end the game. Rebuilding is part of the strategy.
 
 The design borrows ideas from:
@@ -101,7 +101,7 @@ The goal is not to copy those games. It is to use their lessons to make Dune: Im
 - 19-hex tight map for 2 players.
 - 61-hex epic map for 5–6 players.
 - Troop pipeline: home base → captured base → conflict region → policy combat.
-- Secret commitment between policy and Battleground.
+- Secret commitment: simultaneous hidden Battleground orders; the conflict region is policy-only.
 - Dice combat with Imperium cards, intrigue, leaders, terrain, and resources.
 - Influence cap, dominance, faction seats, and alliance tokens.
 - Region income, army support, desert water, and blockades.
@@ -129,7 +129,7 @@ Dune and Dune: Imperium are trademarks of their respective owners. All game rule
 | File | Contents |
 |---|---|
 | `README.part1.md` | Introduction, components, map anatomy, factions, troops, control |
-| `README.part2.md` | Setup, round sequence, march and deployment, battle actions |
+| `README.part2.md` | Setup, round sequence, Command and Battleground actions |
 | `README.part3.md` | Secret commitment, battles, policy combat, influence and alliances |
 | `README.part4.md` | Economy, scoring, player counts, optional modules, expansion compatibility |
 | `README.part5.md` | Strategy, FAQ, quick reference |
@@ -161,7 +161,7 @@ Both checks must print `ISSUES: 0`.
 
 - Keep the base game's policy board, deck-building, worker placement, influence tracks, and conflict deck as the engine.
 - Troops are recruited at home bases; do not restore the base game's free Combat-space deployment.
-- A troop in the conflict region must still choose between **Policy** and **Battleground**. Do not let one troop do both.
+- A troop in the conflict region adds policy strength; a troop in any other region fights on the Battleground. Do not let one troop do both.
 - Control still requires an own troop and the absence of enemy troops and neutral defenders.
 - Influence caps and alliances still depend on controlled faction regions.
 - Update every affected section, FAQ entry, quick-reference row, and optional-module rule when changing a number or timing rule.
@@ -178,9 +178,9 @@ If you are about to play your first game, do this:
 3. Put 2 neutral defenders on each faction seat.
 4. Reveal the first conflict and place the flag.
 5. Play the normal policy board.
-6. In the march phase, move troops from your home base toward the conflict region.
-7. Before combat, secretly split your troops in the conflict region between **Policy** and **Battleground**.
-8. Fight the Battleground battle, then the policy combat.
+6. In the Command phase, move troops from your home base toward the conflict region and other regions.
+7. After Command, secretly choose your Battleground orders, reveal together, and fight every contested non-conflict region.
+8. In Combat, send troops in the conflict region to policy combat at 2 strength each and resolve the conflict.
 9. Check influence caps and alliances at the end of the round.
 10. Do not use optional modules until game 2.
 

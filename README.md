@@ -81,8 +81,11 @@ Ilban) is written up in [`LLM_GAME_REPORT.md`](LLM_GAME_REPORT.md).
 ## Game variants
 
 The start screen lets you pick either **Dune: Imperium** (base game) or
-**Dune: Imperium – Uprising** by clicking its box image; the selected game is
-highlighted and the leader gallery switches to that game's leaders.
+**Dune: Imperium – Uprising** by clicking its box image. When **Dune: Imperium**
+is selected you can additionally toggle **+ Ultimate (Battleground)** to play the
+fan expansion below; the map-shape dropdown then lists the available boards.
+The selected game is highlighted and the leader gallery switches to that game's
+leaders.
 
 Uprising is implemented as a full standalone variant in the same engine: its own
 board spaces and observation posts, the four Factions, Spies, Sandworms, the
@@ -90,6 +93,27 @@ Shield Wall, Maker Hooks, battle-icon Victory Points, sandworm reward doubling,
 Objectives, and the *Prepare the Way* / *The Spice Must Flow* reserve. Its
 component data lives in `data-uprising.js` and its official card/board art in
 `assets/uprising/`.
+
+### Dune: Imperium – Ultimate (the Battleground)
+
+Ultimate wraps the base game in a hex-map military layer. Its component data is
+generated from `my-expansion/maps/shape_*.json` into `data-ultimate.js`, and its
+rules live in `engine-ultimate.js` (an overlay on the base engine via
+`window.Game.hooks`). A round runs Start → Command → Secret commitment → Combat →
+End: you use agents, then spend **military actions** to march, deploy, orbital
+drop, claim, and fortify; after everyone passes, the **Secret commitment**
+resolves a battle in every contested non-conflict region, and the **Combat**
+phase sends troops from the conflict region to the normal policy conflict.
+
+The expansion ships **15 selectable map shapes** with balance measurements
+(`my-expansion/maps/balance_results.csv`), from the 12-hex *Dumbbell* to the
+61-hex *Epic*. Pick one in the start-screen dropdown, or set `rules.map` to a
+shape key (for example `"cross4"`) through the API. Every rule constant —
+military actions per round, march size, battle dice, income, and more — is a
+tunable field in the `rules` object so LLM agents can vary the game and measure
+the result. Regenerate the data after editing the shapes with
+`python3 tools/gen_ultimate_data.py`; play a headless game with
+`node tools/ultimate-selfplay.js`.
 
 ## Project layout
 
@@ -99,7 +123,12 @@ component data lives in `data-uprising.js` and its official card/board art in
 | `engine.js` | Rules engine (shared by UI and server) |
 | `data.js` | Base-game (Imperium) component data |
 | `data-uprising.js` | Dune: Imperium – Uprising component data |
+| `data-ultimate.js` | Generated Ultimate (Battleground) data: map shapes + rules |
+| `engine-ultimate.js` | Ultimate overlay: map, military actions, secret commitment, battles |
 | `assets/uprising/` | Official Uprising card, leader, conflict and board art |
+| `my-expansion/` | Fan-expansion source: map shapes, balance study, rulebook |
+| `tools/gen_ultimate_data.py` | Rebuilds `data-ultimate.js` from the map shapes |
+| `tools/ultimate-selfplay.js` | Headless Ultimate self-play smoke test |
 | `server.js` | Dependency-free HTTP API + static server |
 | `BOT_API.md`, `docs.html` | Bot documentation |
 | `examples/bot.js` | Runnable example bot |

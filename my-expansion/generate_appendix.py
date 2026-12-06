@@ -204,8 +204,8 @@ def main():
     )
     out.append(
         "- **Activated region specials.** Guild Bank, Tuek's Sietch, Smuggler's Den, and similar once-per-round "
-        "specials are used during the controller's march phase. They do not count as a march. You must control the "
-        "region. If a special states its own timing, follow that text."
+        "specials are used during the controller's Command phase and cost 1 military action point. They do not count "
+        "as a march. You must control the region. If a special states its own timing, follow that text."
     )
     out.append(
         "- **Terrain restatements.** Some specials repeat the terrain bonus already in the `Def` column "
@@ -272,7 +272,7 @@ def main():
         "follows normal movement restrictions and cannot move troops out of a contested region by this free march."
     )
     out.append(
-        "- **The Great Flat hazard.** Resolve it in phase 7 after desert water and before influence caps. Each player "
+        "- **The Great Flat hazard.** Resolve it in Phase 5 (End of round) after desert water and before influence caps. Each player "
         "with troops there rolls separately; a player with Fremen support or who spends 1 Water ignores the result. "
         "The hazard can remove the last troop from the region."
     )
@@ -283,9 +283,9 @@ def main():
     )
     out.append(
         "- **Troop movement specials.** Effects that move troops between controlled bases (Spaceport seat, "
-        "Navigator's Keep, and the Guild alliance's Heighliner ability) are used during the march phase and do not "
-        "count as a march. They cannot move troops out of a contested region by special movement; commitment to Policy "
-        "is not movement."
+        "Navigator's Keep, and the Guild alliance's Heighliner ability) are used during the Command phase and cost 1 "
+        "military action point. They do not count as a march. They cannot move troops out of a contested region by "
+        "special movement; sending troops to the conflict region is not movement and does not unlock a region."
     )
     out.append(
         "- **Arrakeen.** Its +1 combat strength applies in **policy combat** only, and only when Arrakeen is the "
