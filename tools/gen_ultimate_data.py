@@ -30,9 +30,10 @@ REGION_FIELDS = [
 RULES = {
     'map': 'auto',                 # 'auto' | shape key (e.g. 'cross4')
     'vpTarget': 8,
+    'commitKeep': {'highest': 1, 'others': 0.5},  # committed survivors: highest keeps all; others keep half
     'scoring': {
-        'seatInfluence': True,  # +1 influence per held faction seat each round
-        'objectiveVP': False,   # +1 VP per round for holding the conflict region
+        'objectiveVP': True,    # +1 VP per round for sole control of the conflict region
+        'seatInfluence': False, # optional: +1 influence per held faction seat each round
     },
     'income': {
         'regionsByCount': {'2': 2, '3': 3, '4': 3, '5': 4, '6': 4},

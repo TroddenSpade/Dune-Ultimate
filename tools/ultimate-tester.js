@@ -124,10 +124,10 @@ function chooseAgent(persona, p, G) {
 
 function scoreMil(persona, a) {
   let s = 0;
-  if (a.action === 'orbital') s = persona === 'aggressive' ? 7 : (persona === 'political' ? 4 : 3);
-  else if (a.action === 'march') s = persona === 'aggressive' ? 5 : 2.5;
-  else if (a.action === 'claim') s = persona === 'economic' || persona === 'political' ? 4.5 : 3;
-  else if (a.action === 'deploy') s = persona === 'aggressive' ? 4 : 2;
+  if (a.action === 'orbital') s = persona === 'aggressive' ? 7 : (persona === 'balanced' ? 5.5 : (persona === 'political' ? 4 : 3));
+  else if (a.action === 'march') s = persona === 'aggressive' ? 5 : (persona === 'balanced' ? 4 : 2.5);
+  else if (a.action === 'claim') s = persona === 'economic' || persona === 'political' ? 4.5 : (persona === 'balanced' ? 4 : 3);
+  else if (a.action === 'deploy') s = persona === 'aggressive' ? 4 : (persona === 'balanced' ? 3.5 : 2);
   else if (a.action === 'fortify') s = persona === 'economic' ? 2 : 1;
   else if (a.action === 'pass') s = -1;
   // Prefer larger moves (more troops committed) and towards the conflict region.
@@ -135,11 +135,22 @@ function scoreMil(persona, a) {
   return s + Math.random() * 0.5;
 }
 
+function describeMil(a) {
+  if (!a) return '';
+  if (a.action === 'march') return 'march ' + a.n + ' ' + a.from + ' -> ' + a.to;
+  if (a.action === 'deploy') return 'deploy ' + a.n + ' -> ' + a.to;
+  if (a.action === 'orbital') return 'orbital ' + a.n + ' to conflict';
+  if (a.action === 'claim') return 'claim ' + a.region;
+  if (a.action === 'fortify') return 'fortify ' + a.region;
+  return a.action;
+}
+
 async function playOne(cfg) {
   const sandbox = makeSandbox(cfg.seed + ':engine');
   sandbox.setTimeout = setTimeout;
   let currentSeat = 0;
   const buyState = {};
+  const tlog = [];
   sandbox.UI = {
     render() {}, log() {}, toast() {},
     setPrompt() {},
@@ -147,7 +158,10 @@ async function playOne(cfg) {
     chooseNumber: async (title, min, max, d, seat) => {
       const persona = cfg.personas[(typeof seat === 'number' ? seat : 0) % cfg.personas.length];
       if (/conflict zone/i.test(String(title))) {
-        return max; // committing fully is the dominant play in every persona
+        const frac = { aggressive: 1, political: 0.7, economic: 0.6, balanced: 0.8 }[persona];
+        const v = Math.max(min, Math.min(max, Math.round(max * (frac == null ? 0.75 : frac))));
+        tlog.push({ kind: 'commit', seat, value: v });
+        return v;
       }
       return typeof d === 'number' ? d : max;
     },
@@ -163,6 +177,7 @@ async function playOne(cfg) {
           const ratio = m ? (+m[1] - +m[2]) : 0;
           if (ratio > bestRatio) { bestRatio = ratio; best = o; }
         }
+        tlog.push({ kind: 'order', seat, target: best.value, label: best.label });
         return best.value;
       }
       const first = list.find((o) => o.value !== null && o.value !== undefined);
@@ -208,7 +223,7 @@ async function playOne(cfg) {
   const rules = { aiDelay: 0 };
   if (cfg.map && cfg.map !== 'auto') rules.map = cfg.map;
 
-  const metrics = { military: {}, errors: [], anomalies: [] };
+  const metrics = { military: {}, errors: [], anomalies: [], transcript: tlog };
   const origBg = G.bgAction;
   G.bgAction = async function (payload) {
     const act = payload && payload.action;
@@ -244,24 +259,27 @@ async function playOne(cfg) {
       const canReveal = la.some((a) => a.action === 'reveal') || !p.bgRevealed;
       const mil = la.filter((a) => a.action !== 'reveal' && a.action !== 'pass');
       let acted = false;
+      let actionDesc = '';
       // 1. agent placement
       if (!p.bgRevealed && p.agentsAvail > 0) {
         const a = chooseAgent(persona, p, G);
-        if (a) { await G.playAgent(a.card.uid, a.spaceId); acted = true; }
+        if (a) { await G.playAgent(a.card.uid, a.spaceId); acted = true; actionDesc = 'agent: ' + a.card.id + ' -> ' + a.spaceId; }
       }
       // 2. reveal
-      if (!acted && !p.bgRevealed) { await G.takeReveal(); acted = true; }
+      if (!acted && !p.bgRevealed) { await G.takeReveal(); acted = true; actionDesc = 'reveal hand'; }
       // 3. military
       if (!acted && mil.length) {
         const best = mil.slice().sort((x, y) => scoreMil(persona, y) - scoreMil(persona, x))[0];
         if (best && scoreMil(persona, best) > 0) {
           const ok = await G.bgAction(best);
           acted = !!ok;
+          if (ok) actionDesc = 'military: ' + describeMil(best);
           if (!ok) metrics.rejected = (metrics.rejected || 0) + 1;
         }
       }
       // 4. pass
-      if (!acted) { await G.bgAction({ action: 'pass' }); acted = true; }
+      if (!acted) { await G.bgAction({ action: 'pass' }); acted = true; actionDesc = 'pass'; }
+      tlog.push({ kind: 'turn', round: S.round, seat: p.idx, persona, action: actionDesc, legal: mil.length });
     } catch (err) {
       metrics.errors.push('turn p' + p.idx + ': ' + err.message);
     }
@@ -278,6 +296,8 @@ function finish(G, metrics, cfg) {
   const out = Object.assign({ players: cfg.players, map: cfg.map, seed: cfg.seed, military: metrics.military, errors: metrics.errors, anomalies: metrics.anomalies }, {});
   if (!S) { out.failed = true; return out; }
   out.over = !!S.over;
+  out.transcript = metrics.transcript || [];
+  out.gameLog = (S.log || []).map((e) => e.msg);
   out.round = S.round;
   out.winner = S.winner ? S.winner.idx : null;
   out.vps = S.players.map((p) => p.vp);

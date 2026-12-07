@@ -113,12 +113,14 @@ shape key (for example `"cross4"`) through the API. Every rule constant —
 military actions per round, march size, battle dice, income, and more — is a
 tunable field in the `rules` object so LLM agents can vary the game and measure
 the result. The **vp target** (`rules.vpTarget`, default 8 for the web build),
-**territorial influence** (`rules.scoring.seatInfluence`: +1 influence per held
-faction seat each round), and the battle chart (a 6 deals 2 hits, a 5 deals 1 hit
-and 1 shield, shields cancel hits; the loser loses the difference, the winner
-loses 1, ties cost both 1) are all part of that surface. Regenerate the data
-after editing the shapes with `python3 tools/gen_ultimate_data.py`; play a
-persona-driven balance run with `node tools/ultimate-tester.js`.
+**commit keep** (`rules.commitKeep`: the highest committer keeps all its
+committed troops, others keep half), the **conflict-objective VP**
+(`rules.scoring.objectiveVP`: +1 VP per round for sole control of the conflict
+region), and the battle chart (a 6 deals 2 hits, a 5 deals 1 hit and 1 shield,
+shields cancel hits; the loser loses the difference, the winner loses 1, ties
+cost both 1) are all part of that surface. Regenerate the data after editing the
+shapes with `python3 tools/gen_ultimate_data.py`; play a persona-driven balance
+run with `node tools/ultimate-tester.js`.
 
 ## Project layout
 

@@ -259,6 +259,15 @@
     bg.secret = {};
     bg.revealedOrders = false;
     bg.lastBattles = [];
+    var prevConflictRegion = bg.conflictRegion;
+    // Optional: the sole controller of last round's conflict region scores +1 VP.
+    if (RULES.scoring && RULES.scoring.objectiveVP && state.round > 1 && prevConflictRegion && bg.regions[prevConflictRegion]) {
+      var pcr = bg.regions[prevConflictRegion];
+      if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && enemyTroopsHere(prevConflictRegion, pcr.control) === 0 && state.players[pcr.control]) {
+        state.players[pcr.control].vp += 1;
+        G.logMsg(state.players[pcr.control].name + ' held the conflict objective (' + pcr.name + ') (+1 VP).', 'hl');
+      }
+    }
     var conflict = state.conflict;
     var rid = null;
     if (conflict) {
@@ -272,7 +281,13 @@
         rid = key ? map[key] : null;
       }
     }
-    bg.conflictRegion = rid && bg.regions[rid] ? rid : (bg.regions['arrakeen'] ? 'arrakeen' : bg.order[0]);
+    if (!rid || !bg.regions[rid]) {
+      // Fallback: rotate the conflict region across named, capturable regions so
+      // every map shape exposes its geography (TI shapes carry no card mapping).
+      var pool = bg.order.filter(function (id) { var r = bg.regions[id]; return r && r.named && !r.deep && !isProtectedHome(id); });
+      rid = pool.length ? pool[(Math.max(0, (state.conflictIdx || 1) - 1)) % pool.length] : (bg.regions['arrakeen'] ? 'arrakeen' : bg.order[0]);
+    }
+    bg.conflictRegion = rid;
 
     state.players.forEach(function (p) {
       bg.p[p.idx] = resetApron();
@@ -756,23 +771,17 @@
         winner.troopsInConflict = 0;
         G.logMsg(winner.name + ' keeps ' + keep + ' committed troop(s) in the conflict region.', 'hl');
       }
-      // Runner-up keeps half of its committed troops (round down), softening the
-      // all-or-nothing commit.
-      var rest = players.filter(function (p) { return (p.conflictCommit || 0) > 0 && tied.indexOf(p) < 0; })
-        .sort(function (a, b) { return (b.conflictCommit || 0) - (a.conflictCommit || 0); });
-      if (rest.length) {
-        var second = rest[0];
-        var keep2 = Math.floor((second.troopsInConflict || 0) / 2);
-        if (keep2) {
-          setOwn(bg.conflictRegion, second.idx, own(bg.conflictRegion, second.idx) + keep2);
-          second.troopsInConflict = Math.max(0, (second.troopsInConflict || 0) - keep2);
-          G.logMsg(second.name + ' keeps ' + keep2 + ' committed troop(s) as runner-up.', 'hl');
-        }
-      }
     }
+    var othersKeep = (RULES.commitKeep && typeof RULES.commitKeep.others === 'number') ? RULES.commitKeep.others : 0;
     players.forEach(function (p) {
-      if (p.conflictCommit && p.troopsInConflict) {
-        G.logMsg(p.name + ' loses ' + p.troopsInConflict + ' committed troop(s).');
+      if (p.conflictCommit) {
+        var left = p.troopsInConflict || 0;
+        var keepN = Math.floor(left * othersKeep);
+        if (keepN) {
+          setOwn(bg.conflictRegion, p.idx, own(bg.conflictRegion, p.idx) + keepN);
+          G.logMsg(p.name + ' keeps ' + keepN + ' committed troop(s).', 'hl');
+        }
+        if (left - keepN > 0) G.logMsg(p.name + ' loses ' + (left - keepN) + ' committed troop(s).');
       }
       p.conflictCommit = 0;
     });
@@ -855,13 +864,27 @@
   function battleSpend(idx, room) {
     var p = S().players[idx];
     var dice = 0, cancel = 0;
-    if (room > dice && p.bgHand && p.bgHand.length) {
+    // 1 card from the revealed hand (combat icons, max 3 dice).
+    if (p.bgHand && p.bgHand.length) {
       var best = -1, bi = -1;
       for (var i = 0; i < p.bgHand.length; i++) { var cd = cardCombatDice(p.bgHand[i].id); if (cd > best) { best = cd; bi = i; } }
       if (best > 0) { p.bgHand.splice(bi, 1); dice += best; }
     }
-    if (room > dice && p.solari >= 1) { p.solari -= 1; dice++; }
-    if (room > dice) dice++; else cancel++;
+    // 1 Combat Intrigue: +1 die or cancel 1 hit.
+    if (p.intrigue && p.intrigue.length) {
+      var ci = -1;
+      for (var j = 0; j < p.intrigue.length; j++) {
+        var d = G.intrigueDef(p.intrigue[j]);
+        if (d && (d.type === 'combat' || d.type === 'combo' || (d.combat && d.combat.length))) { ci = j; break; }
+      }
+      if (ci >= 0) { p.intrigue.splice(ci, 1); if (dice + 1 <= room) dice += 1; else cancel += 1; }
+    }
+    // 1 resource: Spice = +1 die, Water = cancel 1 hit, Solari = +1 die (reroll).
+    if (p.spice >= 1 && dice + 1 <= room) { p.spice -= 1; dice += 1; }
+    else if (p.water >= 1) { p.water -= 1; cancel += 1; }
+    else if (p.solari >= 1) { p.solari -= 1; if (dice + 1 <= room) dice += 1; else cancel += 1; }
+    // Leader battle ability: +1 die or cancel 1 hit (generic default).
+    if (dice + 1 <= room) dice += 1; else cancel += 1;
     return { dice: dice, cancel: cancel };
   }
 
@@ -936,10 +959,26 @@
   /* ---------- public introspection for UI/bots ---------- */
   G.hooks.beforeEndgame = function () {
     if (!active) return;
+    // Arrakeen: +1 VP to its controller (rulebook 13.3).
     var r = bg && bg.regions['arrakeen'];
     if (r && r.control !== null && r.control !== undefined && S().players[r.control]) {
       S().players[r.control].vp += 1;
       G.logMsg(S().players[r.control].name + ' controls Arrakeen (+1 VP at game end).', 'hl');
+    }
+    // Most faction seats: the unique player with the most controlled seats gains +1 VP.
+    var counts = {};
+    for (var id in bg.regions) {
+      var reg = bg.regions[id];
+      if (reg.seat && reg.control !== null && reg.control !== undefined) counts[reg.control] = (counts[reg.control] || 0) + 1;
+    }
+    var best = 0, leaders = [];
+    for (var k in counts) {
+      if (counts[k] > best) { best = counts[k]; leaders = [Number(k)]; }
+      else if (counts[k] === best && best > 0) leaders.push(Number(k));
+    }
+    if (leaders.length === 1 && S().players[leaders[0]]) {
+      S().players[leaders[0]].vp += 1;
+      G.logMsg(S().players[leaders[0]].name + ' controls the most faction seats (' + best + ') (+1 VP at game end).', 'hl');
     }
   };
   G.bgActive = function () { return active; };
