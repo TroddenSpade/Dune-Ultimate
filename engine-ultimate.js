@@ -99,22 +99,25 @@
   function isHome(rid) { return !!(def(rid) && def(rid).is_home_base); }
   function homeOf(idx) { return bg.homeBaseOf[idx]; }
   // A protected home base belongs to a player. An unused home base is a neutral,
-  // capturable outpost (README 5.3).
+  // capturable outpost (rulebook 5.3).
   function isProtectedHome(rid) { var r = bg.regions[rid]; return !!(r && r.homeOwner !== undefined && r.homeOwner !== null); }
-  function contested(rid) {
+  // A region is worth offering as an Attack target when the acting player's
+  // troops have someone to fight or an unprotected enemy marker to liberate.
+  // Control itself is never suppressed by presence (rulebook 4.4).
+  function hasOpposition(rid) {
     if (rid === bg.conflictRegion) return false;
     if (isProtectedHome(rid)) return false;
     var r = bg.regions[rid]; if (!r) return false;
     var sides = 0; for (var k in r.troops) if (r.troops[k] > 0) sides++;
     if ((r.neutral || 0) > 0 && sides >= 1) return true;
     if (sides >= 2) return true;
-    // Enemy troops occupying a controlled region suppress its marker.
+    // An enemy marker with no defending troops can be liberated.
     if (sides >= 1 && r.control !== null && r.control !== undefined && !(r.troops[r.control] > 0)) return true;
     return false;
   }
-  function contestedList() {
+  function oppositionList() {
     var out = [];
-    for (var id in bg.regions) if (contested(id)) out.push(id);
+    for (var id in bg.regions) if (hasOpposition(id)) out.push(id);
     return out;
   }
   function totalTroops(p) {
@@ -263,7 +266,7 @@
     // Optional: the sole controller of last round's conflict region scores +1 VP.
     if (RULES.scoring && RULES.scoring.objectiveVP && state.round > 1 && prevConflictRegion && bg.regions[prevConflictRegion]) {
       var pcr = bg.regions[prevConflictRegion];
-      if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && enemyTroopsHere(prevConflictRegion, pcr.control) === 0 && state.players[pcr.control]) {
+      if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && state.players[pcr.control]) {
         state.players[pcr.control].vp += 1;
         G.logMsg(state.players[pcr.control].name + ' held the conflict objective (' + pcr.name + ') (+1 VP).', 'hl');
       }
@@ -295,6 +298,7 @@
       p.combatBonus = 0;
       p.conflictCommit = 0;
       p.policyBase = 0;
+      p.pendingConflictClaim = false;
       syncSupply(p);
     });
     collectIncome(state);
@@ -312,7 +316,7 @@
       for (var fac in (BG.FACTION_SEATS || {})) {
         var seatId = BG.FACTION_SEATS[fac];
         var sr = bg.regions[seatId];
-        if (sr && sr.control === p.idx && (sr.neutral || 0) === 0 && enemyTroopsHere(seatId, p.idx) === 0) {
+        if (sr && sr.control === p.idx && (sr.neutral || 0) === 0) {
           await G.gainInfluence(p, fac, 1);
         }
       }
@@ -331,7 +335,7 @@
     var out = [];
     for (var id in bg.regions) {
       var r = bg.regions[id];
-      if (r.control === idx && !isProtectedHome(id) && !contested(id)) out.push(id);
+      if (r.control === idx && !isProtectedHome(id)) out.push(id);
     }
     return out;
   }
@@ -495,7 +499,7 @@
         var r = bg.regions[id];
         if (!isHome(id)) continue;
         if (r.control !== p.idx || id === homeOf(p.idx)) continue;
-        if (r.neutral > 0 || enemyTroopsHere(id, p.idx) > 0) continue;
+        if (!canEnterRegion(id, p.idx)) continue;
         var maxD = Math.min(p.garrison, Math.floor(p.solari / Math.max(1, m.deploySolariPerTroop)), roomFor(id, p.idx), 6);
         countChoices(maxD).forEach(function (n) { out.push({ type: 'battleground', action: 'deploy', to: id, n: n }); });
       }
@@ -503,7 +507,7 @@
       var orbitalCost = m.orbitalSpicePerTroop;
       if (bg.regions['spaceport'] && bg.regions['spaceport'].control === p.idx) orbitalCost = Math.max(m.orbitalMinSpice, orbitalCost - m.spaceportOrbitalDiscount);
       orbitalCost = Math.max(m.orbitalMinSpice, orbitalCost);
-      var maxO = Math.min(p.garrison, Math.floor(p.spice / orbitalCost), roomFor(bg.conflictRegion, p.idx), 6);
+      var maxO = canEnterRegion(bg.conflictRegion, p.idx) ? Math.min(p.garrison, Math.floor(p.spice / orbitalCost), roomFor(bg.conflictRegion, p.idx), 6) : 0;
       countChoices(maxO).forEach(function (n) { out.push({ type: 'battleground', action: 'orbital', n: n, n2: orbitalCost }); });
       // March.
       var dests = {};
@@ -602,7 +606,7 @@
       var fee = 0;
       if (apron(p).freeClaim > 0) apron(p).freeClaim--; else fee = m.claimSolariAfter;
       if (p.solari < fee) { window.UI.toast('Need ' + fee + ' Solari to claim.'); return false; }
-      p.solari -= fee; p.controlMarkers = Math.max(0, (p.controlMarkers || 0) - 1);
+      p.solari -= fee;
       setControl(region, p.idx); bg.regions[region].outpost = false;
       G.logMsg(p.name + ' claims ' + bg.regions[region].name + '.', 'hl');
       afterMilitary(p, 'claim'); return true;
@@ -677,7 +681,7 @@
   G.hooks.beforeCombat = async function () {
     if (!active) return;
     var st = S();
-    var list = contestedList();
+    var list = oppositionList();
     G.logMsg('— Secret commitment —', 'hl');
     // Collect secret orders and conflict commitments (sequentially; humans use
     // their decision UI).
@@ -741,6 +745,43 @@
     G.render();
   };
 
+  // A conflict-card control reward is converted into a free claim of this
+  // round's conflict region, resolved after survivors return (rulebook 10.5).
+  var BLOC_FACTION = { emperor: 'emperor', guild: 'guild', fremen: 'fremen', bene_gesserit: 'bg' };
+  G.hooks.applyReward = async function (p, r, ctx) {
+    if (!active) return false;
+    var k = r && (r.k || r.kind);
+    // In a faction-bloc conflict, an "any faction" influence reward is locked
+    // to that bloc's faction; neutral conflicts keep a free choice (rulebook
+    // 10.5). `influence2` is the base game's "gain 2 with any faction".
+    if (k === 'infany' || k === 'influence2') {
+      var reg = bg.regions[bg.conflictRegion];
+      var fac = reg && reg.bloc ? BLOC_FACTION[reg.bloc] : null;
+      if (!fac) return false;
+      var n = k === 'influence2' ? 2 : ((r && r.n) || 1);
+      n *= (ctx && ctx.mult) || 1;
+      await G.gainInfluence(p, fac, n);
+      G.logMsg(p.name + ' gains ' + n + ' influence with ' + (G.factions[fac] ? G.factions[fac].name : fac) + ' (bloc conflict).', 'hl');
+      return true;
+    }
+    if (k !== 'control') return false;
+    p.pendingConflictClaim = true;
+    G.logMsg(p.name + ' will claim the conflict region if they still hold it after the conflict.', 'hl');
+    return true;
+  };
+
+  function tryFreeClaim(p, rid) {
+    var r = bg.regions[rid];
+    if (!r) return false;
+    if (r.control === p.idx) return true;
+    if (own(rid, p.idx) < 1) return false;
+    if (enemyTroopsHere(rid, p.idx) > 0 || (r.neutral || 0) > 0) return false;
+    if ((p.controlMarkers || 0) <= 0) return false;
+    setControl(rid, p.idx);
+    r.outpost = false;
+    return true;
+  }
+
   G.hooks.afterCombat = function (state) {
     if (!active) return;
     var players = state.players || [];
@@ -786,12 +827,24 @@
       p.conflictCommit = 0;
     });
 
+    // Conflict-card control rewards are free claims of the conflict region,
+    // and only succeed if the recipient still meets the normal claim terms.
+    players.forEach(function (p) {
+      if (!p.pendingConflictClaim) return;
+      p.pendingConflictClaim = false;
+      if (tryFreeClaim(p, bg.conflictRegion)) {
+        G.logMsg(p.name + ' takes the conflict region with the card\'s control reward.', 'hl');
+      } else {
+        G.logMsg(p.name + ' cannot claim the conflict region: no qualifying ground presence.', '');
+      }
+    });
+
     // An existing controller keeps the marker. If nobody controls the region,
     // a sole occupant may place a free marker.
     if (!cr.control) {
       var holders = [];
       for (var k in cr.troops) if (cr.troops[k] > 0) holders.push(Number(k));
-      if (holders.length === 1) cr.control = holders[0];
+      if (holders.length === 1) setControl(bg.conflictRegion, holders[0]);
     }
     syncAll();
   };
@@ -802,6 +855,9 @@
     if (prev === idx) return;
     if (prev !== null && prev !== undefined && S().players[prev]) {
       S().players[prev].controlMarkers = Math.min(12, (S().players[prev].controlMarkers || 0) + 1);
+    }
+    if (idx !== null && idx !== undefined && S().players[idx]) {
+      S().players[idx].controlMarkers = Math.max(0, (S().players[idx].controlMarkers || 0) - 1);
     }
     r.control = (idx === null || idx === undefined) ? null : idx;
   }
@@ -814,9 +870,13 @@
 
   function postBattleControl(rid) {
     var r = bg.regions[rid];
-    if (r.neutral > 0) { setControl(rid, null); return; }
+    // Surviving neutral defenders leave the region neutral: no marker changes.
+    if (r.neutral > 0) return;
     var here = playersHere(rid);
-    setControl(rid, here.length === 1 ? here[0] : null);
+    // A sole occupant captures or retains the region. With two occupants the
+    // region stays shared and any existing control marker remains in place;
+    // with none, the marker (if any) stays unprotected (rulebook 9.9).
+    if (here.length === 1) setControl(rid, here[0]);
   }
 
   function friendlyOrEmpty(rid, idx, need) {
@@ -900,13 +960,22 @@
     if (!sides.length && r.neutral === 0) return;
 
     // Attacker: a player who chose Attack here; if both attacked, the larger
-    // force presses the attack. No attack order means no battle.
-    var attacker = null;
-    sides.forEach(function (s) {
+    // force presses the attack. On a tie the controller defends, so the other
+    // player attacks; with no controller, turn order breaks the tie. No attack
+    // order means no battle.
+    var attackers = sides.filter(function (s) {
       var o = bg.secret[s.idx];
-      if (o && o.attack === rid) { if (!attacker || s.n > attacker.n) attacker = s; }
+      return !!(o && o.attack === rid);
     });
-    if (!attacker) return;
+    if (!attackers.length) return;
+    var attacker = attackers[0];
+    if (attackers.length > 1) {
+      var ranked = attackers.slice().sort(function (a, b) { return b.n - a.n || turnRank(a.idx) - turnRank(b.idx); });
+      if (ranked[0].n === ranked[1].n && r.control !== null && r.control !== undefined) {
+        var ctrl = attackers.filter(function (s) { return s.idx === r.control; })[0];
+        attacker = ctrl ? (attackers.filter(function (s) { return s.idx !== r.control; })[0] || ranked[0]) : ranked[0];
+      } else attacker = ranked[0];
+    }
     var neutralDef = r.neutral > 0;
     var defender = neutralDef ? null : (sides.filter(function (s) { return s.idx !== attacker.idx; })[0] || null);
 
