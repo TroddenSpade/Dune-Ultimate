@@ -445,6 +445,7 @@
       <span class="spacer"></span>
       <span class="tb-right">
         <a class="tb-link" href="docs.html" target="_blank" rel="noopener">Engine API</a>
+        <a class="tb-link" href="my-expansion/rulebook.html" target="_blank" rel="noopener"${D.VARIANT === 'ultimate' ? '' : ' hidden'}>Rulebook</a>
         <button data-act="help">How to Play</button>
         <button data-act="newgame">New Game</button>
       </span>`;

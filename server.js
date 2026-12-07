@@ -1092,6 +1092,7 @@ function serveStatic(req, res, pathname) {
   let rel;
   if (pathname === '/' || pathname === '/index.html') rel = 'index.html';
   else if (pathname === '/docs' || pathname === '/docs/') rel = 'docs.html';
+  else if (pathname === '/rulebook' || pathname === '/rulebook/') rel = 'my-expansion/rulebook.html';
   else if (pathname === '/BOT_API.md') rel = 'BOT_API.md';
   else rel = pathname.replace(/^\/+/, '');
 

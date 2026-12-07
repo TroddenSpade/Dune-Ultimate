@@ -99,28 +99,12 @@ component data lives in `data-uprising.js` and its official card/board art in
 Ultimate wraps the base game in a hex-map military layer. Its component data is
 generated from `my-expansion/maps/shape_*.json` into `data-ultimate.js`, and its
 rules live in `engine-ultimate.js` (an overlay on the base engine via
-`window.Game.hooks`). A round runs Start → Command → Secret commitment → Combat →
-End: you use agents, then spend **military actions** to march, deploy, orbital
-drop, claim, and fortify; after everyone passes, the **Secret commitment**
-resolves battles only in regions a player chose to **Attack**, and the
-**Combat** phase moves conflict-region troops to policy bases, commits troops to
-the normal policy conflict, then returns survivors.
+`window.Game.hooks`), driven by a tunable `rules` object.
 
-The expansion ships **15 selectable map shapes** with balance measurements
-(`my-expansion/maps/balance_results.csv`), from the 12-hex *Dumbbell* to the
-61-hex *Epic*. Pick one in the start-screen dropdown, or set `rules.map` to a
-shape key (for example `"cross4"`) through the API. Every rule constant —
-military actions per round, march size, battle dice, income, and more — is a
-tunable field in the `rules` object so LLM agents can vary the game and measure
-the result. The **vp target** (`rules.vpTarget`, default 8 for the web build),
-**commit keep** (`rules.commitKeep`: the highest committer keeps all its
-committed troops, others keep half), the **conflict-objective VP**
-(`rules.scoring.objectiveVP`: +1 VP per round for sole control of the conflict
-region), and the battle chart (a 6 deals 2 hits, a 5 deals 1 hit and 1 shield,
-shields cancel hits; the loser loses the difference, the winner loses 1, ties
-cost both 1) are all part of that surface. Regenerate the data after editing the
-shapes with `python3 tools/gen_ultimate_data.py`; play a persona-driven balance
-run with `node tools/ultimate-tester.js`.
+> **The rulebook is [`my-expansion/rulebook.html`](my-expansion/rulebook.html)** —
+> one standalone web page with diagrams, from setup to scoring. That page is the
+> single, authoritative rulebook and readme for the expansion; this README only
+> covers how to run the app and the API.
 
 ## Project layout
 
@@ -133,8 +117,10 @@ run with `node tools/ultimate-tester.js`.
 | `data-ultimate.js` | Generated Ultimate (Battleground) data: map shapes + rules |
 | `engine-ultimate.js` | Ultimate overlay: map, military actions, secret commitment, battles |
 | `assets/uprising/` | Official Uprising card, leader, conflict and board art |
-| `my-expansion/` | Fan-expansion source: map shapes, balance study, rulebook |
+| `my-expansion/` | Fan-expansion source: map shapes and balance study |
+| `my-expansion/rulebook.html` | **The single, authoritative Dune: Ultimate rulebook (graphical web page)** |
 | `tools/gen_ultimate_data.py` | Rebuilds `data-ultimate.js` from the map shapes |
+| `tools/ultimate-tester.js` | Persona-driven Ultimate balance harness |
 | `tools/ultimate-selfplay.js` | Headless Ultimate self-play smoke test |
 | `server.js` | Dependency-free HTTP API + static server |
 | `BOT_API.md`, `docs.html` | Bot documentation |
