@@ -180,6 +180,37 @@ async function playOne(cfg) {
         tlog.push({ kind: 'order', seat, target: best.value, label: best.label });
         return best.value;
       }
+      const title = String(opts && opts.title);
+      if (/choose your home base/i.test(title)) {
+        const persona = cfg.personas[(typeof seat === 'number' ? seat : 0) % cfg.personas.length];
+        const wants = { aggressive: ['Troop'], economic: ['Solari', 'Spice'], political: ['Water'], balanced: [] }[persona] || [];
+        const score = (o) => {
+          let s = Math.random() * 0.2;
+          wants.forEach((w) => { if (String(o.label).indexOf(w) >= 0) s += 3; });
+          return s;
+        };
+        const best = list.slice().sort((a, b) => score(b) - score(a))[0];
+        tlog.push({ kind: 'base', seat, label: best && best.label });
+        return best ? best.value : null;
+      }
+      if (/place a starting troop in a .* region/i.test(title)) {
+        const S = sandbox.window.Game.getState();
+        const persona = cfg.personas[(typeof seat === 'number' ? seat : 0) % cfg.personas.length];
+        const scoreRegion = (id) => {
+          const r = S && S.bg && S.bg.regions ? S.bg.regions[id] : null;
+          if (!r) return 0;
+          const inc = r.income || {};
+          let s = (inc.solari || 0) + (inc.spice || 0) + (inc.water || 0) * 0.8 + (r.defense || 0) * 0.7;
+          if (persona === 'aggressive') s += (r.defense || 0) * 1.2 + (inc.troop || 0);
+          if (persona === 'economic') s += (inc.solari || 0) + (inc.spice || 0) * 1.3;
+          if (persona === 'political') s += (r.adjacent || []).length * 0.15;
+          if (persona === 'balanced') s += (r.defense || 0) * 0.5;
+          return s + Math.random() * 0.05;
+        };
+        const best = list.slice().sort((a, b) => scoreRegion(b.value) - scoreRegion(a.value))[0];
+        tlog.push({ kind: 'presence', seat, region: best && best.value });
+        return best ? best.value : null;
+      }
       const first = list.find((o) => o.value !== null && o.value !== undefined);
       return first ? first.value : (list[0] ? list[0].value : null);
     },

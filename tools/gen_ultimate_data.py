@@ -19,7 +19,7 @@ OUT = os.path.join(ROOT, 'data-ultimate.js')
 
 # Slim region schema: only what the engine, server and UI need.
 REGION_FIELDS = [
-    'id', 'name', 'type', 'x', 'y', 'q', 'r', 'adjacent', 'income',
+    'id', 'name', 'type', 'x', 'y', 'q', 'r', 'ring', 'adjacent', 'income',
     'defense_bonus', 'max_stack', 'is_seat', 'bloc', 'is_home_base',
     'base_bonus', 'neutral_defenders', 'starting_defenders',
     'is_deep_desert', 'is_named', 'tags',
@@ -30,15 +30,31 @@ REGION_FIELDS = [
 RULES = {
     'map': 'auto',                 # 'auto' | shape key (e.g. 'cross4')
     'vpTarget': 8,
+    # Victory target per player count. The conflict deck is the clock; see
+    # conflictExtra for the extra rounds.
+    'vpTargetByCount': {'2': 8, '3': 7, '4': 8, '5': 8, '6': 8},
+    # Add unused level-II conflicts to the deck so games get ~2 more rounds to
+    # reach the target instead of always ending on deck exhaustion.
+    'conflictExtra': 2,
     'commitKeep': {'highest': 1, 'others': 0.5},  # committed survivors: highest keeps all; others keep half
     'scoring': {
         'objectiveVP': True,    # +1 VP per round for sole control of the conflict region
+        'objectiveMinTroops': 2, # ...but only with a real garrison, not one parked troop
+        'territorialAlliance': True, # alliance needs dominance + regions, not just influence 4
+        'mostSeatsMin': 2,      # "most faction seats" needs at least this many seats
         'seatInfluence': False, # optional: +1 influence per held faction seat each round
     },
     'income': {
         'regionsByCount': {'2': 2, '3': 3, '4': 3, '5': 4, '6': 4},
         'homeBaseBonus': True,
         'blockade': True,
+    },
+    # Influence is gated by presence on the map: you cannot raise a faction's
+    # influence above the number of its regions where you have troops.
+    'influence': {
+        'presenceCap': True,
+        'countControl': True,   # a control marker also counts toward the cap (it persists)
+        'max': 4,
     },
     'military': {
         'actionPoints': 3,         # military actions per round (playtest dial 1-6)
@@ -68,6 +84,21 @@ RULES = {
     'conflictPolicyOnly': True,
     'attackOnly': True,
     'maxPlayersPerRegion': 2,
+    # Board placement: the Battleground is built ring by ring at setup. Every
+    # level's tiles are shuffled and dealt clockwise around the levels already
+    # placed (see the rulebook, "Build the Battleground"). 'shuffle' re-deals
+    # each level every game; 'fixed' uses the shape's canonical layout.
+    'placement': {
+        'mode': 'shuffle',       # 'shuffle' | 'fixed'
+        'clockwiseFrom': 'north', # the cell a level starts dealing from
+    },
+    # Setup drafts run in REVERSE turn order (last player first): first the
+    # home-base draft, then one starting troop in a region of each faction bloc.
+    'setup': {
+        'baseDraft': 'reverse',   # 'reverse' | 'random'
+        'startingPresence': True, # each player seeds presence in every faction
+        'startingInfluence': 0,   # no automatic influence; presence gates the cap instead
+    },
 }
 
 FACTION_SEATS = {

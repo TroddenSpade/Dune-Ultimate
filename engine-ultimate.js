@@ -65,6 +65,66 @@
     return BG.MAPS[d] ? d : (Object.keys(BG.MAPS)[0] || 'standard');
   }
 
+  /* ---------- board placement (build the Battleground ring by ring) ----------
+   * The map arrives as a set of cells, each already tagged with the level
+   * (ring) it belongs to and the region tile that the canonical layout puts
+   * there. Placement re-deals the tiles level by level exactly as the rulebook
+   * describes: level 0 (the capital) is fixed; for every deeper level the
+   * level's tiles are shuffled and then placed around the levels already
+   * placed, dealt clockwise from the northernmost cell of that level. Cells
+   * carry the geometry and adjacency; tiles carry the identity, income and
+   * tags, so a re-deal only moves tiles between cells -- it can never change a
+   * level's composition or unbalance it.
+   */
+  var TILE_SKIP = { q: 1, r: 1, x: 1, y: 1, ring: 1, adjacent: 1 };
+  function levelOf(r) {
+    if (r.ring !== undefined && r.ring !== null) return r.ring;
+    var q = r.q || 0, rr = r.r || 0;
+    return Math.max(Math.abs(q), Math.abs(rr), Math.abs(-q - rr));
+  }
+  function angleFromNorth(c) { return Math.atan2(c.x || 0, -(c.y || 0)); }
+  function tileFields(r) {
+    var t = {};
+    for (var k in r) if (!TILE_SKIP[k]) t[k] = r[k];
+    return t;
+  }
+  function dealBoard(map) {
+    var levels = {};
+    map.regions.forEach(function (r) {
+      var lv = levelOf(r);
+      (levels[lv] = levels[lv] || []).push(r);
+    });
+    var placements = [];
+    Object.keys(levels).map(Number).sort(function (a, b) { return a - b; }).forEach(function (lv) {
+      var group = levels[lv];
+      var cells = group.map(function (r) {
+        return { id: r.id, q: r.q, r: r.r, x: r.x, y: r.y, ring: r.ring,
+                 adjacent: (r.adjacent || []).slice() };
+      });
+      // Deal clockwise from due north around the already-placed inner levels.
+      cells.sort(function (a, b) { return angleFromNorth(a) - angleFromNorth(b); });
+      var tiles = G.shuffle(group.map(tileFields));
+      for (var i = 0; i < cells.length; i++) placements.push({ tile: tiles[i], cell: cells[i] });
+    });
+    // Rewrite each cell's adjacency (which names its original occupant) to name
+    // the tile that now sits in the neighbouring cell.
+    var tileAtCell = {};
+    placements.forEach(function (pl) { tileAtCell[pl.cell.id] = pl.tile.id; });
+    return placements.map(function (pl) {
+      var reg = {};
+      for (var k in pl.tile) reg[k] = pl.tile[k];
+      reg.q = pl.cell.q; reg.r = pl.cell.r; reg.x = pl.cell.x; reg.y = pl.cell.y;
+      reg.ring = pl.cell.ring;
+      reg.adjacent = pl.cell.adjacent.map(function (cn) { return tileAtCell[cn]; })
+        .filter(function (x) { return x; });
+      return reg;
+    });
+  }
+  function placedRegions(map) {
+    var mode = RULES.placement && RULES.placement.mode;
+    return (mode === 'fixed') ? map.regions : dealBoard(map);
+  }
+
   /* ---------- region helpers ---------- */
   function R(id) { return bg.regions[id]; }
   function def(id) { return bg.byId[id]; }
@@ -178,7 +238,19 @@
     if (!state || !state.cfg || state.cfg.variant !== 'ultimate') return;
     active = true;
     RULES = rulesFor(state.cfg);
+    // Victory target scales with player count (see rules.vpTargetByCount).
+    if (RULES.vpTargetByCount && RULES.vpTargetByCount[String(state.players.length)]) {
+      RULES.vpTarget = RULES.vpTargetByCount[String(state.players.length)];
+    }
     state.rules = RULES; // expose merged defaults (e.g. vpTarget) to the base engine
+    // Extend the conflict clock with unused level-II cards so the VP race has
+    // runway (rules.conflictExtra). Added at the front: popped last.
+    if (RULES.conflictExtra > 0 && state.conflictDeck && window.DATA && window.DATA.CONFLICTS) {
+      var have = {};
+      state.conflictDeck.forEach(function (c) { have[c.id] = 1; });
+      var pool = window.DATA.CONFLICTS.filter(function (c) { return c.level === 2 && !have[c.id]; });
+      G.shuffle(pool).slice(0, RULES.conflictExtra).forEach(function (c) { state.conflictDeck.unshift(c); });
+    }
     var key = mapKey(state.players.length);
     MAP = BG.MAPS[key] || BG.MAPS['standard'] || Object.values(BG.MAPS)[0];
 
@@ -199,7 +271,7 @@
       diceDeck: [],
       log: [],
     };
-    MAP.regions.forEach(function (r) {
+    placedRegions(MAP).forEach(function (r) {
       bg.byId[r.id] = r;
       bg.regions[r.id] = {
         id: r.id, type: r.type, name: r.name,
@@ -214,31 +286,11 @@
       bg.order.push(r.id);
     });
 
-    // Home bases: assign a random distinct slot to each player so no seat has a
-    // fixed positional advantage; leftovers become neutral outposts.
-    var slots = G.shuffle(Object.keys(MAP.homeBases).slice());
-    var used = {};
-    state.players.forEach(function (p, i) {
-      var slot = slots[i % slots.length];
-      var hb = MAP.homeBases[slot];
-      if (hb && !used[hb.region]) {
-        used[hb.region] = true;
-        bg.homeBaseOf[p.idx] = hb.region;
-        bg.regions[hb.region].control = p.idx;
-        bg.regions[hb.region].homeOwner = p.idx;
-        bg.regions[hb.region].homeBonus = hb.bonus;
-        bg.regions[hb.region].homeSlot = slot;
-      }
-    });
-    slots.forEach(function (slot) {
-      var hb = MAP.homeBases[slot];
-      if (hb && !used[hb.region]) {
-        used[hb.region] = true;
-        bg.regions[hb.region].neutral = 2;
-        bg.regions[hb.region].homeBonus = hb.bonus;
-        bg.regions[hb.region].unusedBase = true;
-      }
-    });
+    // Home bases are chosen in the Ultimate setup draft (reverse turn order),
+    // which runs at the start of round 1 (see ultimateSetup). Just record the
+    // available slots here.
+    bg.baseSlots = Object.keys(MAP.homeBases).slice();
+    bg.setupDone = false;
 
     // Starting forces: 3 troops at the home base (base engine already set
     // garrison=3 / supplyTroops=9).
@@ -249,6 +301,190 @@
 
   function resetApron() {
     return { ap: RULES.military.actionPoints, marches: 0, freeMarch: RULES.military.freeMarchPerRound, claims: 0, freeClaim: RULES.military.claimFreePerRound, fortifyUsed: false };
+  }
+
+  /* ---------- Ultimate setup: reverse-order base draft + starting presence ----------
+   * Turn order for round 1 runs first -> last. Both setup drafts run in the
+   * REVERSE of that order (last player first, first player last), so the player
+   * who moves first in the game drafts last. Bases are chosen first; then each
+   * player, still in reverse order, places one starting troop in a region of
+   * each faction bloc, giving every player presence in every faction.
+   */
+  // Region blocs are named in the map data; influence tracks use 'bg' for the
+  // Bene Gesserit. Keep both names straight.
+  var PRESENCE_BLOCS = ['emperor', 'guild', 'fremen', 'bene_gesserit'];
+  function infKey(bloc) { return bloc === 'bene_gesserit' ? 'bg' : bloc; }
+  function turnOrder(state) {
+    var order = [];
+    for (var i = 0; i < state.players.length; i++) order.push((state.first + i) % state.players.length);
+    return order;
+  }
+  function reverseTurnOrder(state) { return turnOrder(state).slice().reverse(); }
+  function facLabel(bloc) {
+    var key = infKey(bloc);
+    var fd = (window.DATA && window.DATA.FACTIONS && window.DATA.FACTIONS[key]) || {};
+    return fd.name || bloc;
+  }
+  function baseOption(slot) { return MAP.homeBases[slot]; }
+  function baseValue(slot) {
+    var w = { troop: 4, water: 3, solari: 2, spice: 2 }, v = 0;
+    var b = (baseOption(slot) || {}).bonus || {};
+    for (var k in b) v += (w[k] || 1) * b[k];
+    return v;
+  }
+  function bonusText(b) {
+    var parts = [];
+    for (var k in (b || {})) parts.push(b[k] + ' ' + k.charAt(0).toUpperCase() + k.slice(1));
+    return parts.join(' + ') || 'no bonus';
+  }
+  function assignBase(p, slot) {
+    var hb = baseOption(slot); if (!hb) return;
+    var r = bg.regions[hb.region]; if (!r) return;
+    bg.homeBaseOf[p.idx] = hb.region;
+    r.control = p.idx; r.homeOwner = p.idx; r.homeBonus = hb.bonus || null; r.homeSlot = slot;
+  }
+  function aiPickBase(p, opts) {
+    return opts.slice().sort(function (a, b) {
+      var vb = baseValue(b.slot), va = baseValue(a.slot);
+      return vb - va || (a.slot < b.slot ? -1 : 1);
+    })[0].slot;
+  }
+  async function draftBases(state, order) {
+    var remaining = bg.baseSlots.slice();
+    for (var oi = 0; oi < order.length && remaining.length; oi++) {
+      var p = state.players[order[oi]];
+      var opts = remaining.map(function (slot) {
+        var hb = baseOption(slot);
+        return { value: slot, slot: slot,
+                 label: bg.regions[hb.region].name + ' — +' + bonusText(hb.bonus) +
+                        (hb.primary_faction ? ' (' + facLabel(hb.primary_faction) + ')' : '') };
+      });
+      var pick = null;
+      if (p.isAI || !window.UI || !window.UI.choose) pick = aiPickBase(p, opts);
+      else pick = await window.UI.choose({ title: p.name + ': choose your home base', options: opts }, p.idx);
+      if (remaining.indexOf(pick) < 0) pick = opts[0].slot;
+      remaining.splice(remaining.indexOf(pick), 1);
+      assignBase(p, pick);
+      G.logMsg(p.name + ' drafts ' + bg.regions[baseOption(pick).region].name + ' as their home base.', 'hl');
+    }
+    // Undrafted bases become neutral outposts.
+    remaining.forEach(function (slot) {
+      var hb = baseOption(slot), r = bg.regions[hb.region];
+      if (r) { r.neutral = 2; r.homeBonus = hb.bonus || null; r.unusedBase = true; }
+    });
+  }
+  function presenceCandidates(state, p, fac) {
+    var cap = RULES.maxPlayersPerRegion || 2;
+    return bg.order.filter(function (rid) {
+      var r = bg.regions[rid];
+      if (!r || r.bloc !== fac) return false;
+      if (r.seat || r.home || r.deep) return false;
+      if (rid === bg.conflictRegion) return false;
+      if (otherPlayersHere(rid, p.idx) >= cap) return false;
+      return true;
+    });
+  }
+  function aiPickPresence(state, p, cands, hb) {
+    var base = hb ? def(hb) : null;
+    return cands.slice().sort(function (a, b) {
+      var da = (base && def(a)) ? Math.max(Math.abs(def(a).q - base.q), Math.abs(def(a).r - base.r), Math.abs(-def(a).q - def(a).r + base.q + base.r)) : 0;
+      var db = (base && def(b)) ? Math.max(Math.abs(def(b).q - base.q), Math.abs(def(b).r - base.r), Math.abs(-def(b).q - def(b).r + base.q + base.r)) : 0;
+      if (da !== db) return da - db; // nearest to home base first
+      return regionValue(bg.regions[b]) - regionValue(bg.regions[a]);
+    })[0];
+  }
+  function hasPresence(p, fac) {
+    for (var id in bg.regions) {
+      var r = bg.regions[id];
+      if (r.bloc === fac && (r.troops[p.idx] || 0) > 0) return true;
+    }
+    return false;
+  }
+  // Number of faction regions where the player has troops. This is the base
+  // influence ceiling: to raise an influence you must hold at least that many
+  // regions of the faction. A control marker can also count, because it is a
+  // persistent claim that survives the troops leaving (rules.influence.countControl).
+  function presenceCount(p, bloc) {
+    var n = 0;
+    for (var id in bg.regions) {
+      var r = bg.regions[id];
+      if (r.bloc === bloc && (r.troops[p.idx] || 0) > 0) n++;
+    }
+    return n;
+  }
+  function influenceGrounds(p, bloc) {
+    var n = 0, countControl = !(RULES.influence && RULES.influence.countControl === false);
+    for (var id in bg.regions) {
+      var r = bg.regions[id];
+      if (r.bloc !== bloc) continue;
+      if ((r.troops[p.idx] || 0) > 0) { n++; continue; }
+      if (countControl && r.control === p.idx) n++;
+    }
+    return n;
+  }
+  function blocOf(inf) { return inf === 'bg' ? 'bene_gesserit' : inf; }
+  G.hooks.influenceCap = function (p, fac) {
+    if (!bg) return 6;
+    if (!(RULES.influence && RULES.influence.presenceCap)) return 6;
+    var max = (RULES.influence && RULES.influence.max) || 4;
+    return Math.min(max, influenceGrounds(p, blocOf(fac)));
+  };
+  // Ultimate replaces the base game's "influence 4 grants an alliance" with a
+  // territorial check (dominance + controlled regions + influence) at round end.
+  G.hooks.autoAlliance = function () { return false; };
+  async function placePresence(state, order) {
+    var gain = (RULES.setup && RULES.setup.startingInfluence) || 0;
+    for (var oi = 0; oi < order.length; oi++) {
+      var p = state.players[order[oi]];
+      var hb = homeOf(p.idx);
+      for (var fi = 0; fi < PRESENCE_BLOCS.length; fi++) {
+        var fac = PRESENCE_BLOCS[fi];
+        var cands = presenceCandidates(state, p, fac);
+        if (!cands.length) continue;
+        var rid = null;
+        if (p.isAI || !window.UI || !window.UI.choose) rid = aiPickPresence(state, p, cands, hb);
+        else {
+          var opts = cands.map(function (id) {
+            return { value: id, label: bg.regions[id].name + ' (' + bg.regions[id].type + ')' };
+          });
+          rid = await window.UI.choose({ title: p.name + ': place a starting troop in a ' + facLabel(fac) + ' region', options: opts }, p.idx);
+          if (cands.indexOf(rid) < 0) rid = cands[0];
+        }
+        setOwn(rid, p.idx, own(rid, p.idx) + 1);
+        p.supplyTroops = Math.max(0, p.supplyTroops - 1);
+        G.logMsg(p.name + ' places a starting troop in ' + bg.regions[rid].name + ' (' + facLabel(fac) + ').');
+      }
+      if (gain > 0) {
+        for (var g = 0; g < PRESENCE_BLOCS.length; g++) {
+          if (hasPresence(p, PRESENCE_BLOCS[g])) await G.gainInfluence(p, infKey(PRESENCE_BLOCS[g]), gain);
+        }
+      }
+    }
+    state.players.forEach(syncSupply);
+  }
+  async function ultimateSetup(state) {
+    var order = reverseTurnOrder(state);
+    var setup = RULES.setup || {};
+    if (setup.baseDraft === 'random') {
+      var slots = G.shuffle(bg.baseSlots.slice());
+      state.players.forEach(function (p, i) {
+        var slot = slots[i % Math.max(1, slots.length)];
+        if (slot) { assignBase(p, slot); slots.splice(slots.indexOf(slot), 1); }
+      });
+      slots.forEach(function (slot) {
+        var hb = baseOption(slot), r = bg.regions[hb.region];
+        if (r) { r.neutral = 2; r.homeBonus = hb.bonus || null; r.unusedBase = true; }
+      });
+    } else {
+      G.logMsg('Ultimate setup: base draft and starting presence run in reverse turn order (' +
+        order.map(function (i) { return state.players[i].name; }).join(' → ') + ').', 'hl');
+      await draftBases(state, order);
+    }
+    if (setup.startingPresence !== false) {
+      if (setup.baseDraft === 'random') G.logMsg('Ultimate setup: starting presence (reverse turn order).', 'hl');
+      await placePresence(state, order);
+    }
+    G.render();
   }
 
   /* ---------- start of round ---------- */
@@ -263,7 +499,8 @@
     // Optional: the sole controller of last round's conflict region scores +1 VP.
     if (RULES.scoring && RULES.scoring.objectiveVP && state.round > 1 && prevConflictRegion && bg.regions[prevConflictRegion]) {
       var pcr = bg.regions[prevConflictRegion];
-      if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && enemyTroopsHere(prevConflictRegion, pcr.control) === 0 && state.players[pcr.control]) {
+      if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && enemyTroopsHere(prevConflictRegion, pcr.control) === 0 && state.players[pcr.control] &&
+          own(prevConflictRegion, pcr.control) >= ((RULES.scoring && RULES.scoring.objectiveMinTroops) || 0)) {
         state.players[pcr.control].vp += 1;
         G.logMsg(state.players[pcr.control].name + ' held the conflict objective (' + pcr.name + ') (+1 VP).', 'hl');
       }
@@ -288,6 +525,8 @@
       rid = pool.length ? pool[(Math.max(0, (state.conflictIdx || 1) - 1)) % pool.length] : (bg.regions['arrakeen'] ? 'arrakeen' : bg.order[0]);
     }
     bg.conflictRegion = rid;
+
+    if (!bg.setupDone) { await ultimateSetup(state); bg.setupDone = true; }
 
     state.players.forEach(function (p) {
       bg.p[p.idx] = resetApron();
@@ -741,6 +980,35 @@
     G.render();
   };
 
+  function regionsInBloc(bloc) { var n = 0; for (var id in bg.regions) if (bg.regions[id].bloc === bloc) n++; return n; }
+  function controlledInBloc(idx, bloc) { var n = 0; for (var id in bg.regions) { var r = bg.regions[id]; if (r.bloc === bloc && r.control === idx) n++; } return n; }
+  function allianceReq(bloc) {
+    var n = regionsInBloc(bloc);
+    return { inf: Math.min(4, Math.max(3, n - 1)), min: Math.min(4, Math.max(2, n - 2)) };
+  }
+  // End-of-round territorial alliance check (replaces the base game's
+  // "reach 4 influence → take the token" rule while Ultimate is active).
+  function checkAlliances(state) {
+    if (!(RULES.scoring && RULES.scoring.territorialAlliance !== false)) return;
+    ['emperor', 'guild', 'fremen', 'bene_gesserit'].forEach(function (bloc) {
+      var fac = infKey(bloc), req = allianceReq(bloc);
+      var counts = state.players.map(function (p) { return controlledInBloc(p.idx, bloc); });
+      var best = Math.max.apply(null, counts.concat([0]));
+      if (best <= 0) return;
+      var leaders = [];
+      counts.forEach(function (c, i) { if (c === best) leaders.push(i); });
+      if (leaders.length !== 1) return;
+      var dom = state.players[leaders[0]];
+      if (!dom || (dom.influence[fac] || 0) < req.inf || best < req.min) return;
+      var holder = null;
+      state.players.forEach(function (p) { if (p.alliance[fac] === p.idx) holder = p; });
+      if (holder === dom) return;
+      if (holder) { holder.alliance[fac] = undefined; holder.vp -= 1; G.logMsg(holder.name + ' loses the ' + facLabel(bloc) + ' Alliance.', 'hl'); }
+      dom.alliance[fac] = dom.idx; dom.vp += 1;
+      G.logMsg(dom.name + ' takes the ' + facLabel(bloc) + ' Alliance (' + (dom.influence[fac] || 0) + ' influence, ' + best + ' regions) (+1 VP).', 'hl');
+    });
+  }
+
   G.hooks.afterCombat = function (state) {
     if (!active) return;
     var players = state.players || [];
@@ -794,6 +1062,7 @@
       if (holders.length === 1) cr.control = holders[0];
     }
     syncAll();
+    checkAlliances(state);
   };
 
   function setControl(rid, idx) {
@@ -976,7 +1245,7 @@
       if (counts[k] > best) { best = counts[k]; leaders = [Number(k)]; }
       else if (counts[k] === best && best > 0) leaders.push(Number(k));
     }
-    if (leaders.length === 1 && S().players[leaders[0]]) {
+    if (leaders.length === 1 && best >= ((RULES.scoring && RULES.scoring.mostSeatsMin) || 0) && S().players[leaders[0]]) {
       S().players[leaders[0]].vp += 1;
       G.logMsg(S().players[leaders[0]].name + ' controls the most faction seats (' + best + ') (+1 VP at game end).', 'hl');
     }
@@ -984,6 +1253,7 @@
   G.bgActive = function () { return active; };
   G.bgRules = function () { return RULES; };
   G.bgMap = function () { return MAP; };
+  G.bgDealBoard = function (map) { return dealBoard(map || MAP); };
   G.bgShapes = function () { return (BG.SHAPES || []).slice(); };
   G.bgMapKey = function () { return bg ? bg.mapKey : null; };
 })();

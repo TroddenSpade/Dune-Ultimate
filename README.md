@@ -99,7 +99,23 @@ component data lives in `data-uprising.js` and its official card/board art in
 Ultimate wraps the base game in a hex-map military layer. Its component data is
 generated from `my-expansion/maps/shape_*.json` into `data-ultimate.js`, and its
 rules live in `engine-ultimate.js` (an overlay on the base engine via
-`window.Game.hooks`), driven by a tunable `rules` object.
+`window.Game.hooks`), driven by a tunable `rules` object. At setup the engine
+**deals the Battleground level by level** (`rules.placement.mode: "shuffle"`):
+the capital is placed at the centre, then every level's tiles are shuffled and
+dealt clockwise around the levels already placed, so no two games share a board.
+Setup then runs two drafts in **reverse turn order**: home bases (last player
+first, so the player who moves first picks last), then starting presence — each
+player places one troop in a region of each faction bloc. Presence is what caps
+influence: you start at 0 influence with a cap of 1 in every faction
+(`rules.influence`), and a faction's influence can rise only as high as the
+number of its regions you hold — troops or a control marker — up to 4. Alliances
+are territorial (`rules.scoring.territorialAlliance`): unique dominance plus the
+influence and region minimum, not "reach 4 influence". The conflict deck gets 2
+extra level-II conflicts (`rules.conflictExtra`) and the target scales by player
+count (`rules.vpTargetByCount`).
+
+Set `rules.placement.mode` to `"fixed"` for the symmetric canonical layout, or
+tune the setup drafts with `rules.setup.*`.
 
 > **The rulebook is [`my-expansion/rulebook.html`](my-expansion/rulebook.html)** —
 > one standalone web page with diagrams, from setup to scoring. That page is the

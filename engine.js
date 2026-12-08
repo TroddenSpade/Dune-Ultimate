@@ -658,13 +658,19 @@ async function gainInfluence(p,f,n){
   if(f==='?'){ let ff; if(p.isAI)ff=aiPickFaction(p); else ff=await UI.chooseFaction('Gain Influence with which Faction?',FACTIONS, p.idx); return gainInfluence(p,ff,n); }
   if(!FACTIONS.includes(f))return;
   const old=p.influence[f];
-  p.influence[f]=Math.max(0, Math.min(6, old+n));
+  if(n>0 && hookActive('influenceCap')){
+    const cap=G.hooks.influenceCap(p,f);
+    if(typeof cap==='number' && old>=cap) { log(`${p.name} cannot gain more ${D.FACTIONS[f].name} influence (cap ${cap}, needs more presence).`); return; }
+    p.influence[f]=Math.max(0, Math.min(cap, old+n));
+  } else {
+    p.influence[f]=Math.max(0, Math.min(6, old+n));
+  }
   const nw=p.influence[f];
   if(n>0){
     if(old<2&&nw>=2){ p.crossed2[f]=true; p.vp+=1; log(`${p.name} reaches 2 ${D.FACTIONS[f].name} influence (+1 VP).`); }
-    if(old<4&&nw>=4){ p.above4[f]=true; if(D.FACTIONS[f].bonus) applyBonus(p,D.FACTIONS[f].bonus); log(`${p.name} reaches 4 ${D.FACTIONS[f].name} influence (bonus).`); }
-    // alliance
-    if(nw>=4){
+    if(old<4&&nw>=4){ p.above4[f]=true; if((!hookActive('autoAlliance') || G.hooks.autoAlliance()) && D.FACTIONS[f].bonus) applyBonus(p,D.FACTIONS[f].bonus); log(`${p.name} reaches 4 ${D.FACTIONS[f].name} influence.`); }
+    // alliance (base game: influence 4 grants the token; overlays may replace this)
+    if(nw>=4 && (!hookActive('autoAlliance') || G.hooks.autoAlliance())){
       const holder=state.players.find(q=>q.alliance[f]===q.idx);
       if(!holder){ p.alliance[f]=p.idx; p.vp+=1; log(`${p.name} takes the ${D.FACTIONS[f].name} Alliance (+1 VP).`,'hl'); }
       else if(holder.idx!==p.idx && nw>holder.influence[f]){ holder.alliance[f]=undefined; holder.vp-=1; p.alliance[f]=p.idx; p.vp+=1; log(`${p.name} takes the ${D.FACTIONS[f].name} Alliance from ${holder.name}.`,'hl'); }
