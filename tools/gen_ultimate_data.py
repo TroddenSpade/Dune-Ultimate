@@ -32,7 +32,7 @@ RULES = {
     'vpTarget': 8,
     # Victory target per player count. The conflict deck is the clock; see
     # conflictExtra for the extra rounds.
-    'vpTargetByCount': {'2': 8, '3': 7, '4': 8, '5': 8, '6': 8},
+    'vpTargetByCount': {'2': 8, '3': 7, '4': 7, '5': 8, '6': 8},
     # Add unused level-II conflicts to the deck so games get ~2 more rounds to
     # reach the target instead of always ending on deck exhaustion.
     'conflictExtra': 2,
