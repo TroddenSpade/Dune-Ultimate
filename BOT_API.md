@@ -602,17 +602,18 @@ commit to the conflict zone; the rest stay in your policy base. Only regions
 named in an **Attack** order fight before the normal policy Combat phase.
 
 Tuning dials live under `battleground.RULES` and are overridable per game with
-`rules`: `vpTarget` (default 8 here), `commitKeep` (highest committer keeps all,
-others keep half), `scoring.objectiveVP` (+1 VP per round for sole control of the
-conflict region), `placement.mode` (`"shuffle"` deals the board level by level
-every game; `"fixed"` uses the canonical layout), `setup.baseDraft` (`"reverse"`
-drafts bases last-player-first), `setup.startingPresence` (seed 1 troop in each
+`rules`: `vpTarget` (default 8 here), `vpTargetByCount` (per-count targets),
+`commitKeep` (the highest committer keeps all committed troops; other committed
+troops are eliminated by default), `scoring.objectiveVP` (optional dial: +1 VP
+per round for sole control of the conflict region; off by default),
+`placement.mode` (`"shuffle"` deals the board level by level every game;
+`"fixed"` uses the canonical layout), `setup.baseDraft` (`"reverse"` drafts
+bases last-player-first), `setup.startingPresence` (seed 1 troop in each
 faction), `influence` (influence can't exceed the faction regions you hold with
 troops or a control marker; `countControl`, `max`), `scoring.territorialAlliance`
 (alliance from dominance + influence + region minimum), `scoring.objectiveMinTroops`,
-`scoring.mostSeatsMin`, `vpTargetByCount`, `conflictExtra` (extra level-II
-conflicts), `military.*`, and `battle.*`.
-Battleground battles use the
+`scoring.mostSeatsMin`, `conflictExtra` (extra level-II conflicts), `military.*`,
+and `battle.*`. Battleground battles use the
 rulebook chart (6 = 2 hits, 5 = 1 hit + 1 shield, 4 = 1 hit; shields cancel
 hits; the loser loses the difference, the winner loses 1, ties cost both 1). Run
 a persona-driven balance sweep with `node tools/ultimate-tester.js`.

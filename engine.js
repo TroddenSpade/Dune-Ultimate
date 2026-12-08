@@ -1093,6 +1093,7 @@ async function applyRewards(p,rewards,ctx){
   render();
 }
 async function applyReward(p,r,ctx){
+  if(hookActive('applyReward') && await G.hooks.applyReward(p,r,ctx||{})) return;
   const k=r.k||r.kind;
   const mult=(ctx&&ctx.mult)||1;
   const n=(r.n||0)*(k==='control'?1:mult);

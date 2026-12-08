@@ -36,9 +36,9 @@ RULES = {
     # Add unused level-II conflicts to the deck so games get ~2 more rounds to
     # reach the target instead of always ending on deck exhaustion.
     'conflictExtra': 2,
-    'commitKeep': {'highest': 1, 'others': 0.5},  # committed survivors: highest keeps all; others keep half
+    'commitKeep': {'highest': 1, 'others': 0},  # committed survivors: only the highest committer keeps theirs
     'scoring': {
-        'objectiveVP': True,    # +1 VP per round for sole control of the conflict region
+        'objectiveVP': False,   # optional dial: +1 VP per round for sole control of the conflict region
         'objectiveMinTroops': 2, # ...but only with a real garrison, not one parked troop
         'territorialAlliance': True, # alliance needs dominance + regions, not just influence 4
         'mostSeatsMin': 2,      # "most faction seats" needs at least this many seats
