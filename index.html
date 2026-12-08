@@ -13,55 +13,98 @@
 <div id="app">
   <!-- ============ START SCREEN ============ -->
   <section id="start">
-    <div class="start-stars"></div>
-    <div class="start-inner">
-      <header class="start-brand">
+    <div class="start-stars" aria-hidden="true"></div>
+    <div class="start-atmosphere" aria-hidden="true"></div>
+    <div class="start-dunes" aria-hidden="true"></div>
+
+    <div class="wizard-shell">
+      <header class="wizard-brand">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="1"/><path d="M32 6c9 7 14 16 14 26s-5 19-14 26c-9-7-14-16-14-26S23 13 32 6z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
         </div>
         <h1>DUNE<span>IMPERIUM</span></h1>
-        <p class="tagline">Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game</p>
+        <p class="tagline" id="startTagline">Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game</p>
       </header>
 
-      <div class="field-label pick-label">Choose your game</div>
-      <div id="gameSelect" class="game-select"></div>
+      <nav class="wizard-tabs" id="wizardTabs" aria-label="Setup steps">
+        <button type="button" class="wizard-tab on" data-step="0">
+          <span class="wt-num">I</span>
+          <span class="wt-copy"><b>Base Game</b><small>Choose your edition</small></span>
+        </button>
+        <span class="wt-chevron" aria-hidden="true">›</span>
+        <button type="button" class="wizard-tab" data-step="1">
+          <span class="wt-num">II</span>
+          <span class="wt-copy"><b>Expansion</b><small>Shape the conflict</small></span>
+        </button>
+        <span class="wt-chevron" aria-hidden="true">›</span>
+        <button type="button" class="wizard-tab" data-step="2">
+          <span class="wt-num">III</span>
+          <span class="wt-copy"><b>Leader</b><small>Choose your face</small></span>
+        </button>
+      </nav>
 
-      <div id="ultToggle" class="ult-toggle" hidden>
-        <div class="field-label">Dune: Imperium rules</div>
-        <div class="seg" id="ultMode">
-          <button type="button" data-ult="0" class="on">Base game</button>
-          <button type="button" data-ult="1">+ Ultimate (Battleground)</button>
+      <div class="wizard-frame">
+        <button type="button" class="wizard-arrow prev" id="wizPrev" aria-label="Previous step">&#8249;</button>
+        <div class="wizard-stage">
+          <section class="wizard-step" data-step="0">
+            <div class="step-head">
+              <span class="step-kicker">Step I</span>
+              <h2>Choose Your Game</h2>
+              <p>Two visions of Arrakis. Pick the one that will host your story.</p>
+            </div>
+            <div id="gameSelect" class="game-select"></div>
+          </section>
+
+          <section class="wizard-step" data-step="1" hidden>
+            <div class="step-head">
+              <span class="step-kicker">Step II</span>
+              <h2>Shape the Conflict</h2>
+              <p>Add the Battleground and decide how many houses will contend for Arrakis.</p>
+            </div>
+            <div id="expansionSelect" class="expansion-select"></div>
+            <div class="setup-strip" id="setupStrip">
+              <div class="setup-block">
+                <div class="field-label">Players</div>
+                <div id="playerCount" class="count-picker"></div>
+                <p class="setup-note" id="playerNote">You and three AI opponents.</p>
+              </div>
+              <div class="setup-block ult-settings" id="ultConfig" hidden>
+                <div class="field-label">Battleground Settings</div>
+                <div class="ult-grid">
+                  <label>Map shape<select id="ultMap"><option value="auto">Auto</option></select></label>
+                  <label>Military actions / round<input id="ultAP" type="number" min="1" max="6" value="3"></label>
+                  <label>Battle dice<select id="ultDice"><option value="random">Dice</option><option value="deck">Dice deck</option></select></label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="wizard-step" data-step="2" hidden>
+            <div class="step-head">
+              <span class="step-kicker">Step III</span>
+              <h2>Choose Your Leader</h2>
+              <p>Every house has a face. Select the one who will carry your banner.</p>
+            </div>
+            <div class="leader-stage">
+              <div id="leaderPreview" class="leader-preview" aria-live="polite"></div>
+              <div id="leaderGallery" class="leader-gallery" role="listbox" aria-label="Leaders"></div>
+            </div>
+          </section>
         </div>
-        <div id="ultConfig" class="ult-config" hidden>
-          <label>Map shape
-            <select id="ultMap"><option value="auto">Auto</option></select>
-          </label>
-          <label>Military actions / round
-            <input id="ultAP" type="number" min="1" max="6" value="3">
-          </label>
-          <label>Battle dice
-            <select id="ultDice"><option value="random">Dice</option><option value="deck">Dice deck</option></select>
-          </label>
-        </div>
+        <button type="button" class="wizard-arrow next" id="wizNext" aria-label="Next step">&#8250;</button>
       </div>
 
-      <div class="start-grid">
-        <div class="start-col">
-          <div class="field-label">Players</div>
-          <div class="seg" id="playerCount">
-            <button type="button" data-count="2">2<small>+1 AI</small></button>
-            <button type="button" data-count="3">3<small>+2 AI</small></button>
-            <button type="button" data-count="4" class="on">4<small>+3 AI</small></button>
-          </div>
-          <div id="leaderInfo" class="leader-detail"></div>
+      <footer class="wizard-footer">
+        <div class="wizard-status">
+          <span id="wizardStepLabel" class="wizard-step-label">Step I of III</span>
+          <span id="wizardHint" class="wizard-hint">Choose the edition that will host your story.</span>
         </div>
-        <div class="start-col grow">
-          <div class="field-label">Choose your Leader</div>
-          <div id="leaderGallery" class="leader-gallery"></div>
+        <div class="wizard-actions">
+          <button type="button" id="wizBackBtn" class="btn-ghost" hidden>Back</button>
+          <button type="button" id="wizNextBtn" class="btn-primary">Continue <span aria-hidden="true">→</span></button>
+          <button type="button" id="startBtn" class="btn-primary big" hidden>Begin the Struggle</button>
         </div>
-      </div>
-
-      <button id="startBtn" class="btn-primary big">Begin the Struggle</button>
+      </footer>
       <p class="fine">All opponents are played by an AI using the normal rules. First player is chosen at random.<br>Building a bot? <a href="docs.html" target="_blank" rel="noopener">Read the Engine API docs</a>.</p>
     </div>
   </section>
@@ -89,6 +132,7 @@
 
   <div id="modal" hidden><div id="modalbox"></div></div>
   <div id="toast"></div>
+  <div id="zoneTip" hidden></div>
 </div>
 <script src="data.js?v=12"></script>
 <script src="data-uprising.js?v=12"></script>

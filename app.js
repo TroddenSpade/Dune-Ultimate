@@ -411,6 +411,7 @@
   function render() {
     const S = window.Game.getState();
     if (!S) return;
+    hideZoneTip();
     if (!isYourTurn()) promptText = '';
     renderTopbar(S);
     renderPlayers(S);
@@ -431,17 +432,27 @@
     };
     let extra = '';
     if (S.over && S.winner) extra = `<span class="pill win">Winner: <b>${esc(S.winner.name)}</b></span>`;
+    const modeLabel = D.VARIANT === 'uprising' ? 'Uprising' : D.VARIANT === 'ultimate' ? 'Ultimate' : 'Imperium';
+    const yourTurn = active && !active.isAI && !S.over;
+    const gameEl = $('#game');
+    if (gameEl) gameEl.dataset.variant = D.VARIANT || 'imperium';
     $('#topbar').innerHTML = `
       <span class="logo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="10"/><path d="M12 2c3 3 4.5 6.4 4.5 10S15 19 12 22c-3-3-4.5-6.4-4.5-10S9 5 12 2z"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
-        <span class="title">DUNE · IMPERIUM</span>
+        <span class="logo-copy">
+          <span class="title">DUNE · IMPERIUM</span>
+          <span class="subtitle">${esc(modeLabel)} · Arrakis</span>
+        </span>
       </span>
-      <span class="pill">Round <b>${S.round}</b></span>
-      <span class="pill">Phase <b>${phaseNames[S.phase] || S.phase}</b></span>
-      <span class="pill">First <b>${esc(S.players[S.first].name)}</b></span>
-      <span class="pill">Turn: <b>${esc(active ? active.name : '—')}</b></span>
-      <span class="pill">Conflicts <b>${S.conflictDeck.length}</b></span>
-      ${extra}
+      <span class="tb-div" aria-hidden="true"></span>
+      <span class="tb-pills">
+        <span class="pill">Round <b>${S.round}</b></span>
+        <span class="pill">Phase <b>${phaseNames[S.phase] || S.phase}</b></span>
+        <span class="pill">First <b>${esc(S.players[S.first].name)}</b></span>
+        <span class="pill pill-turn${yourTurn ? ' you' : ''}">Turn <b>${esc(active ? active.name : '—')}</b></span>
+        <span class="pill">Conflicts <b>${S.conflictDeck.length}</b></span>
+        ${extra}
+      </span>
       <span class="spacer"></span>
       <span class="tb-right">
         <a class="tb-link" href="docs.html" target="_blank" rel="noopener">Engine API</a>
@@ -471,12 +482,13 @@
           <span class="isym">${ICONS[f].sym}</span><span class="ival">${val}</span></span>`;
       }).join('');
       const badges = [
+        p.firstPlayer ? '<span class="badge first">★ First</span>' : '',
         p.council ? '<span class="badge">Council</span>' : '',
         p.swordmaster ? '<span class="badge">Swordmaster</span>' : '',
         p.hasMentat ? '<span class="badge">Mentat</span>' : '',
       ].filter(Boolean).join(' ');
       return `<div class="${cls.join(' ')}" data-pidx="${p.idx}" style="--pc:${p.color}">
-        ${p.firstPlayer ? '<span class="pc-first">First Player</span>' : ''}
+        ${p.leader ? `<span class="pc-art" aria-hidden="true" style="background-image:url('${leaderImage(p.leader.id)}')"></span>` : ''}
         <div class="pc-top">
           ${p.leader ? `<img class="pc-leader" src="${leaderImage(p.leader.id)}" alt="">` : ''}
           <div class="pc-id">
@@ -536,7 +548,7 @@
     if (sp.faction) tags.push(`<span class="tagchip" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>`);
     if (sp.req) tags.push(`<span class="tagchip req">${sp.req === 'fremen2' ? '2 Fremen inf.' : 'once / game'}</span>`);
     const stAttr = style ? ` style="${style}"` : '';
-    return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} title="${esc(sp.name)} — ${esc(spaceEffectText(sp))}">
+    return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}">
       <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')"></span>
       ${spaceCostHTML(sp)}
       ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
@@ -567,7 +579,7 @@
     return `<div class="faction f-${f}">
       <div class="fac-head">
         <span class="fac-emblem">${ICONS[f].sym}</span>
-        <span class="fac-name">${esc(fac.name)}</span>
+        <span class="fac-name" title="${esc(fac.name)}">${esc(fac.short || fac.name)}</span>
         <span class="fac-bonus">4◆ <b>${esc(bonusText(fac.bonus))}</b></span>
       </div>
       <div class="spaces">${spaces.map((s) => spaceHTML(s, ctx)).join('')}</div>
@@ -642,15 +654,15 @@
     const worm = `<svg class="worm" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 40c14-18 30-24 46-14s22 26 40 18 22-22 30-24"/><path d="M4 50c16-14 28-18 42-10s24 20 40 14 24-16 32-18" opacity=".5"/></svg>`;
 
     const mapHTML = `
-      <div class="terrain" style="grid-column:1 / span 2;grid-row:1">${worm}<span class="dim" style="position:absolute;left:8px;bottom:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase">Deep Desert</span></div>
-      <div style="grid-column:3;grid-row:1">${spaceHTML(byId('carthag'), ctx)}</div>
-      <div style="grid-column:4;grid-row:1">${spaceHTML(byId('arrakeen'), ctx)}</div>
-      <div style="grid-column:1;grid-row:2">${spaceHTML(byId('sietch'), ctx)}</div>
-      <div style="grid-column:2;grid-row:2">${spaceHTML(byId('research'), ctx)}</div>
-      <div style="grid-column:3;grid-row:2">${spaceHTML(byId('hagga'), ctx)}</div>
-      <div style="grid-column:4;grid-row:2">${spaceHTML(byId('imperial-basin'), ctx)}</div>
-      <div style="grid-column:1;grid-row:3">${spaceHTML(byId('great-flat'), ctx)}</div>
-      <div class="conflict-slot">${conflictHTML(S)}</div>`;
+      <div class="conflict-slot" style="grid-column:1 / span 2;grid-row:1">${conflictHTML(S)}</div>
+      <div class="terrain" style="grid-column:3 / span 2;grid-row:1">${worm}<span class="dim" style="position:absolute;left:8px;bottom:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase">Deep Desert</span></div>
+      <div style="grid-column:1;grid-row:2">${spaceHTML(byId('carthag'), ctx)}</div>
+      <div style="grid-column:2;grid-row:2">${spaceHTML(byId('arrakeen'), ctx)}</div>
+      <div style="grid-column:3;grid-row:2">${spaceHTML(byId('sietch'), ctx)}</div>
+      <div style="grid-column:4;grid-row:2">${spaceHTML(byId('research'), ctx)}</div>
+      <div style="grid-column:1;grid-row:3">${spaceHTML(byId('hagga'), ctx)}</div>
+      <div style="grid-column:2;grid-row:3">${spaceHTML(byId('imperial-basin'), ctx)}</div>
+      <div style="grid-column:3 / span 2;grid-row:3">${spaceHTML(byId('great-flat'), ctx)}</div>`;
 
     $('#board').innerHTML = `
       <div class="board">
@@ -712,15 +724,19 @@
     $('#board').innerHTML = `
       <div class="board">
         <div class="rail">${rail}</div>
-        <div class="field">
+        <div class="field uprising-field">
           ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
-          ${zone('emperor', 'Emperor')}
-          ${zone('guild', 'Spacing Guild')}
-          ${zone('bg', 'Bene Gesserit')}
-          ${zone('city', 'Cities of Arrakis', 'Combat & control')}
-          ${zone('spice', 'Spice Trade', 'Harvest & contracts')}
-          ${zone('fremen', 'Fremen', 'Desert power')}
-          <div class="conflict-slot">${conflictHTML(S)}</div>
+          <div class="uprising-conflict">${conflictHTML(S)}</div>
+          <div class="uprising-cluster">
+            ${zone('emperor', 'Emperor')}
+            ${zone('guild', 'Spacing Guild')}
+            ${zone('bg', 'Bene Gesserit')}
+            ${zone('fremen', 'Fremen', 'Desert power')}
+          </div>
+          <div class="uprising-lower">
+            ${zone('city', 'Cities of Arrakis', 'Combat & control')}
+            ${zone('spice', 'Spice Trade', 'Harvest & contracts')}
+          </div>
           <div class="field-side">
             <section class="zone zone-vp"><div class="zone-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div><div class="track">${vpTrack(S)}</div></section>
             <section class="zone zone-phase"><div class="zone-head"><h3>Round</h3></div><div class="phase-list">${phaseList(S)}</div></section>
@@ -908,7 +924,10 @@
     else hint = "Select a card in your hand, then choose a space on the board. Playing the Signet Ring card activates your Leader's Signet ability.";
 
     $('#handbar').innerHTML = `
-      <div class="hint">${esc(promptText || hint)}</div>
+      <div class="hand-top">
+        <span class="hand-label">Your Hand <b>${h.hand.length}</b></span>
+        <span class="hint">${esc(promptText || hint)}</span>
+      </div>
       <div class="hrow">${cards}</div>
       <div class="actions">
         ${actions}
@@ -1069,6 +1088,7 @@
   }
 
   async function onSpaceClick(spaceId) {
+    hideZoneTip();
     const S = window.Game.getState();
     const h = humanPlayer();
     inspect = { type: 'space', id: spaceId };
@@ -1150,46 +1170,306 @@
   }
 
   /* ---------------- start screen ---------------- */
+  const WIZARD_STEPS = [
+    { label: 'Step I of III', hint: 'Choose the edition that will host your story.' },
+    { label: 'Step II of III', hint: 'Pick an expansion, then gather the houses around the table.' },
+    { label: 'Step III of III', hint: 'Select the leader who will carry your banner.' },
+  ];
+
   let chosenLeader = 'paul';
   let chosenCount = 4;
   let chosenVariant = 'imperium';
-  let chosenUltimate = false;
+  let chosenExpansion = 'base';
+  let wizardStep = 0;
 
   const VARIANT_META = {
-    imperium: { name: 'Dune: Imperium', sub: 'The original deck-building & worker-placement game', img: 'assets/DuneImperium_BoxArtKey.webp' },
-    uprising: { name: 'Dune: Imperium – Uprising', sub: 'Standalone: spies, sandworms & the Shield Wall', img: 'assets/uprising/uprising_box.webp' },
+    imperium: {
+      kicker: 'Base Game',
+      name: 'Dune: Imperium',
+      sub: 'The original deck-building & worker-placement struggle for Arrakis.',
+      img: 'assets/game-imperium.jpg',
+    },
+    uprising: {
+      kicker: 'Standalone',
+      name: 'Dune: Imperium – Uprising',
+      sub: 'Spies, sandworms & the Shield Wall in a complete standalone game.',
+      img: 'assets/game-uprising.jpg',
+    },
   };
 
+  const EXPANSION_META = {
+    imperium: [
+      { id: 'base', kicker: 'Core Experience', name: 'Base Game', badge: 'Included', icon: 'sun',
+        sub: 'Influence, alliances and the Imperium Row — the classic conflict.' },
+      { id: 'ultimate', kicker: 'Expansion', name: 'Ultimate: Battleground', badge: 'Expansion', icon: 'hex',
+        sub: 'Adds the hex Battleground, military action points and battle dice.' },
+    ],
+    uprising: [
+      { id: 'uprising', kicker: 'Standalone', name: 'Uprising Core', badge: 'Complete', icon: 'worm',
+        sub: 'Spies, sandworms and the Shield Wall. A full game played on its own.' },
+    ],
+  };
+
+  const EXP_ICONS = {
+    sun: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="24" cy="24" r="8.5"/><circle cx="24" cy="24" r="2.2" fill="currentColor" stroke="none"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M9.9 9.9l5 5M33.1 33.1l5 5M38.1 9.9l-5 5M14.9 33.1l-5 5"/></svg>',
+    hex: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M24 5l16 9.5v19L24 43 8 33.5v-19z"/><path d="M24 14l9.5 5.5v9L24 34l-9.5-5.5v-9z"/><circle cx="24" cy="24" r="1.8" fill="currentColor" stroke="none"/></svg>',
+    worm: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M5 22c5-9 11-8 15-1s10 6 14-2 7-6 9-1"/><path d="M5 32c5-9 11-8 15-1s10 6 14-2 7-6 9-1"/><circle cx="39" cy="12" r="2.6"/><path d="M39 8.5v-2M43.5 12h2M34.5 12h-2"/></svg>',
+  };
+
+  /* ---------- location art tooltip (hover / hold) ---------- */
+  let tipTimer = null;
+  let tipReleaseTimer = null;
+
+  function showZoneTip(el) {
+    const sp = spaceDef(el.dataset.space);
+    const tip = $('#zoneTip');
+    if (!sp || !tip) return;
+    const tags = [];
+    if (sp.combat) tags.push('Combat');
+    if (sp.maker) tags.push('Maker');
+    if (sp.faction && D.FACTIONS[sp.faction]) tags.push('+1 ' + (D.FACTIONS[sp.faction].short || D.FACTIONS[sp.faction].name));
+    if (sp.req) tags.push(sp.req === 'fremen2' ? '2 Fremen influence' : 'Once per game');
+    if (sp.control) tags.push('Control');
+    tip.innerHTML = `
+      <div class="zt-kicker">${esc(AREA_LABEL[sp.area] || sp.area)}</div>
+      <div class="zt-name">${esc(sp.name)}</div>
+      <div class="zt-eff">${esc(spaceEffectText(sp))}</div>
+      ${tags.length ? `<div class="zt-tags">${tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      <div class="zt-foot"><span>Cost <b>${esc(spaceCostText(sp) || '—')}</b></span><span>Click for details</span></div>`;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth;
+    const th = tip.offsetHeight;
+    const hand = $('#handbar');
+    const handTop = hand && getComputedStyle(hand).position === 'fixed' ? hand.getBoundingClientRect().top : window.innerHeight;
+    const limit = Math.min(window.innerHeight, handTop) - 8;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(8, Math.min(window.innerWidth - tw - 8, left));
+    let top = r.top - th - 10;
+    if (top < 8) top = r.bottom + 10;
+    if (top + th > limit) top = Math.max(8, limit - th);
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.top = `${Math.round(top)}px`;
+  }
+
+  function hideZoneTip() {
+    clearTimeout(tipTimer);
+    clearTimeout(tipReleaseTimer);
+    const tip = $('#zoneTip');
+    if (tip) tip.hidden = true;
+  }
+
+  function initZoneTips() {
+    const board = $('#board');
+    if (!board) return;
+    board.addEventListener('pointerover', (e) => {
+      const el = e.target.closest('.space');
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(() => showZoneTip(el), 110);
+    });
+    board.addEventListener('pointerout', (e) => {
+      const el = e.target.closest('.space');
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      hideZoneTip();
+    });
+    board.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.space');
+      if (!el || e.pointerType === 'mouse') return;
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(() => showZoneTip(el), 280);
+    });
+    board.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse') return;
+      clearTimeout(tipTimer);
+      clearTimeout(tipReleaseTimer);
+      tipReleaseTimer = setTimeout(hideZoneTip, 900);
+    });
+    board.addEventListener('pointercancel', hideZoneTip);
+    board.addEventListener('focusin', (e) => {
+      const el = e.target.closest('.space');
+      if (el) showZoneTip(el);
+    });
+    board.addEventListener('focusout', hideZoneTip);
+    document.addEventListener('scroll', hideZoneTip, true);
+    window.addEventListener('resize', hideZoneTip);
+  }
+
   function initStart() {
+    renderGames();
+    renderCountPicker();
+    selectVariant(chosenVariant);
+    populateMapOptions();
+    updateTagline();
+    updateAdvSettings();
+
+    document.querySelectorAll('.wizard-tab').forEach((tab) => {
+      tab.onclick = () => goStep(parseInt(tab.dataset.step, 10));
+    });
+    const prev = $('#wizPrev');
+    const next = $('#wizNext');
+    if (prev) prev.onclick = () => goStep(wizardStep - 1);
+    if (next) next.onclick = () => goStep(wizardStep + 1);
+    const back = $('#wizBackBtn');
+    if (back) back.onclick = () => goStep(wizardStep - 1);
+    const nextBtn = $('#wizNextBtn');
+    if (nextBtn) nextBtn.onclick = () => goStep(wizardStep + 1);
+    const startBtn = $('#startBtn');
+    if (startBtn) startBtn.onclick = startGame;
+
+    initZoneTips();
+    goStep(0);
+  }
+
+  function goStep(n) {
+    wizardStep = Math.max(0, Math.min(WIZARD_STEPS.length - 1, n));
+    const startEl = $('#start');
+    if (startEl) startEl.dataset.step = String(wizardStep + 1);
+    document.querySelectorAll('.wizard-step').forEach((s) => {
+      const active = parseInt(s.dataset.step, 10) === wizardStep;
+      s.hidden = !active;
+      if (active) { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
+    });
+    document.querySelectorAll('.wizard-tab').forEach((tab) => {
+      const step = parseInt(tab.dataset.step, 10);
+      tab.classList.toggle('on', step === wizardStep);
+      tab.classList.toggle('done', step < wizardStep);
+      if (step === wizardStep) tab.setAttribute('aria-current', 'step');
+      else tab.removeAttribute('aria-current');
+    });
+    const meta = WIZARD_STEPS[wizardStep];
+    const label = $('#wizardStepLabel');
+    const hint = $('#wizardHint');
+    if (label) label.textContent = meta.label;
+    if (hint) hint.textContent = meta.hint;
+    const prev = $('#wizPrev');
+    const next = $('#wizNext');
+    if (prev) prev.disabled = wizardStep === 0;
+    if (next) next.disabled = wizardStep === WIZARD_STEPS.length - 1;
+    const back = $('#wizBackBtn');
+    const nextBtn = $('#wizNextBtn');
+    const startBtn = $('#startBtn');
+    if (back) back.hidden = wizardStep === 0;
+    if (nextBtn) nextBtn.hidden = wizardStep === WIZARD_STEPS.length - 1;
+    if (startBtn) startBtn.hidden = wizardStep !== WIZARD_STEPS.length - 1;
+  }
+
+  function renderGames() {
     const grid = $('#gameSelect');
-    if (grid) {
-      grid.innerHTML = Object.entries(VARIANT_META).map(([id, m]) =>
-        `<button type="button" class="game-tile" data-variant="${id}">
-          <img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy">
+    if (!grid) return;
+    grid.innerHTML = Object.entries(VARIANT_META).map(([id, m]) =>
+      `<button type="button" class="game-tile" data-variant="${id}" aria-pressed="false">
+        <span class="gt-art"><img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy"></span>
+        <span class="gt-body">
+          <span class="gt-kicker">${esc(m.kicker)}</span>
           <span class="gt-name">${esc(m.name)}</span>
           <span class="gt-sub">${esc(m.sub)}</span>
-        </button>`).join('');
-      grid.querySelectorAll('.game-tile').forEach((b) => { b.onclick = () => selectVariant(b.dataset.variant); });
-    }
+        </span>
+      </button>`).join('');
+    grid.querySelectorAll('.game-tile').forEach((b) => { b.onclick = () => selectVariant(b.dataset.variant); });
+  }
 
-    $('#playerCount').querySelectorAll('button').forEach((b) => {
+  function renderCountPicker() {
+    const wrap = $('#playerCount');
+    if (!wrap) return;
+    wrap.innerHTML = [2, 3, 4].map((n) =>
+      `<button type="button" data-count="${n}" aria-pressed="false">${n}<small>${n - 1} AI</small></button>`).join('');
+    wrap.querySelectorAll('button').forEach((b) => {
       b.onclick = () => {
         chosenCount = parseInt(b.dataset.count, 10);
-        $('#playerCount').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        syncCountPicker();
         populateMapOptions();
+        updatePlayerNote();
       };
     });
+    syncCountPicker();
+    updatePlayerNote();
+  }
 
-    const ultMode = $('#ultMode');
-    if (ultMode) {
-      ultMode.querySelectorAll('button').forEach((b) => {
-        b.onclick = () => { chosenUltimate = b.dataset.ult === '1'; updateUltToggle(); };
-      });
-    }
+  function syncCountPicker() {
+    const wrap = $('#playerCount');
+    if (!wrap) return;
+    wrap.querySelectorAll('button').forEach((b) => {
+      const on = parseInt(b.dataset.count, 10) === chosenCount;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
 
-    populateMapOptions();
-    selectVariant(chosenVariant);
-    $('#startBtn').onclick = startGame;
+  function updatePlayerNote() {
+    const note = $('#playerNote');
+    if (!note) return;
+    const ai = chosenCount - 1;
+    const word = ai === 1 ? 'one' : ai === 2 ? 'two' : 'three';
+    note.textContent = `You and ${word} AI opponent${ai > 1 ? 's' : ''}.`;
+  }
+
+  function renderExpansions() {
+    const wrap = $('#expansionSelect');
+    if (!wrap) return;
+    const list = EXPANSION_META[chosenVariant] || EXPANSION_META.imperium;
+    if (!list.some((e) => e.id === chosenExpansion)) chosenExpansion = list[0].id;
+    wrap.classList.toggle('single', list.length === 1);
+    wrap.innerHTML = list.map((e) =>
+      `<button type="button" class="expansion-card" data-exp="${e.id}" aria-pressed="false">
+        <span class="exp-sigil">${EXP_ICONS[e.icon] || ''}</span>
+        <span class="exp-body">
+          <span class="exp-kicker">${esc(e.kicker)}</span>
+          <span class="exp-name">${esc(e.name)}</span>
+          <span class="exp-sub">${esc(e.sub)}</span>
+        </span>
+        <span class="exp-badge">${esc(e.badge)}</span>
+      </button>`).join('');
+    wrap.querySelectorAll('.expansion-card').forEach((b) => {
+      b.onclick = () => {
+        chosenExpansion = b.dataset.exp;
+        syncExpansions();
+        updateAdvSettings();
+        updateTagline();
+      };
+    });
+    syncExpansions();
+  }
+
+  function syncExpansions() {
+    const wrap = $('#expansionSelect');
+    if (!wrap) return;
+    wrap.querySelectorAll('.expansion-card').forEach((b) => {
+      const on = b.dataset.exp === chosenExpansion;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function updateAdvSettings() {
+    const show = chosenVariant === 'imperium' && chosenExpansion === 'ultimate';
+    const cfg = $('#ultConfig');
+    if (cfg) cfg.hidden = !show;
+    const strip = $('#setupStrip');
+    if (strip) strip.classList.toggle('solo', !show);
+  }
+
+  function updateTagline() {
+    const tag = $('#startTagline');
+    if (!tag) return;
+    const mode = chosenVariant === 'uprising' ? 'Uprising'
+      : chosenExpansion === 'ultimate' ? 'Ultimate (Battleground)' : 'Base game';
+    tag.innerHTML = `Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> ${mode}`;
+  }
+
+  function updateStepCopy() {
+    WIZARD_STEPS[1].hint = chosenVariant === 'uprising'
+      ? 'Choose the table size for your standalone Uprising game.'
+      : 'Pick an expansion, then gather the houses around the table.';
+    const hint = $('#wizardHint');
+    if (hint && wizardStep === 1) hint.textContent = WIZARD_STEPS[1].hint;
+    const p = document.querySelector('.wizard-step[data-step="1"] .step-head p');
+    if (!p) return;
+    p.textContent = chosenVariant === 'uprising'
+      ? 'Spies, sandworms and the Shield Wall. Decide how many houses will contend for Arrakis.'
+      : 'Add the Battleground if you wish, then decide how many houses will contend for Arrakis.';
   }
 
   function populateMapOptions() {
@@ -1207,22 +1487,6 @@
     sel.innerHTML = html;
   }
 
-  function updateUltToggle() {
-    const show = chosenVariant === 'imperium';
-    const wrap = $('#ultToggle');
-    if (wrap) wrap.hidden = !show;
-    const mode = $('#ultMode');
-    if (mode) mode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.ult === '1') === chosenUltimate));
-    const cfg = $('#ultConfig');
-    if (cfg) cfg.hidden = !(show && chosenUltimate);
-    const tag = document.querySelector('.start-brand .tagline');
-    if (tag) {
-      if (chosenVariant === 'uprising') tag.innerHTML = 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Uprising';
-      else if (chosenUltimate) tag.innerHTML = 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Ultimate (Battleground)';
-      else tag.innerHTML = 'Deck&#8209;building &amp; worker placement on Arrakis <i>·</i> Base game';
-    }
-  }
-
   function ultimateRules() {
     const rules = {};
     const map = $('#ultMap');
@@ -1236,42 +1500,58 @@
 
   function selectVariant(v) {
     chosenVariant = v;
-    if (v !== 'imperium') chosenUltimate = false;
     D = window.DATA_VARIANTS[v] || window.DATA;
     const grid = $('#gameSelect');
-    if (grid) grid.querySelectorAll('.game-tile').forEach((b) => b.classList.toggle('on', b.dataset.variant === v));
-    const gallery = $('#leaderGallery');
-    if (gallery) {
-      gallery.innerHTML = D.LEADERS.map((l) =>
-        `<button type="button" class="leader-chip" data-id="${l.id}">
-          <img src="${leaderImage(l.id)}" alt="${esc(l.name)}" loading="lazy">
-          <span class="lc-name">${esc(l.name)}<br><span class="lc-house">${esc(l.house)}</span></span>
-        </button>`).join('');
-      gallery.querySelectorAll('.leader-chip').forEach((b) => { b.onclick = () => selectLeader(b.dataset.id); });
+    if (grid) grid.querySelectorAll('.game-tile').forEach((b) => {
+      const on = b.dataset.variant === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (!(EXPANSION_META[chosenVariant] || []).some((e) => e.id === chosenExpansion)) {
+      chosenExpansion = (EXPANSION_META[chosenVariant] || EXPANSION_META.imperium)[0].id;
     }
-    if (D.LEADERS[0]) chosenLeader = D.LEADERS[0].id;
-    selectLeader(chosenLeader);
-    updateUltToggle();
+    renderExpansions();
+    updateAdvSettings();
+    updateStepCopy();
+    updateTagline();
+    chosenLeader = D.LEADERS[0] ? D.LEADERS[0].id : null;
+    renderLeaders();
+  }
+
+  function renderLeaders() {
+    const gallery = $('#leaderGallery');
+    if (!gallery) return;
+    gallery.innerHTML = D.LEADERS.map((l) =>
+      `<button type="button" class="leader-chip" data-id="${l.id}" role="option" aria-selected="false">
+        <img src="${leaderImage(l.id)}" alt="${esc(l.name)}" loading="lazy">
+        <span class="lc-name">${esc(l.name)}<br><span class="lc-house">${esc(l.house)}</span></span>
+      </button>`).join('');
+    gallery.querySelectorAll('.leader-chip').forEach((b) => { b.onclick = () => selectLeader(b.dataset.id); });
+    if (!D.LEADERS.some((l) => l.id === chosenLeader)) chosenLeader = D.LEADERS[0] ? D.LEADERS[0].id : null;
+    if (chosenLeader) selectLeader(chosenLeader);
   }
 
   function selectLeader(id) {
     chosenLeader = id;
-    $('#leaderGallery').querySelectorAll('.leader-chip').forEach((b) => {
-      b.classList.toggle('on', b.dataset.id === id);
+    const gallery = $('#leaderGallery');
+    if (gallery) gallery.querySelectorAll('.leader-chip').forEach((b) => {
+      const on = b.dataset.id === id;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     const l = D.LEADERS.find((x) => x.id === id);
-    if (!l) return;
-    $('#leaderInfo').innerHTML = `
-      <div class="ld-name">${esc(l.name)}</div>
-      <div class="ld-house">${esc(l.house)} · <span class="ld-complex">${'◆'.repeat(l.complexity)}</span></div>
-      <div class="ld-row"><b>Ability:</b> ${esc(l.ability)}</div>
-      <div class="ld-row"><b>Signet:</b> ${esc(l.signet)}</div>`;
+    const preview = $('#leaderPreview');
+    if (!l || !preview) return;
+    preview.innerHTML = `<img src="${leaderImage(l.id)}" alt="${esc(l.name)} — ${esc(l.house)}. ${esc(l.ability)}">`;
+    preview.classList.remove('pop');
+    void preview.offsetWidth;
+    preview.classList.add('pop');
   }
 
   async function startGame() {
     const count = chosenCount;
     const chosen = chosenLeader;
-    const playVariant = (chosenVariant === 'imperium' && chosenUltimate) ? 'ultimate' : chosenVariant;
+    const playVariant = (chosenVariant === 'imperium' && chosenExpansion === 'ultimate') ? 'ultimate' : chosenVariant;
     D = window.DATA_VARIANTS[playVariant] || window.DATA;
     let baronChoices = null;
     if (chosen === 'baron') {
