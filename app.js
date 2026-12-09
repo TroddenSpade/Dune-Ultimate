@@ -205,8 +205,60 @@
   const modal = $('#modal');
   const modalbox = $('#modalbox');
 
-  function openModal(html) { modalbox.innerHTML = html; modal.hidden = false; }
-  function closeModal() { modal.hidden = true; modalbox.innerHTML = ''; }
+  function openModal(html, opts) {
+    const closable = !!(opts && opts.closable);
+    modalbox.innerHTML = (closable ? '<button type="button" class="modal-x" data-modal-x aria-label="Close">&times;</button>' : '') + html;
+    modalbox.classList.toggle('closable', closable);
+    modal.hidden = false;
+    const x = modalbox.querySelector('[data-modal-x]');
+    if (x) x.onclick = closeModal;
+  }
+  function closeModal() { modal.hidden = true; modalbox.innerHTML = ''; modalbox.classList.remove('closable'); }
+  /* click on the dim backdrop closes "closable" modals (informational ones) */
+  modal.addEventListener('click', (e) => { if (e.target === modal && modalbox.classList.contains('closable')) closeModal(); });
+
+  /* ---------------- command drawer ---------------- */
+  const drawer = $('#drawer');
+  const menuScrim = $('#menuScrim');
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (menuScrim) menuScrim.classList.add('on');
+    const mb = $('#menuBtn'); if (mb) mb.setAttribute('aria-expanded', 'true');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (menuScrim) menuScrim.classList.remove('on');
+    const mb = $('#menuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false');
+  }
+  function toggleDrawer() { if (drawer && drawer.classList.contains('open')) closeDrawer(); else openDrawer(); }
+
+  function newGame() {
+    if (busy || !modal.hidden) return;
+    if (!confirmRestart()) return;
+    const S = window.Game.getState();
+    if (S) S.over = true;
+    busy = false;
+    closeDrawer();
+    $('#game').hidden = true;
+    $('#start').hidden = false;
+    selectedUid = null; inspect = null;
+  }
+
+  function initDrawer() {
+    const close = $('#drawerClose'); if (close) close.onclick = closeDrawer;
+    if (menuScrim) menuScrim.onclick = closeDrawer;
+    const help = $('#drHelp'); if (help) help.onclick = () => { closeDrawer(); showHelp(); };
+    const ng = $('#drNew'); if (ng) ng.onclick = newGame;
+    document.querySelectorAll('#drawer [data-drawer-link]').forEach((a) => {
+      a.addEventListener('click', closeDrawer);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+  }
   function modalButtons(handler) {
     modalbox.querySelectorAll('button[data-val]').forEach((b) => {
       b.addEventListener('click', () => handler(b.dataset.val));
@@ -375,7 +427,7 @@
         </div>`;
       }
     }
-    if (html) openModal(html);
+    if (html) openModal(html, { closable: true });
   }
 
   /* ---------------- public UI API ---------------- */
@@ -425,15 +477,9 @@
   }
 
   function renderTopbar(S) {
-    const active = S.players[S.current];
-    const phaseNames = {
-      playerTurns: 'Player Turns', combat: 'Combat', makers: 'Makers',
-      recall: 'Recall', roundStart: 'Round Start', end: 'Game Over',
-    };
     let extra = '';
     if (S.over && S.winner) extra = `<span class="pill win">Winner: <b>${esc(S.winner.name)}</b></span>`;
     const modeLabel = D.VARIANT === 'uprising' ? 'Uprising' : D.VARIANT === 'ultimate' ? 'Ultimate' : 'Imperium';
-    const yourTurn = active && !active.isAI && !S.over;
     const gameEl = $('#game');
     if (gameEl) gameEl.dataset.variant = D.VARIANT || 'imperium';
     $('#topbar').innerHTML = `
@@ -447,24 +493,19 @@
       <span class="tb-div" aria-hidden="true"></span>
       <span class="tb-pills">
         <span class="pill">Round <b>${S.round}</b></span>
-        <span class="pill">Phase <b>${phaseNames[S.phase] || S.phase}</b></span>
-        <span class="pill">First <b>${esc(S.players[S.first].name)}</b></span>
-        <span class="pill pill-turn${yourTurn ? ' you' : ''}">Turn <b>${esc(active ? active.name : '—')}</b></span>
-        <span class="pill">Conflicts <b>${S.conflictDeck.length}</b></span>
         ${extra}
       </span>
+      <span class="tb-phases">${phaseList(S)}</span>
       <span class="spacer"></span>
       <span class="tb-right">
-        <a class="tb-link" href="docs.html" target="_blank" rel="noopener">Engine API</a>
-        <a class="tb-link" href="my-expansion/rulebook.html" target="_blank" rel="noopener"${D.VARIANT === 'ultimate' ? '' : ' hidden'}>Rulebook</a>
-        <button data-act="help">How to Play</button>
-        <button data-act="newgame">New Game</button>
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open command menu" aria-controls="drawer" aria-expanded="false" title="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </span>`;
-    $('#topbar').querySelector('[data-act="help"]').onclick = showHelp;
-    $('#topbar').querySelector('[data-act="newgame"]').onclick = () => {
-      if (busy || modal.hidden === false) return;
-      if (confirmRestart()) { S.over = true; busy = false; $('#game').hidden = true; $('#start').hidden = false; selectedUid = null; inspect = null; }
-    };
+    const menuBtn = $('#menuBtn');
+    if (menuBtn) menuBtn.onclick = toggleDrawer;
+    const rb = $('#drRulebook');
+    if (rb) rb.hidden = (D.VARIANT !== 'ultimate');
   }
   function confirmRestart() { return window.confirm('Abandon this game and start over?'); }
 
@@ -517,7 +558,7 @@
       el.onclick = () => {
         const p = S.players[+el.dataset.pidx];
         inspect = { type: 'player', idx: p.idx };
-        renderInspector(S);
+        openDossier(S);
       };
     });
   }
@@ -646,7 +687,35 @@
 
     const council = D.SPACES.filter((s) => s.area === 'landsraad');
     const choam = D.SPACES.filter((s) => s.area === 'choam');
+    const city = D.SPACES.filter((s) => s.area === 'city' || s.area === 'desert');
     const byId = (id) => D.SPACES.find((s) => s.id === id);
+
+    // --- Ultimate: the classic spaces become a compact "Court" beside the hex map.
+    if (D.VARIANT === 'ultimate') {
+      $('#board').innerHTML = `
+        <div class="court">
+          <section class="ct-factions">
+            <div class="ct-head">Factions &amp; Influence<span>Agent placement</span></div>
+            <div class="faction-rail">${rail}</div>
+          </section>
+          <section class="ct-sec">
+            <div class="ct-head">Landsraad Council<span>Influence &amp; offices</span></div>
+            <div class="spaces sp-council">${council.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          </section>
+          <section class="ct-sec">
+            <div class="ct-head">CHOAM<span>Spice &amp; contracts</span></div>
+            <div class="spaces sp-choam">${choam.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          </section>
+          <section class="ct-sec">
+            <div class="ct-head">Arrakis<span>Send agents · harvest spice</span></div>
+            <div class="spaces sp-map">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          </section>
+        </div>`;
+      $('#board').querySelectorAll('.space').forEach((el) => {
+        el.onclick = () => onSpaceClick(el.dataset.space);
+      });
+      return;
+    }
 
     const councilHTML = council.map((s) => spaceHTML(s, ctx)).join('');
     const choamHTML = choam.map((s) => spaceHTML(s, ctx)).join('');
@@ -752,7 +821,7 @@
   function renderBattleground(S) {
     const el = $('#bgpanel');
     if (!el) return;
-    if (D.VARIANT !== 'ultimate' || !S.bg) { el.hidden = true; return; }
+    if (D.VARIANT !== 'ultimate' || !S.bg) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     const bg = S.bg;
     const h = humanPlayer();
@@ -762,9 +831,23 @@
     const regs = bg.order.map((id) => bg.regions[id]).filter((r) => r && r.named !== false).filter((r) => r.x != null);
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     regs.forEach((r) => { minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.x); minY = Math.min(minY, r.y); maxY = Math.max(maxY, r.y); });
-    const W = 660, H = 400, pad = 28;
+    const W = 1000, H = 620, pad = 50;
     const sx = (x) => pad + ((x - minX) / ((maxX - minX) || 1)) * (W - 2 * pad);
     const sy = (y) => pad + ((y - minY) / ((maxY - minY) || 1)) * (H - 2 * pad);
+    // size the hexagons from the closest adjacent pair so the board reads as a hex grid
+    let minD = 1e9;
+    regs.forEach((r) => (r.adjacent || []).forEach((nb) => {
+      const o = bg.regions[nb]; if (!o || o.named === false || o.x == null) return;
+      const d = Math.hypot(sx(r.x) - sx(o.x), sy(r.y) - sy(o.y));
+      if (d > 0.1) minD = Math.min(minD, d);
+    }));
+    const hexR = Math.max(12, Math.min(34, (minD === 1e9 ? 42 : minD) * 0.5));
+    const hexPts = (cx, cy, rr) => {
+      const p = [];
+      for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); p.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); }
+      return p.join(' ');
+    };
+    const BLOC_COLOR = { emperor: '#e2b23e', guild: '#d24a3f', bene_gesserit: '#a06fd0', fremen: '#4a9fe0' };
     const seen = {};
     let edges = '';
     regs.forEach((r) => {
@@ -779,22 +862,27 @@
     regs.forEach((r) => {
       const cx = sx(r.x), cy = sy(r.y);
       const ctrl = r.control;
-      const fill = (ctrl === null || ctrl === undefined) ? '#2a2a3a' : S.players[ctrl].color;
+      const own = (ctrl === null || ctrl === undefined) ? null : S.players[ctrl];
+      const fill = own ? own.color : (BLOC_COLOR[r.bloc] || '#6b6250');
+      const fillOp = own ? 0.9 : (r.bloc ? 0.34 : 0.24);
       let tot = r.neutral || 0;
       Object.keys(r.troops || {}).forEach((k) => { tot += r.troops[k]; });
       const isConflict = bg.conflictRegion === r.id;
       const isSel = bgSel === r.id;
       const isHome = home === r.id;
-      const ring = isConflict ? '#e3b85a' : (isSel ? '#ffffff' : 'rgba(255,255,255,.22)');
-      const dash = isConflict ? 'stroke-dasharray="3 2"' : '';
-      const detail = r.name + (r.seat ? ' (seat)' : '') + (isHome ? ' (your base)' : '') + ' · def ' + (r.defense || 0) + ' · troops ' + tot;
-      nodes += `<g class="bgnode" data-region="${esc(r.id)}">
+      const cls = ['bghex'];
+      if (isConflict) cls.push('conflict');
+      if (isSel) cls.push('sel');
+      if (own) cls.push('control');
+      const detail = r.name + (r.seat ? ' (seat)' : '') + (isHome ? ' (your base)' : '') + ' · def ' + (r.defense_bonus || 0) + ' · troops ' + tot;
+      nodes += `<g class="${cls.join(' ')}" data-region="${esc(r.id)}">
         <title>${esc(detail)}</title>
-        <circle cx="${cx}" cy="${cy}" r="13" fill="${fill}" fill-opacity="0.82" stroke="${ring}" stroke-width="${isSel || isConflict ? 2.4 : 1.2}" ${dash} />
-        ${tot ? `<text x="${cx}" y="${cy + 3}" text-anchor="middle" class="bgnum">${tot}</text>` : ''}
-        <text x="${cx}" y="${cy + 26}" text-anchor="middle" class="bglabel">${esc(shortName(r.name))}</text>
-        ${r.seat ? '<text x="' + cx + '" y="' + (cy - 16) + '" text-anchor="middle" class="bgseat">★</text>' : ''}
-        ${isHome ? '<text x="' + cx + '" y="' + (cy - 16) + '" text-anchor="middle" class="bghome">⌂</text>' : ''}
+        <polygon class="hex-fill" points="${hexPts(cx, cy, hexR)}" fill="${fill}" fill-opacity="${fillOp}" />
+        ${tot ? `<text x="${cx}" y="${cy + 4}" text-anchor="middle" class="bgnum">${tot}</text>` : ''}
+        <text x="${cx}" y="${cy + hexR + 14}" text-anchor="middle" class="bglabel">${esc(shortName(r.name))}</text>
+        ${r.seat ? `<text x="${cx - hexR + 2}" y="${cy - hexR + 6}" class="bgseat">★</text>` : ''}
+        ${isHome ? `<text x="${cx + 1}" y="${cy - hexR + 2}" text-anchor="middle" class="bghome">⌂</text>` : ''}
+        ${own ? `<circle cx="${cx}" cy="${cy - hexR + 6}" r="3.4" fill="${own.color}" stroke="rgba(0,0,0,.65)"/>` : ''}
       </g>`;
     });
     const selR = bgSel ? bg.regions[bgSel] : null;
@@ -814,37 +902,45 @@
     Object.keys(groups).forEach((k) => {
       const g = groups[k], a = g.a;
       let label = a.action;
-      if (a.action === 'reveal') label = 'Take Reveal';
-      else if (a.action === 'pass') label = 'Pass turn';
+      if (a.action === 'reveal') label = 'Take Reveal Turn';
+      else if (a.action === 'pass') label = 'Pass';
       else if (a.action === 'march') label = 'March ' + (g.max > 1 ? g.max + ' ' : '') + nm(a.from) + ' → ' + nm(a.to);
       else if (a.action === 'deploy') label = 'Deploy ' + (g.max > 1 ? g.max + ' ' : '') + '→ ' + nm(a.to);
       else if (a.action === 'orbital') label = 'Orbital ' + (g.max > 1 ? g.max + ' ' : '') + '→ conflict';
       else if (a.action === 'claim') label = 'Claim ' + nm(a.region);
       else if (a.action === 'fortify') label = 'Fortify ' + nm(a.region);
       const sel = (a.region === bgSel || a.to === bgSel || a.from === bgSel) ? ' sel' : '';
-      btns += `<button class="bgbtn${sel}" data-bg="${esc(JSON.stringify(a))}" data-max="${g.max}">${esc(label)}</button>`;
+      const rev = a.action === 'reveal' ? ' reveal' : '';
+      btns += `<button class="bgbtn${sel}${rev}" data-bg="${esc(JSON.stringify(a))}" data-max="${g.max}">${esc(label)}</button>`;
     });
     const apron = h && bg.p ? bg.p[h.idx] : null;
     el.innerHTML = `
-      <header class="panel-head">
-        <h2>The Battleground</h2>
-        <span class="phead-sub">${esc(bg.mapName || '')} · Conflict: <b>${esc(nm(bg.conflictRegion))}</b></span>
-      </header>
-      <div class="bgwrap">
-        <svg class="bgmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
-          <g class="bgedges">${edges}</g>
-          ${nodes}
-        </svg>
-        <div class="bgside">
-          <div class="bgstatus">
-            <span class="pill">Military: <b>${yourTurn && apron ? apron.ap : '—'}</b></span>
-            ${h && h.bgRevealed ? '<span class="pill">Revealed</span>' : ''}
+      <div class="hero">
+        <header class="conflict-helm">
+          ${conflictHTML(S)}
+          <div class="helm-side">
+            <div class="helm-stat"><span class="hl-l">Military orders</span><span class="hl-v">${yourTurn && apron ? apron.ap : '—'}</span></div>
+            <div class="helm-stat region"><span class="hl-l">Conflict region</span><span class="hl-v">${esc(nm(bg.conflictRegion))}</span></div>
+            <div class="helm-note">${yourTurn ? (selR ? ('Selected <b>' + esc(selR.name) + '</b>. Choose an order below.') : 'Select one of your hexes (or your home base) to issue orders.') : 'Waiting for other players…'}</div>
           </div>
-          <div class="bghint">${yourTurn ? (selR ? ('Selected: <b>' + esc(selR.name) + '</b>') : 'Click one of your regions (or your home base) to act.') : 'Waiting for other players…'}</div>
-          <div class="bgactions">${btns || (yourTurn ? '<span class="dim">No actions available here.</span>' : '')}</div>
+        </header>
+        <div class="map-hero">
+          <svg class="bgmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+            <g class="bgedges">${edges}</g>
+            ${nodes}
+          </svg>
+          <div class="map-legend">
+            <span><i style="background:#e2b23e"></i>Emperor</span>
+            <span><i style="background:#d24a3f"></i>Guild</span>
+            <span><i style="background:#a06fd0"></i>Bene Gesserit</span>
+            <span><i style="background:#4a9fe0"></i>Fremen</span>
+            <span><i style="background:#6b6250"></i>Neutral</span>
+            <span>★ seat · ⌂ base</span>
+          </div>
         </div>
+        <div class="map-actions">${btns || (yourTurn ? '<span class="dim">No orders available here.</span>' : '<span class="dim">Waiting…</span>')}</div>
       </div>`;
-    el.querySelectorAll('.bgnode').forEach((n) => {
+    el.querySelectorAll('.bghex').forEach((n) => {
       n.onclick = () => { bgSel = (bgSel === n.dataset.region) ? null : n.dataset.region; render(); };
     });
     el.querySelectorAll('.bgbtn').forEach((b) => {
@@ -884,7 +980,7 @@
       </div>`;
     }).join('') || '<span class="dim">The Imperium deck is empty.</span>';
     $('#row').querySelectorAll('.icard').forEach((el) => {
-      el.onclick = () => { inspect = { type: 'card', id: el.dataset.card }; renderInspector(S); };
+      el.onclick = () => { inspect = { type: 'card', id: el.dataset.card }; openDossier(S); };
     });
   }
 
@@ -912,7 +1008,6 @@
       actions += `<button class="btn-primary" data-act="reveal">Take Reveal Turn</button>`;
       actions += `<button data-act="intrigue" ${plotCards.length ? '' : 'disabled'}>Play Plot Intrigue (${plotCards.length})</button>`;
     }
-    actions += `<button data-act="help">Rules</button>`;
     if (busy) actions += '<span class="dim">Resolving…</span>';
 
     let hint = '';
@@ -924,29 +1019,47 @@
     else hint = "Select a card in your hand, then choose a space on the board. Playing the Signet Ring card activates your Leader's Signet ability.";
 
     $('#handbar').innerHTML = `
-      <div class="hand-top">
-        <span class="hand-label">Your Hand <b>${h.hand.length}</b></span>
-        <span class="hint">${esc(promptText || hint)}</span>
-      </div>
-      <div class="hrow">${cards}</div>
-      <div class="actions">
-        ${actions}
-        <span class="intr-summary">Intrigue — Plot: <b>${plotCards.length}</b>, Combat: <b>${combatCards.length}</b>, Endgame: <b>${endCards.length}</b></span>
+      <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Dossier')}" aria-label="Open your dossier">
+        ${h.leader ? `<img class="dt-art" src="${leaderImage(h.leader.id)}" alt="${esc(h.leader.name)}">` : '<span class="dt-glyph">◈</span>'}
+      </button>
+      <div class="hand-main">
+        <div class="hand-top">
+          <span class="hand-label">Your Hand <b>${h.hand.length}</b></span>
+          <span class="hint">${esc(promptText || hint)}</span>
+        </div>
+        <div class="hrow">${cards}</div>
+        <div class="actions">
+          ${actions}
+          <span class="intr-summary">Intrigue — Plot: <b>${plotCards.length}</b>, Combat: <b>${combatCards.length}</b>, Endgame: <b>${endCards.length}</b></span>
+        </div>
       </div>`;
     $('#handbar').querySelectorAll('.hcard').forEach((el) => {
       el.onclick = () => onCardClick(el.dataset.uid);
     });
+    const dt = $('#dossierTab');
+    if (dt) dt.onclick = () => openDossier(S);
     const a = (name) => $('#handbar').querySelector(`[data-act="${name}"]`);
     if (a('reveal')) a('reveal').onclick = onReveal;
     if (a('intrigue')) a('intrigue').onclick = () => openPlotIntrigue(plotCards);
-    if (a('help')) a('help').onclick = showHelp;
   }
 
-  function renderInspector(S) {
+  /* Dossier: inspector content is rendered on demand into a modal. */
+  function inspectorTitle(S, ins) {
+    if (!ins) return 'Your Dossier';
+    if (ins.type === 'card') { const d = D.CARDS.find((c) => c.id === ins.id); return d ? d.name : 'Card'; }
+    if (ins.type === 'space') { const sp = spaceDef(ins.id); return sp ? sp.name : 'Board Space'; }
+    if (ins.type === 'player') { const p = S.players[ins.idx]; return p ? p.name : 'Player'; }
+    if (ins.type === 'leader') { const l = D.LEADERS.find((x) => x.id === ins.id); return l ? l.name : 'Leader'; }
+    if (ins.type === 'intrigue') { const c = D.INTRIGUES.find((x) => x.id === ins.id); return c ? c.name : 'Intrigue'; }
+    if (ins.type === 'conflict') { return S.conflict ? S.conflict.name : 'Conflict'; }
+    return 'Dossier';
+  }
+
+  function inspectorHTML(S, ins) {
     const h = humanPlayer();
     let html = '';
-    if (inspect && inspect.type === 'card') {
-      const def = D.CARDS.find((c) => c.id === inspect.id);
+    if (ins && ins.type === 'card') {
+      const def = D.CARDS.find((c) => c.id === ins.id);
       if (def) {
         html = `<div class="inspector-card">
           ${imgTag(cardImage(def), def.name, 'large')}
@@ -960,8 +1073,8 @@
           </div>
         </div>`;
       }
-    } else if (inspect && inspect.type === 'space') {
-      const sp = spaceDef(inspect.id);
+    } else if (ins && ins.type === 'space') {
+      const sp = spaceDef(ins.id);
       if (sp) {
         const st = S.spaces[sp.id];
         html = `<div class="ihead">${icon(sp.icon)}<span class="ititle">${esc(sp.name)}</span></div>
@@ -976,8 +1089,8 @@
             ${sp.control ? `<div><b>Control:</b> ${esc(D.CONTROL[sp.id] ? D.CONTROL[sp.id].name : sp.control)}</div>` : ''}
           </div>`;
       }
-    } else if (inspect && inspect.type === 'player') {
-      const p = S.players[inspect.idx];
+    } else if (ins && ins.type === 'player') {
+      const p = S.players[ins.idx];
       html = `<div class="ihead"><i class="dot" style="background:${p.color}"></i><span class="ititle">${esc(p.name)}</span></div>
         <div class="itext">
           <div><b>Leader:</b> ${esc(p.leader ? p.leader.name : '')}</div>
@@ -986,8 +1099,8 @@
           <div>Influence: ${FACTIONS.map((f) => `${FACTION_SHORT[f]} ${p.influence[f]}`).join(' · ')}</div>
           <div>Alliances: ${FACTIONS.filter((f) => p.alliance[f] === p.idx).map((f) => D.FACTIONS[f].name).join(', ') || 'none'}</div>
         </div>`;
-    } else if (inspect && inspect.type === 'leader') {
-      const l = D.LEADERS.find((x) => x.id === inspect.id);
+    } else if (ins && ins.type === 'leader') {
+      const l = D.LEADERS.find((x) => x.id === ins.id);
       if (l) {
         html = `<div class="inspector-card">
           ${imgTag(leaderImage(l.id), l.name, 'large')}
@@ -1000,8 +1113,8 @@
           </div>
         </div>`;
       }
-    } else if (inspect && inspect.type === 'intrigue') {
-      const c = D.INTRIGUES.find((x) => x.id === inspect.id);
+    } else if (ins && ins.type === 'intrigue') {
+      const c = D.INTRIGUES.find((x) => x.id === ins.id);
       if (c) {
         html = `<div class="inspector-card">
           ${imgTag(intrigueImage(c.id), c.name, 'large')}
@@ -1009,7 +1122,7 @@
           <div class="itext"><div><b>Type:</b> ${esc(c.type)}</div><div>${esc(c.text)}</div></div>
         </div>`;
       }
-    } else if (inspect && inspect.type === 'conflict') {
+    } else if (ins && ins.type === 'conflict') {
       const c = S.conflict;
       if (c) {
         html = `<div class="inspector-card">
@@ -1040,12 +1153,30 @@
         html += `<button class="intr-item" data-leader="${esc(L.id)}" style="margin-top:8px"><b>${esc(L.name)} <span class="tag">Leader</span></b><div>${esc(L.signet)}</div></button>`;
       }
     }
-    $('#inspector').innerHTML = html;
-    $('#inspector').querySelectorAll('[data-intrigue]').forEach((b) => {
-      b.onclick = () => { inspect = { type: 'intrigue', id: b.dataset.intrigue }; renderInspector(S); };
+    return html;
+  }
+
+  function renderInspector(S) {
+    const sub = $('#dossierSub');
+    if (sub) sub.textContent = inspect ? inspectorTitle(S, inspect) : 'Leader · Intrigue';
+  }
+
+  function openDossier(S) {
+    if (!S) S = window.Game.getState();
+    if (!S) return;
+    openModal(`<div class="dossier-modal">
+        <h3>${esc(inspectorTitle(S, inspect))}</h3>
+        <div id="inspector">${inspectorHTML(S, inspect)}</div>
+      </div>
+      ${inspect ? '<button class="opt" data-val="self">Your Dossier</button>' : ''}`, { closable: true });
+    modalbox.querySelectorAll('[data-intrigue]').forEach((b) => {
+      b.onclick = (e) => { e.stopPropagation(); inspect = { type: 'intrigue', id: b.dataset.intrigue }; openDossier(S); };
     });
-    $('#inspector').querySelectorAll('[data-leader]').forEach((b) => {
-      b.onclick = () => { inspect = { type: 'leader', id: b.dataset.leader }; renderInspector(S); };
+    modalbox.querySelectorAll('[data-leader]').forEach((b) => {
+      b.onclick = (e) => { e.stopPropagation(); inspect = { type: 'leader', id: b.dataset.leader }; openDossier(S); };
+    });
+    modalButtons((v) => {
+      if (v === 'self') { inspect = null; openDossier(S); }
     });
   }
 
@@ -1152,8 +1283,31 @@
     });
   }
 
+  const PHASE_NAMES = {
+    playerTurns: 'Player Turns', combat: 'Combat', makers: 'Makers',
+    recall: 'Recall', roundStart: 'Round Start', end: 'Game Over',
+  };
+
+  function guideStatusHTML(S) {
+    if (!S) return '';
+    const active = S.players[S.current];
+    const first = S.players[S.first];
+    const rows = [
+      ['Round', S.round],
+      ['Phase', PHASE_NAMES[S.phase] || S.phase],
+      ['First player', first ? first.name : '—'],
+      ['Current turn', active ? active.name : '—'],
+      ['Conflicts left', S.conflictDeck.length],
+      ['VP to win', (S.rules && S.rules.vpTarget) || 10],
+    ];
+    return `<div class="guide-kicker">Now on the table</div>
+      <div class="guide-status">${rows.map(([k, v]) => `<div class="gs-row"><span class="gs-k">${esc(k)}</span><span class="gs-v">${esc(v)}</span></div>`).join('')}</div>`;
+  }
+
   function showHelp() {
-    openModal(`<h3>How to Play</h3>
+    const S = window.Game.getState();
+    openModal(`<h3>Guide</h3>
+      ${S ? guideStatusHTML(S) : ''}
       <div class="help">
       <p><b>Goal:</b> first to 10 Victory Points (VP) wins. The game also ends after the Conflict deck is empty (10 rounds). Tiebreak: most spice, then Solari, then water, then troops in garrison.</p>
       <p><b>Round:</b> Round Start (reveal Conflict, draw to 5) → Player Turns → Combat → Makers → Recall.</p>
@@ -1164,9 +1318,7 @@
       <p><b>Makers:</b> unoccupied Maker spaces bank +1 spice each round; the next player to harvest there gains the banked spice too.</p>
       <p><b>Control spaces:</b> win a Conflict that grants control of Arrakeen, Carthag or the Imperial Basin. While you control one, gain its bonus whenever any player sends an Agent there.</p>
       <p><b>Intrigue:</b> Plot cards can be played during your turn; Combat cards during Combat; Endgame cards at the end.</p>
-      </div>
-      <button class="opt" data-val="close">Close</button>`);
-    modalButtons(() => closeModal());
+      </div>`, { closable: true });
   }
 
   /* ---------------- start screen ---------------- */
@@ -1320,6 +1472,7 @@
     if (startBtn) startBtn.onclick = startGame;
 
     initZoneTips();
+    initDrawer();
     goStep(0);
   }
 

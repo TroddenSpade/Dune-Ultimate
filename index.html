@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e3b85a%22/><circle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%230b0a08%22/></svg>"/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cinzel.woff2" crossorigin/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope.woff2" crossorigin/>
-<link rel="stylesheet" href="styles.css?v=12"/>
+<link rel="stylesheet" href="styles.css?v=20"/>
 </head>
 <body>
 <div id="app">
@@ -122,23 +122,55 @@
           <div id="row"></div>
         </section>
       </section>
-      <aside id="right" class="rail-right">
-        <div id="inspector"></div>
-        <div id="logwrap" class="panel"><header class="panel-head"><h2>Chronicle</h2></header><div id="log"></div></div>
-      </aside>
     </main>
     <footer id="handbar"></footer>
+
+    <!-- ============ COMMAND DRAWER (slides over the map) ============ -->
+    <div id="menuScrim"></div>
+    <aside id="drawer" aria-hidden="true" aria-label="Command menu">
+      <header class="dr-head">
+        <span class="dr-heading">
+          <span class="dr-kicker">Command</span>
+          <span class="dr-title">Arrakis Table</span>
+        </span>
+        <button type="button" id="drawerClose" class="dr-close" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <nav class="dr-menu" aria-label="Game actions">
+        <a class="dr-item" href="docs.html" target="_blank" rel="noopener" data-drawer-link>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></svg>
+          <span>Engine API</span><span class="dr-sub">Docs</span>
+        </a>
+        <a class="dr-item" id="drRulebook" href="my-expansion/rulebook.html" target="_blank" rel="noopener" data-drawer-link>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>
+          <span>Rulebook</span><span class="dr-sub">Ultimate</span>
+        </a>
+        <button type="button" class="dr-item" id="drHelp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.9"/><circle cx="12" cy="16.6" r=".7" fill="currentColor" stroke="none"/></svg>
+          <span>Guide</span>
+        </button>
+        <button type="button" class="dr-item" id="drNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 11a8 8 0 1 0-.7 4.3"/><path d="M20 4v7h-7"/></svg>
+          <span>New Game</span>
+        </button>
+      </nav>
+      <section class="dr-chron" aria-label="Chronicle">
+        <header class="dr-chron-head"><h2>Chronicle</h2></header>
+        <div id="log"></div>
+      </section>
+    </aside>
   </section>
 
   <div id="modal" hidden><div id="modalbox"></div></div>
   <div id="toast"></div>
   <div id="zoneTip" hidden></div>
 </div>
-<script src="data.js?v=12"></script>
-<script src="data-uprising.js?v=12"></script>
-<script src="data-ultimate.js?v=12"></script>
-<script src="engine.js?v=12"></script>
-<script src="engine-ultimate.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="data.js?v=20"></script>
+<script src="data-uprising.js?v=20"></script>
+<script src="data-ultimate.js?v=20"></script>
+<script src="engine.js?v=20"></script>
+<script src="engine-ultimate.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
