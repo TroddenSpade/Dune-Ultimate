@@ -384,25 +384,35 @@
     if (data.type === 'card') {
       def = D.CARDS.find((c) => c.id === data.id);
       if (def) {
-        html = `<div class="modal-card">
-          ${imgTag(cardImage(def), def.name, 'full')}
-          <div class="ititle">${esc(def.name)}</div>
-          <div class="itext">
-            <div>${icons(def.icons)} ${def.faction ? `<span class="tag">${esc(D.FACTIONS[def.faction] ? D.FACTIONS[def.faction].name : def.faction)}</span>` : ''}</div>
-            <div>Cost: <b>${def.cost}</b> Persuasion · Copies: ${def.copies || 1}</div>
-            <div><b>Agent:</b> ${def.agent && def.agent.length ? effList(def.agent) : '—'}</div>
-            <div><b>Reveal:</b> ${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</div>
-            ${def.acquire && def.acquire.length ? `<div><b>Acquire:</b> ${effList(def.acquire)}</div>` : ''}
+        html = `<div class="modal-card card-detail">
+          <div class="cd-art">${imgTag(cardImage(def), def.name, 'full')}</div>
+          <div class="cd-body">
+            <div class="cd-head">
+              <span class="ititle">${esc(def.name)}</span>
+              ${def.faction ? `<span class="tag">${esc(D.FACTIONS[def.faction] ? D.FACTIONS[def.faction].name : def.faction)}</span>` : ''}
+            </div>
+            <div class="cd-meta">
+              <span class="cd-chip">${icons(def.icons)}</span>
+              <span class="cd-chip">Cost <b>${def.cost}</b></span>
+              <span class="cd-chip">Copies <b>${def.copies || 1}</b></span>
+            </div>
+            <div class="itext">
+              <div class="eff-line"><b>Agent</b><span>${def.agent && def.agent.length ? effList(def.agent) : '—'}</span></div>
+              <div class="eff-line"><b>Reveal</b><span>${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</span></div>
+              ${def.acquire && def.acquire.length ? `<div class="eff-line"><b>Acquire</b><span>${effList(def.acquire)}</span></div>` : ''}
+            </div>
           </div>
         </div>`;
       }
     } else if (data.type === 'intrigue') {
       def = D.INTRIGUES.find((c) => c.id === data.id);
       if (def) {
-        html = `<div class="modal-card">
-          ${imgTag(intrigueImage(def.id), def.name, 'full')}
-          <div class="ititle">${esc(def.name)}</div>
-          <div class="itext"><div><b>Type:</b> ${esc(def.type)}</div><div>${esc(def.text)}</div></div>
+        html = `<div class="modal-card card-detail">
+          <div class="cd-art">${imgTag(intrigueImage(def.id), def.name, 'full')}</div>
+          <div class="cd-body">
+            <div class="cd-head"><span class="ititle">${esc(def.name)}</span><span class="tag">${esc(def.type)}</span></div>
+            <div class="itext"><div class="eff-line"><b>Effect</b><span>${esc(def.text)}</span></div></div>
+          </div>
         </div>`;
       }
     } else if (data.type === 'leader') {
@@ -422,12 +432,14 @@
     } else if (data.type === 'conflict') {
       const c = data.data;
       if (c) {
-        html = `<div class="modal-card">
-          ${imgTag(conflictImage(c), c.name, 'full')}
-          <div class="ititle">${esc(c.name)}</div>
-          <div class="itext">
-            <div><b>Level:</b> ${['', 'I', 'II', 'III'][c.level] || c.level}</div>
-            ${(c.rewards || []).map((r, i) => `<div>${['1st', '2nd', '3rd'][i]} place: ${esc(rewardText(r))}</div>`).join('')}
+        html = `<div class="modal-card card-detail">
+          <div class="cd-art">${imgTag(conflictImage(c), c.name, 'full')}</div>
+          <div class="cd-body">
+            <div class="cd-head"><span class="ititle">${esc(c.name)}</span></div>
+            <div class="cd-meta"><span class="cd-chip">Level <b>${['', 'I', 'II', 'III'][c.level] || c.level}</b></span></div>
+            <div class="itext">
+              ${(c.rewards || []).map((r, i) => `<div class="eff-line"><b>${['1st', '2nd', '3rd'][i]} place</b><span>${esc(rewardText(r))}</span></div>`).join('')}
+            </div>
           </div>
         </div>`;
       }
@@ -1159,15 +1171,24 @@
     if (ins && ins.type === 'card') {
       const def = D.CARDS.find((c) => c.id === ins.id);
       if (def) {
-        html = `<div class="inspector-card">
-          ${imgTag(cardImage(def), def.name, 'large')}
-          <div class="ititle">${esc(def.name)}</div>
-          <div class="itext">
-            <div>${icons(def.icons)} ${def.faction ? `<span class="tag">${esc(D.FACTIONS[def.faction] ? D.FACTIONS[def.faction].name : def.faction)}</span>` : ''}</div>
-            <div>Cost: <b>${def.cost}</b> Persuasion · Copies: ${def.copies || 1}${def.kind !== 'imperium' ? ' · ' + esc(def.kind) : ''}</div>
-            <div><b>Agent:</b> ${def.agent && def.agent.length ? effList(def.agent) : '—'}</div>
-            <div><b>Reveal:</b> ${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</div>
-            ${def.acquire && def.acquire.length ? `<div><b>Acquire:</b> ${effList(def.acquire)}</div>` : ''}
+        html = `<div class="inspector-card card-detail">
+          <div class="cd-art">${imgTag(cardImage(def), def.name, 'large')}</div>
+          <div class="cd-body">
+            <div class="cd-head">
+              <span class="ititle">${esc(def.name)}</span>
+              ${def.faction ? `<span class="tag">${esc(D.FACTIONS[def.faction] ? D.FACTIONS[def.faction].name : def.faction)}</span>` : ''}
+            </div>
+            <div class="cd-meta">
+              <span class="cd-chip">${icons(def.icons)}</span>
+              <span class="cd-chip">Cost <b>${def.cost}</b></span>
+              <span class="cd-chip">Copies <b>${def.copies || 1}</b></span>
+              ${def.kind && def.kind !== 'imperium' ? `<span class="cd-chip">${esc(def.kind)}</span>` : ''}
+            </div>
+            <div class="itext">
+              <div class="eff-line"><b>Agent</b><span>${def.agent && def.agent.length ? effList(def.agent) : '—'}</span></div>
+              <div class="eff-line"><b>Reveal</b><span>${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</span></div>
+              ${def.acquire && def.acquire.length ? `<div class="eff-line"><b>Acquire</b><span>${effList(def.acquire)}</span></div>` : ''}
+            </div>
           </div>
         </div>`;
       }
@@ -1216,21 +1237,25 @@
     } else if (ins && ins.type === 'intrigue') {
       const c = D.INTRIGUES.find((x) => x.id === ins.id);
       if (c) {
-        html = `<div class="inspector-card">
-          ${imgTag(intrigueImage(c.id), c.name, 'large')}
-          <div class="ititle">${esc(c.name)}</div>
-          <div class="itext"><div><b>Type:</b> ${esc(c.type)}</div><div>${esc(c.text)}</div></div>
+        html = `<div class="inspector-card card-detail">
+          <div class="cd-art">${imgTag(intrigueImage(c.id), c.name, 'large')}</div>
+          <div class="cd-body">
+            <div class="cd-head"><span class="ititle">${esc(c.name)}</span><span class="tag">${esc(c.type)}</span></div>
+            <div class="itext"><div class="eff-line"><b>Effect</b><span>${esc(c.text)}</span></div></div>
+          </div>
         </div>`;
       }
     } else if (ins && ins.type === 'conflict') {
       const c = S.conflict;
       if (c) {
-        html = `<div class="inspector-card">
-          ${imgTag(conflictImage(c), c.name, 'large')}
-          <div class="ititle">${esc(c.name)}</div>
-          <div class="itext">
-            <div><b>Level:</b> ${['', 'I', 'II', 'III'][c.level] || c.level}</div>
-            ${(c.rewards || []).map((r, i) => `<div>${['1st', '2nd', '3rd'][i]} place: ${esc(rewardText(r))}</div>`).join('')}
+        html = `<div class="inspector-card card-detail">
+          <div class="cd-art">${imgTag(conflictImage(c), c.name, 'large')}</div>
+          <div class="cd-body">
+            <div class="cd-head"><span class="ititle">${esc(c.name)}</span></div>
+            <div class="cd-meta"><span class="cd-chip">Level <b>${['', 'I', 'II', 'III'][c.level] || c.level}</b></span></div>
+            <div class="itext">
+              ${(c.rewards || []).map((r, i) => `<div class="eff-line"><b>${['1st', '2nd', '3rd'][i]} place</b><span>${esc(rewardText(r))}</span></div>`).join('')}
+            </div>
           </div>
         </div>`;
       }
