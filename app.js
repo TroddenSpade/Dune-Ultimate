@@ -207,13 +207,16 @@
 
   function openModal(html, opts) {
     const closable = !!(opts && opts.closable);
+    const classes = [];
+    if (closable) classes.push('closable');
+    if (opts && opts.className) classes.push(opts.className);
+    modalbox.className = classes.join(' ');
     modalbox.innerHTML = (closable ? '<button type="button" class="modal-x" data-modal-x aria-label="Close">&times;</button>' : '') + html;
-    modalbox.classList.toggle('closable', closable);
     modal.hidden = false;
     const x = modalbox.querySelector('[data-modal-x]');
     if (x) x.onclick = closeModal;
   }
-  function closeModal() { modal.hidden = true; modalbox.innerHTML = ''; modalbox.classList.remove('closable'); }
+  function closeModal() { modal.hidden = true; modalbox.innerHTML = ''; modalbox.className = ''; }
   /* click on the dim backdrop closes "closable" modals (informational ones) */
   modal.addEventListener('click', (e) => { if (e.target === modal && modalbox.classList.contains('closable')) closeModal(); });
 
@@ -496,7 +499,11 @@
       </span>
       <span class="tb-phases">${phaseList(S)}</span>
       <span class="spacer"></span>
-      <span class="tb-players">${playerFacesHTML(S)}</span>
+      <button type="button" class="tb-roster" id="rosterBtn" aria-label="View all players and houses" title="View all players">
+        <span class="tb-roster-cap">Players</span>
+        <span class="tb-faces">${playerFacesHTML(S)}</span>
+        <span class="tb-roster-more" aria-hidden="true">›</span>
+      </button>
       <span class="tb-right">
         <button type="button" class="menu-btn" id="menuBtn" aria-label="Open command menu" aria-controls="drawer" aria-expanded="false" title="Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -504,9 +511,8 @@
       </span>`;
     const menuBtn = $('#menuBtn');
     if (menuBtn) menuBtn.onclick = toggleDrawer;
-    $('#topbar').querySelectorAll('.tb-face').forEach((el) => {
-      el.onclick = () => openPlayerModal(S, +el.dataset.pidx);
-    });
+    const rosterBtn = $('#rosterBtn');
+    if (rosterBtn) rosterBtn.onclick = () => openRosterModal(S);
     const rb = $('#drRulebook');
     if (rb) rb.hidden = (D.VARIANT !== 'ultimate');
   }
@@ -523,52 +529,86 @@
     }).join('');
   }
 
+  function orderedPlayers(S) {
+    const n = S.players.length;
+    if (!n) return [];
+    const first = Number.isInteger(S.first) ? ((S.first % n) + n) % n : 0;
+    return Array.from({ length: n }, (_, i) => S.players[(first + i) % n]);
+  }
+
   function playerFacesHTML(S) {
-    return S.players.map((p) => {
+    return orderedPlayers(S).map((p) => {
       const cls = ['tb-face'];
       if (S.current === p.idx && !p.done && !S.over) cls.push('active');
       if (p.done) cls.push('done');
-      return `<button type="button" class="${cls.join(' ')}" data-pidx="${p.idx}" style="--pc:${p.color}" title="${esc(p.name)} — ${p.vp} VP" aria-label="Open ${esc(p.name)} details">
+      return `<span class="${cls.join(' ')}" style="--pc:${p.color}" title="${esc(p.name)} — ${p.vp} VP">
         ${p.leader ? `<img src="${leaderImage(p.leader.id)}" alt="">` : ''}
-        <span class="tb-face-vp">${p.vp}</span>
-      </button>`;
+        ${p.firstPlayer ? '<span class="tb-face-first" title="First Player">★</span>' : ''}
+        <span class="tb-face-vp" title="${p.vp} Victory Points">${p.vp}<small>VP</small></span>
+      </span>`;
     }).join('');
   }
 
-  function playerDetailHTML(p) {
+  /* The roster modal reuses the old left-rail player card design. */
+  function playerCardHTML(S, p) {
+    const cls = ['pcard'];
+    if (S.current === p.idx && !p.done && !S.over) cls.push('active');
+    if (p.done) cls.push('done');
     const badges = [
-      p.firstPlayer ? '<span class="badge first">★ First</span>' : '',
       p.council ? '<span class="badge">Council</span>' : '',
       p.swordmaster ? '<span class="badge">Swordmaster</span>' : '',
       p.hasMentat ? '<span class="badge">Mentat</span>' : '',
     ].filter(Boolean).join(' ');
-    return `<div class="pm-grid">
-      <div class="pm-cell pm-identity" style="--pc:${p.color}">
-        ${p.leader ? `<img class="pm-leader" src="${leaderImage(p.leader.id)}" alt="">` : ''}
-        <div class="pm-idtext">
-          <span class="pm-name"><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${p.isAI ? ' <span class="pc-ai">AI</span>' : ''}</span>
-          <span class="pm-leader-name">${esc(p.leader ? p.leader.name : '')}</span>
+    return `<article class="${cls.join(' ')}" data-pidx="${p.idx}" style="--pc:${p.color}" role="button" tabindex="0" aria-label="Open ${esc(p.name)} dossier">
+      ${p.leader ? `<span class="pc-art" aria-hidden="true" style="background-image:url('${leaderImage(p.leader.id)}')"></span>` : ''}
+      <div class="pc-top">
+        ${p.leader ? `<img class="pc-leader" src="${leaderImage(p.leader.id)}" alt="">` : ''}
+        <div class="pc-id">
+          <div class="pc-name"><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${p.isAI ? ' <span class="pc-ai">AI</span>' : ''}</div>
+          <div class="pc-lead">${esc(p.leader ? p.leader.name : '')}</div>
         </div>
+        ${p.firstPlayer ? '<span class="pc-first-pin">★ First</span>' : ''}
+        <div class="pc-vp">${p.vp}<small>VP</small></div>
       </div>
-      <div class="pm-cell pm-vp"><span class="pm-k">Victory Points</span><span class="pm-vpv">${p.vp}<small>VP</small></span></div>
-      <div class="pm-cell pm-res"><span class="pm-k">Resources</span><div class="pm-resline">${resource('Solari', p.solari)} ${resource('Spice', p.spice)} ${resource('Water', p.water)}</div></div>
-      <div class="pm-cell pm-stats"><span class="pm-k">Status</span><div class="pm-statsline">
+      <div class="pc-res">
+        ${resource('Solari', p.solari)} ${resource('Spice', p.spice)} ${resource('Water', p.water)}
+      </div>
+      <div class="pc-stats">
         <span class="st">⚔ <b>${p.troopsInConflict}</b> conflict</span>
         <span class="st">Garrison <b>${p.garrison}</b></span>
         <span class="st">Agents <b>${p.agentsAvail}/${p.agentsTotal}</b></span>
         <span class="st">Deck <b>${p.deck.length}</b></span>
         <span class="st">Hand <b>${p.hand.length}</b></span>
         <span class="st">Intrigue <b>${p.intrigue.length}</b></span>
-      </div></div>
-      <div class="pm-cell pm-infl"><span class="pm-k">Influence</span><div class="icells">${playerInfluenceHTML(p)}</div></div>
-      <div class="pm-cell pm-badges"><span class="pm-k">Titles</span><div class="pm-badgesline">${badges || '<span class="dim">None</span>'}</div></div>
-    </div>`;
+      </div>
+      <div class="pc-infl">${playerInfluenceHTML(p)}</div>
+      ${badges ? `<div class="pc-badges">${badges}</div>` : ''}
+    </article>`;
   }
 
-  function openPlayerModal(S, idx) {
-    const p = S.players[idx];
-    if (!p) return;
-    openModal(`<div class="player-modal"><h3>${esc(p.name)}</h3>${playerDetailHTML(p)}</div>`, { closable: true });
+  function openRosterModal(S) {
+    const cards = orderedPlayers(S).map((p) => playerCardHTML(S, p)).join('');
+    openModal(`<div class="roster-modal">
+      <header class="roster-head">
+        <div class="roster-heading">
+          <span class="roster-kicker">The Great Houses</span>
+          <h3>Players of Arrakis</h3>
+        </div>
+        <span class="roster-count">${S.players.length} players · Round ${S.round}</span>
+      </header>
+      <div class="roster-grid">${cards}</div>
+      <p class="roster-hint">Select a house to open its dossier.</p>
+    </div>`, { closable: true, className: 'roster-box' });
+    $('#modalbox').querySelectorAll('.pcard').forEach((el) => {
+      const open = () => {
+        inspect = { type: 'player', idx: +el.dataset.pidx };
+        openDossier(S);
+      };
+      el.onclick = open;
+      el.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      };
+    });
   }
 
   /* ---------- board components ---------- */
@@ -706,18 +746,20 @@
             <div class="ct-head">Factions &amp; Influence<span>Agent placement</span></div>
             <div class="faction-rail">${rail}</div>
           </section>
-          <section class="ct-sec">
-            <div class="ct-head">Landsraad Council<span>Influence &amp; offices</span></div>
-            <div class="spaces sp-council">${council.map((s) => spaceHTML(s, ctx)).join('')}</div>
-          </section>
-          <section class="ct-sec">
-            <div class="ct-head">CHOAM<span>Spice &amp; contracts</span></div>
-            <div class="spaces sp-choam">${choam.map((s) => spaceHTML(s, ctx)).join('')}</div>
-          </section>
-          <section class="ct-sec">
-            <div class="ct-head">Arrakis<span>Send agents · harvest spice</span></div>
-            <div class="spaces sp-map">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
-          </section>
+          <div class="ct-main">
+            <section class="ct-sec">
+              <div class="ct-head">Landsraad Council<span>Influence &amp; offices</span></div>
+              <div class="spaces sp-council">${council.map((s) => spaceHTML(s, ctx)).join('')}</div>
+            </section>
+            <section class="ct-sec">
+              <div class="ct-head">CHOAM<span>Spice &amp; contracts</span></div>
+              <div class="spaces sp-choam">${choam.map((s) => spaceHTML(s, ctx)).join('')}</div>
+            </section>
+            <section class="ct-sec">
+              <div class="ct-head">Arrakis<span>Send agents · harvest spice</span></div>
+              <div class="spaces sp-map">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+            </section>
+          </div>
         </div>`;
       $('#board').querySelectorAll('.space').forEach((el) => {
         el.onclick = () => onSpaceClick(el.dataset.space);
