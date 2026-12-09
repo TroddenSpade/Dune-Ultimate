@@ -1044,9 +1044,8 @@
       const def = cardDef(c);
       const hasAgentOption = (def.icons && def.icons.length) || cardHasKwisatz(def);
       const canPlay = yourTurn && hasAgentOption && (h.agentsAvail > 0 || cardHasKwisatz(def));
-      return `<div class="hcard${selectedUid === c.uid ? ' sel' : ''}${canPlay ? '' : ' noplay'}" data-uid="${esc(c.uid)}" title="${esc(def.name)}">
+      return `<div class="hcard${selectedUid === c.uid ? ' sel' : ''}${canPlay ? '' : ' noplay'}" data-uid="${esc(c.uid)}" title="${esc(def.name)}" aria-label="${esc(def.name)}">
         ${imgTag(cardImage(def), def.name)}
-        <div class="cn">${esc(def.name)}</div>
         <div class="ic">${icons(def.icons)}</div>
       </div>`;
     }).join('') || '<span class="dim">No cards in hand.</span>';

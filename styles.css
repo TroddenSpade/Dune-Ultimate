@@ -723,7 +723,7 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .hand-label b{font-family:var(--font-body);font-size:9px;letter-spacing:.02em;color:var(--muted);background:rgba(227,184,90,.12);border:1px solid rgba(227,184,90,.22);border-radius:999px;padding:1px 6px}
 #handbar .hint{padding-left:14px;border-left:1px solid rgba(227,184,90,.2);font-size:11px;color:var(--muted);letter-spacing:.02em;line-height:1.4}
 .hrow{flex:0 0 auto;gap:8px;min-height:0;padding:3px 2px 2px}
-.hcard{width:96px;padding:0;border-radius:9px;border-color:rgba(227,184,90,.16);background:#0b0905;box-shadow:0 5px 14px rgba(0,0,0,.36);transform-origin:bottom center;overflow:hidden;isolation:isolate}
+.hcard{width:126px;padding:0;border-radius:9px;border-color:rgba(227,184,90,.16);background:#0b0905;box-shadow:0 5px 14px rgba(0,0,0,.36);transform-origin:bottom center;overflow:hidden;isolation:isolate}
 .hcard:hover{border-color:rgba(227,184,90,.55);transform:translateY(-7px);box-shadow:0 18px 30px rgba(0,0,0,.55),0 0 20px rgba(227,184,90,.15);z-index:3}
 .hcard.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,184,90,.5),0 0 28px rgba(227,184,90,.32),0 18px 30px rgba(0,0,0,.5);transform:translateY(-9px);z-index:4}
 .hcard img{width:100%;border-radius:0;display:block;background:#0d0b06}
@@ -832,7 +832,7 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
   .hand-top{flex-wrap:nowrap;gap:8px}
   #handbar .hint{border-left:0;padding-left:0;font-size:9.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
-  .hcard{width:88px;flex:0 0 auto}
+  .hcard{width:100px;flex:0 0 auto}
   .tb-div{display:none}
   #topbar{padding:7px 10px;gap:6px 8px;flex-wrap:wrap}
   #topbar .logo{flex:1 1 auto}
@@ -1121,8 +1121,8 @@ main{
 .hand-toggle:hover{border-color:rgba(227,184,90,.62);background:rgba(48,37,19,.82);box-shadow:0 0 12px rgba(227,184,90,.14)}
 .hand-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hand-panel.collapsed .hand-toggle svg{transform:rotate(-90deg)}
-.dossier-tab{position:relative;flex:0 0 auto;display:block;height:100%;padding:0;border:1px solid rgba(227,184,90,.32);border-radius:12px;background:#0b0905;cursor:pointer;overflow:hidden;transition:.18s;box-shadow:0 8px 22px rgba(0,0,0,.44),inset 0 0 0 1px rgba(255,255,255,.04)}
-.dossier-tab .dt-art{display:block;height:100%;width:auto;max-width:none;transition:filter .3s ease;filter:saturate(1.03) contrast(1.02)}
+.dossier-tab{position:relative;flex:0 0 auto;align-self:stretch;aspect-ratio:1460/1019;width:auto;height:auto;display:block;padding:0;border:1px solid rgba(227,184,90,.32);border-radius:12px;background:#0b0905;cursor:pointer;overflow:hidden;transition:.18s;box-shadow:0 8px 22px rgba(0,0,0,.44),inset 0 0 0 1px rgba(255,255,255,.04)}
+.dossier-tab .dt-art{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%;max-width:none;transition:filter .3s ease;filter:saturate(1.03) contrast(1.02)}
 .dossier-tab::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:11px;box-shadow:inset 0 0 0 1px rgba(247,216,138,.16),inset 0 22px 34px -26px rgba(0,0,0,.65),inset 0 -20px 32px -26px rgba(0,0,0,.65)}
 .dossier-tab .dt-glyph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:var(--gold2)}
 .dossier-tab:hover{border-color:rgba(227,184,90,.7);box-shadow:0 0 26px rgba(227,184,90,.2),0 10px 24px rgba(0,0,0,.5)}
