@@ -28,6 +28,7 @@
   let selectedUid = null;
   let inspect = null;
   let busy = false;
+  let handCollapsed = false;
   let promptText = '';
   let toastTimer = null;
   let bgSel = null;
@@ -250,6 +251,7 @@
     $('#game').hidden = true;
     $('#start').hidden = false;
     selectedUid = null; inspect = null;
+    handCollapsed = false;
   }
 
   function initDrawer() {
@@ -952,7 +954,7 @@
     Object.keys(groups).forEach((k) => {
       const g = groups[k], a = g.a;
       let label = a.action;
-      if (a.action === 'reveal') label = 'Take Reveal Turn';
+      if (a.action === 'reveal') label = 'Reveal';
       else if (a.action === 'pass') label = 'Pass';
       else if (a.action === 'march') label = 'March ' + (g.max > 1 ? g.max + ' ' : '') + nm(a.from) + ' → ' + nm(a.to);
       else if (a.action === 'deploy') label = 'Deploy ' + (g.max > 1 ? g.max + ' ' : '') + '→ ' + nm(a.to);
@@ -1055,8 +1057,8 @@
 
     let actions = '';
     if (yourTurn) {
-      actions += `<button class="btn-primary" data-act="reveal">Take Reveal Turn</button>`;
-      actions += `<button data-act="intrigue" ${plotCards.length ? '' : 'disabled'}>Play Plot Intrigue (${plotCards.length})</button>`;
+      actions += `<button class="btn-primary" data-act="reveal" title="Take your Reveal turn">Reveal</button>`;
+      actions += `<button data-act="intrigue" title="Play a Plot Intrigue card" ${plotCards.length ? '' : 'disabled'}>Intrigue (${plotCards.length})</button>`;
     }
     if (busy) actions += '<span class="dim">Resolving…</span>';
 
@@ -1068,26 +1070,40 @@
     else if (selectedUid) hint = 'Now click a highlighted board space to send your Agent, or click the card again to deselect.';
     else hint = "Select a card in your hand, then choose a space on the board. Playing the Signet Ring card activates your Leader's Signet ability.";
 
+    const bar = $('#handbar');
+    if (bar) bar.classList.toggle('hand-collapsed', handCollapsed);
     $('#handbar').innerHTML = `
       <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Dossier')}" aria-label="Open your dossier">
         ${h.leader ? `<img class="dt-art" src="${leaderImage(h.leader.id)}" alt="${esc(h.leader.name)}">` : '<span class="dt-glyph">◈</span>'}
       </button>
-      <div class="hand-main">
+      <div class="hand-panel${handCollapsed ? ' collapsed' : ''}" id="handPanel">
         <div class="hand-top">
           <span class="hand-label">Your Hand <b>${h.hand.length}</b></span>
+          <button type="button" class="hand-toggle" id="handToggle" aria-expanded="${handCollapsed ? 'false' : 'true'}" aria-controls="handCards" title="${handCollapsed ? 'Show cards' : 'Hide cards'}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
           <span class="hint">${esc(promptText || hint)}</span>
         </div>
-        <div class="hrow">${cards}</div>
-        <div class="actions">
-          ${actions}
-          <span class="intr-summary">Intrigue — Plot: <b>${plotCards.length}</b>, Combat: <b>${combatCards.length}</b>, Endgame: <b>${endCards.length}</b></span>
-        </div>
+        <div class="hrow" id="handCards">${cards}</div>
+      </div>
+      <div class="actions-box">
+        <div class="actions">${actions}</div>
+        <span class="intr-summary">Intrigue — Plot: <b>${plotCards.length}</b>, Combat: <b>${combatCards.length}</b>, Endgame: <b>${endCards.length}</b></span>
       </div>`;
     $('#handbar').querySelectorAll('.hcard').forEach((el) => {
       el.onclick = () => onCardClick(el.dataset.uid);
     });
     const dt = $('#dossierTab');
     if (dt) dt.onclick = () => openDossier(S);
+    const ht = $('#handToggle');
+    if (ht) ht.onclick = () => {
+      handCollapsed = !handCollapsed;
+      const panel = $('#handPanel');
+      if (panel) panel.classList.toggle('collapsed', handCollapsed);
+      if (bar) bar.classList.toggle('hand-collapsed', handCollapsed);
+      ht.setAttribute('aria-expanded', handCollapsed ? 'false' : 'true');
+      ht.title = handCollapsed ? 'Show cards' : 'Hide cards';
+    };
     const a = (name) => $('#handbar').querySelector(`[data-act="${name}"]`);
     if (a('reveal')) a('reveal').onclick = onReveal;
     if (a('intrigue')) a('intrigue').onclick = () => openPlotIntrigue(plotCards);
