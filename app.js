@@ -466,7 +466,6 @@
     hideZoneTip();
     if (!isYourTurn()) promptText = '';
     renderTopbar(S);
-    renderPlayers(S);
     renderBoard(S);
     renderBattleground(S);
     renderRow(S);
@@ -497,6 +496,7 @@
       </span>
       <span class="tb-phases">${phaseList(S)}</span>
       <span class="spacer"></span>
+      <span class="tb-players">${playerFacesHTML(S)}</span>
       <span class="tb-right">
         <button type="button" class="menu-btn" id="menuBtn" aria-label="Open command menu" aria-controls="drawer" aria-expanded="false" title="Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -504,63 +504,71 @@
       </span>`;
     const menuBtn = $('#menuBtn');
     if (menuBtn) menuBtn.onclick = toggleDrawer;
+    $('#topbar').querySelectorAll('.tb-face').forEach((el) => {
+      el.onclick = () => openPlayerModal(S, +el.dataset.pidx);
+    });
     const rb = $('#drRulebook');
     if (rb) rb.hidden = (D.VARIANT !== 'ultimate');
   }
   function confirmRestart() { return window.confirm('Abandon this game and start over?'); }
 
-  function renderPlayers(S) {
-    const h = humanPlayer();
-    const html = S.players.map((p) => {
-      const cls = ['pcard'];
+  /* Player faces live in the command bar; details open in a modal. */
+  function playerInfluenceHTML(p) {
+    return FACTIONS.map((f) => {
+      const val = p.influence[f];
+      const alli = p.alliance[f] === p.idx;
+      const star = val >= 2;
+      return `<span class="icell${val > 0 ? ' has' : ''}${star ? ' star' : ''}${alli ? ' ally' : ''}" style="--fc:${D.FACTIONS[f].color}" title="${esc(D.FACTIONS[f].name)} influence: ${val}">
+        <span class="isym">${ICONS[f].sym}</span><span class="ival">${val}</span></span>`;
+    }).join('');
+  }
+
+  function playerFacesHTML(S) {
+    return S.players.map((p) => {
+      const cls = ['tb-face'];
       if (S.current === p.idx && !p.done && !S.over) cls.push('active');
       if (p.done) cls.push('done');
-      const inf = FACTIONS.map((f) => {
-        const val = p.influence[f];
-        const alli = p.alliance[f] === p.idx;
-        const star = val >= 2;
-        return `<span class="icell${val > 0 ? ' has' : ''}${star ? ' star' : ''}${alli ? ' ally' : ''}" style="--fc:${D.FACTIONS[f].color}" title="${esc(D.FACTIONS[f].name)} influence: ${val}">
-          <span class="isym">${ICONS[f].sym}</span><span class="ival">${val}</span></span>`;
-      }).join('');
-      const badges = [
-        p.firstPlayer ? '<span class="badge first">★ First</span>' : '',
-        p.council ? '<span class="badge">Council</span>' : '',
-        p.swordmaster ? '<span class="badge">Swordmaster</span>' : '',
-        p.hasMentat ? '<span class="badge">Mentat</span>' : '',
-      ].filter(Boolean).join(' ');
-      return `<div class="${cls.join(' ')}" data-pidx="${p.idx}" style="--pc:${p.color}">
-        ${p.leader ? `<span class="pc-art" aria-hidden="true" style="background-image:url('${leaderImage(p.leader.id)}')"></span>` : ''}
-        <div class="pc-top">
-          ${p.leader ? `<img class="pc-leader" src="${leaderImage(p.leader.id)}" alt="">` : ''}
-          <div class="pc-id">
-            <div class="pc-name"><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${p.isAI ? ' <span class="pc-ai">AI</span>' : ''}</div>
-            <div class="pc-lead">${esc(p.leader ? p.leader.name : '')}</div>
-          </div>
-          <div class="pc-vp">${p.vp}<small>VP</small></div>
-        </div>
-        <div class="pc-res">
-          ${resource('Solari', p.solari)} ${resource('Spice', p.spice)} ${resource('Water', p.water)}
-        </div>
-        <div class="pc-stats">
-          <span class="st">⚔ <b>${p.troopsInConflict}</b> conflict</span>
-          <span class="st">Garrison <b>${p.garrison}</b></span>
-          <span class="st">Agents <b>${p.agentsAvail}/${p.agentsTotal}</b></span>
-          <span class="st">Deck <b>${p.deck.length}</b></span>
-          <span class="st">Hand <b>${p.hand.length}</b></span>
-          <span class="st">Intrigue <b>${p.intrigue.length}</b></span>
-        </div>
-        <div class="pc-infl">${inf}</div>
-        ${badges ? `<div class="pc-badges">${badges}</div>` : ''}
-      </div>`;
+      return `<button type="button" class="${cls.join(' ')}" data-pidx="${p.idx}" style="--pc:${p.color}" title="${esc(p.name)} — ${p.vp} VP" aria-label="Open ${esc(p.name)} details">
+        ${p.leader ? `<img src="${leaderImage(p.leader.id)}" alt="">` : ''}
+        <span class="tb-face-vp">${p.vp}</span>
+      </button>`;
     }).join('');
-    $('#players').innerHTML = html;
-    $('#players').querySelectorAll('.pcard').forEach((el) => {
-      el.onclick = () => {
-        const p = S.players[+el.dataset.pidx];
-        inspect = { type: 'player', idx: p.idx };
-        openDossier(S);
-      };
-    });
+  }
+
+  function playerDetailHTML(p) {
+    const badges = [
+      p.firstPlayer ? '<span class="badge first">★ First</span>' : '',
+      p.council ? '<span class="badge">Council</span>' : '',
+      p.swordmaster ? '<span class="badge">Swordmaster</span>' : '',
+      p.hasMentat ? '<span class="badge">Mentat</span>' : '',
+    ].filter(Boolean).join(' ');
+    return `<div class="pm-grid">
+      <div class="pm-cell pm-identity" style="--pc:${p.color}">
+        ${p.leader ? `<img class="pm-leader" src="${leaderImage(p.leader.id)}" alt="">` : ''}
+        <div class="pm-idtext">
+          <span class="pm-name"><i class="dot" style="background:${p.color}"></i>${esc(p.name)}${p.isAI ? ' <span class="pc-ai">AI</span>' : ''}</span>
+          <span class="pm-leader-name">${esc(p.leader ? p.leader.name : '')}</span>
+        </div>
+      </div>
+      <div class="pm-cell pm-vp"><span class="pm-k">Victory Points</span><span class="pm-vpv">${p.vp}<small>VP</small></span></div>
+      <div class="pm-cell pm-res"><span class="pm-k">Resources</span><div class="pm-resline">${resource('Solari', p.solari)} ${resource('Spice', p.spice)} ${resource('Water', p.water)}</div></div>
+      <div class="pm-cell pm-stats"><span class="pm-k">Status</span><div class="pm-statsline">
+        <span class="st">⚔ <b>${p.troopsInConflict}</b> conflict</span>
+        <span class="st">Garrison <b>${p.garrison}</b></span>
+        <span class="st">Agents <b>${p.agentsAvail}/${p.agentsTotal}</b></span>
+        <span class="st">Deck <b>${p.deck.length}</b></span>
+        <span class="st">Hand <b>${p.hand.length}</b></span>
+        <span class="st">Intrigue <b>${p.intrigue.length}</b></span>
+      </div></div>
+      <div class="pm-cell pm-infl"><span class="pm-k">Influence</span><div class="icells">${playerInfluenceHTML(p)}</div></div>
+      <div class="pm-cell pm-badges"><span class="pm-k">Titles</span><div class="pm-badgesline">${badges || '<span class="dim">None</span>'}</div></div>
+    </div>`;
+  }
+
+  function openPlayerModal(S, idx) {
+    const p = S.players[idx];
+    if (!p) return;
+    openModal(`<div class="player-modal"><h3>${esc(p.name)}</h3>${playerDetailHTML(p)}</div>`, { closable: true });
   }
 
   /* ---------- board components ---------- */
