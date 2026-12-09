@@ -599,7 +599,7 @@
         <span class="roster-count">${S.players.length} players · Round ${S.round}</span>
       </header>
       <div class="roster-grid">${cards}</div>
-      <p class="roster-hint">Select a house to open its dossier.</p>
+      <p class="roster-hint">Select a house to inspect its leader.</p>
     </div>`, { closable: true, className: 'roster-box' });
     $('#modalbox').querySelectorAll('.pcard').forEach((el) => {
       const open = () => {
@@ -1072,7 +1072,7 @@
     const bar = $('#handbar');
     if (bar) bar.classList.toggle('hand-collapsed', handCollapsed);
     $('#handbar').innerHTML = `
-      <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Dossier')}" aria-label="Open your dossier">
+      <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Leader')}" aria-label="Open your leader details">
         ${h.leader ? `<img class="dt-art" src="${leaderImage(h.leader.id)}" alt="${esc(h.leader.name)}">` : '<span class="dt-glyph">◈</span>'}
       </button>
       <div class="hand-panel${handCollapsed ? ' collapsed' : ''}" id="handPanel">
@@ -1122,7 +1122,11 @@
       };
     });
     const dt = $('#dossierTab');
-    if (dt) dt.onclick = () => openDossier(S);
+    if (dt) dt.onclick = () => {
+      if (!h.leader) return;
+      inspect = { type: 'leader', id: h.leader.id };
+      openDossier(S);
+    };
     const ht = $('#handToggle');
     if (ht) ht.onclick = () => {
       handCollapsed = !handCollapsed;
@@ -1139,7 +1143,7 @@
 
   /* Dossier: inspector content is rendered on demand into a modal. */
   function inspectorTitle(S, ins) {
-    if (!ins) return 'Your Dossier';
+    if (!ins) return 'Leader';
     if (ins.type === 'card') { const d = D.CARDS.find((c) => c.id === ins.id); return d ? d.name : 'Card'; }
     if (ins.type === 'space') { const sp = spaceDef(ins.id); return sp ? sp.name : 'Board Space'; }
     if (ins.type === 'player') { const p = S.players[ins.idx]; return p ? p.name : 'Player'; }
@@ -1196,14 +1200,16 @@
     } else if (ins && ins.type === 'leader') {
       const l = D.LEADERS.find((x) => x.id === ins.id);
       if (l) {
-        html = `<div class="inspector-card">
+        html = `<div class="inspector-card leader-detail">
           ${imgTag(leaderImage(l.id), l.name, 'large')}
-          <div class="ititle">${esc(l.name)}</div>
-          <div class="itext">
-            <div><b>House:</b> ${esc(l.house)}</div>
-            <div><b>Ability:</b> ${esc(l.ability)}</div>
-            <div><b>Signet:</b> ${esc(l.signet)}</div>
-            <div>Complexity: ${'◆'.repeat(l.complexity)}</div>
+          <div class="leader-explanation">
+            <div class="ititle">${esc(l.name)}</div>
+            <div class="itext">
+              <div><b>House:</b> ${esc(l.house)}</div>
+              <div><b>Ability:</b> ${esc(l.ability)}</div>
+              <div><b>Signet:</b> ${esc(l.signet)}</div>
+              <div>Complexity: ${'◆'.repeat(l.complexity)}</div>
+            </div>
           </div>
         </div>`;
       }
@@ -1228,31 +1234,13 @@
           </div>
         </div>`;
       }
-    } else {
-      const L = h ? h.leader : null;
-      const plots = h ? h.intrigue.length : 0;
-      html = `<div class="ihead"><span class="ititle">${esc(h ? h.name : '')}${L ? ` — ${esc(L.name)}` : ''}</span></div>
-        <div class="itext">
-          ${L ? `<div><b>Ability:</b> ${esc(L.ability)}</div><div><b>Signet:</b> ${esc(L.signet)}</div>` : ''}
-          <div>Intrigue cards held: ${plots}. Select a card or board space for details.</div>
-        </div>`;
-      if (h && h.intrigue.length) {
-        html += '<div class="intr-list">' + h.intrigue.map((id) => {
-          const c = D.INTRIGUES.find((x) => x.id === id);
-          if (!c) return '';
-          return `<button class="intr-item" data-intrigue="${esc(c.id)}"><b>${esc(c.name)} <span class="tag">${esc(c.type)}</span></b><div>${esc(c.text)}</div></button>`;
-        }).join('') + '</div>';
-      }
-      if (L) {
-        html += `<button class="intr-item" data-leader="${esc(L.id)}" style="margin-top:8px"><b>${esc(L.name)} <span class="tag">Leader</span></b><div>${esc(L.signet)}</div></button>`;
-      }
     }
     return html;
   }
 
   function renderInspector(S) {
     const sub = $('#dossierSub');
-    if (sub) sub.textContent = inspect ? inspectorTitle(S, inspect) : 'Leader · Intrigue';
+    if (sub) sub.textContent = inspect ? inspectorTitle(S, inspect) : 'Leader';
   }
 
   function openDossier(S) {
@@ -1261,17 +1249,7 @@
     openModal(`<div class="dossier-modal">
         <h3>${esc(inspectorTitle(S, inspect))}</h3>
         <div id="inspector">${inspectorHTML(S, inspect)}</div>
-      </div>
-      ${inspect ? '<button class="opt" data-val="self">Your Dossier</button>' : ''}`, { closable: true });
-    modalbox.querySelectorAll('[data-intrigue]').forEach((b) => {
-      b.onclick = (e) => { e.stopPropagation(); inspect = { type: 'intrigue', id: b.dataset.intrigue }; openDossier(S); };
-    });
-    modalbox.querySelectorAll('[data-leader]').forEach((b) => {
-      b.onclick = (e) => { e.stopPropagation(); inspect = { type: 'leader', id: b.dataset.leader }; openDossier(S); };
-    });
-    modalButtons((v) => {
-      if (v === 'self') { inspect = null; openDossier(S); }
-    });
+      </div>`, { closable: true });
   }
 
   function renderLog(S) {

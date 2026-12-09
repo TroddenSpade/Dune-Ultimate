@@ -1131,6 +1131,12 @@ main{
 /* dossier modal reuses the inspector styles */
 .dossier-modal #inspector{background:transparent;border:0;padding:0;box-shadow:none}
 .dossier-modal h3{margin-bottom:12px}
+/* leader detail: full-width card art with the explanation underneath */
+#inspector .leader-detail{align-items:stretch;text-align:left;gap:12px}
+#inspector .leader-detail .large{max-width:100%;width:100%;height:auto;margin:0;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#inspector .leader-detail .leader-explanation{display:flex;flex-direction:column;gap:6px}
+#inspector .leader-detail .leader-explanation .ititle{font-size:15px}
+#inspector .leader-detail .itext{align-items:flex-start;gap:5px;font-size:12px}
 
 @media(max-width:720px){
   #handbar{gap:9px}
