@@ -1090,7 +1090,36 @@
         <span class="intr-summary">Intrigue — Plot: <b>${plotCards.length}</b>, Combat: <b>${combatCards.length}</b>, Endgame: <b>${endCards.length}</b></span>
       </div>`;
     $('#handbar').querySelectorAll('.hcard').forEach((el) => {
-      el.onclick = () => onCardClick(el.dataset.uid);
+      const uid = el.dataset.uid;
+      let holdTimer = null, held = false, sx = 0, sy = 0;
+      const cancel = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+      const beginHold = (e) => {
+        if (e.button && e.button !== 0) return;
+        const p = e.touches ? e.touches[0] : e;
+        sx = p.clientX; sy = p.clientY; held = false;
+        cancel();
+        holdTimer = setTimeout(() => {
+          holdTimer = null; held = true;
+          const st = window.Game.getState();
+          const hp = humanPlayer();
+          const card = hp && hp.hand.find((c) => c.uid === uid);
+          if (card) { inspect = { type: 'card', id: card.id }; openDossier(st); }
+        }, 450);
+      };
+      const trackHold = (e) => {
+        const p = e.touches ? e.touches[0] : e;
+        if (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10) cancel();
+      };
+      el.addEventListener('pointerdown', beginHold);
+      el.addEventListener('pointermove', trackHold);
+      el.addEventListener('pointerup', cancel);
+      el.addEventListener('pointerleave', cancel);
+      el.addEventListener('pointercancel', cancel);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      el.onclick = () => {
+        if (held) { held = false; return; }
+        onCardClick(uid);
+      };
     });
     const dt = $('#dossierTab');
     if (dt) dt.onclick = () => openDossier(S);
