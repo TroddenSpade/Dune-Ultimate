@@ -406,8 +406,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .tagchip.maker{color:var(--desert);border-color:#5a4220}
 .tagchip.req{color:var(--bgf);border-color:#4a3560}
 .tagchip.ctrl{color:var(--gold2);border-color:#5a4620}
-.sp-tokens{position:absolute;top:5px;right:5px;z-index:3;display:flex;gap:2px}
-.sp-tok{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(0,0,0,.65);box-shadow:0 0 6px rgba(0,0,0,.6)}
+.sp-tokens{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.sp-tok{display:block;width:17px;height:29px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.72))}
+.sp-tok b{display:block;width:100%;height:100%;background:linear-gradient(155deg,color-mix(in srgb,var(--pc,#c33) 68%,#fff) 0%,var(--pc,#c33) 46%,color-mix(in srgb,var(--pc,#c33) 60%,#000) 100%);-webkit-mask:url('assets/tokens/agent.png') center/contain no-repeat;mask:url('assets/tokens/agent.png') center/contain no-repeat}
 .sp-flag{position:absolute;left:5px;bottom:5px;z-index:3;font-size:9px;font-weight:700;letter-spacing:.03em;background:rgba(8,6,4,.85);border-radius:5px;padding:0 4px;border:1px solid currentColor}
 .sp-bank{position:absolute;right:6px;bottom:5px;z-index:3;font-size:9px;color:var(--desert);font-weight:700}
 .space.valid{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 20px rgba(121,207,122,.45);animation:pulse 1.6s ease-in-out infinite}
@@ -636,10 +637,10 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
   radial-gradient(120% 80% at 72% 0%,rgba(217,154,68,.11),transparent 55%),
   radial-gradient(90% 70% at 0% 100%,rgba(74,159,224,.07),transparent 62%)}
 .faction{border-color:rgba(227,184,90,.16);background:linear-gradient(160deg,rgba(30,24,13,.94),rgba(12,10,6,.97));box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.03)}
-.fac-head{flex-wrap:nowrap;padding:8px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 22%,transparent),transparent 72%);border-bottom:1px solid rgba(227,184,90,.1)}
-.fac-emblem{width:24px;height:24px;font-size:13px;flex:0 0 auto;box-shadow:0 0 12px color-mix(in srgb,var(--fc) 55%,transparent)}
-.fac-name{font-size:10.5px;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.fac-bonus{flex:0 0 auto;font-size:8.5px;margin-left:auto}
+.fac-head{flex-wrap:nowrap;padding:4px 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 22%,transparent),transparent 72%);border-bottom:1px solid rgba(227,184,90,.1)}
+.fac-emblem{width:16px;height:16px;font-size:9px;flex:0 0 auto;box-shadow:0 0 12px color-mix(in srgb,var(--fc) 55%,transparent)}
+.fac-name{font-size:9px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fac-bonus{flex:0 0 auto;font-size:7.5px;margin-left:auto}
 .faction .infl{padding:0 8px 8px}
 .faction .spaces{gap:8px;padding:9px}
 .zone{border-color:rgba(227,184,90,.16);background:linear-gradient(180deg,rgba(26,21,12,.9),rgba(11,9,5,.96));box-shadow:0 10px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.03)}
@@ -672,8 +673,7 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .sp-tags .tagchip{font-size:7px;padding:0 3px;white-space:nowrap}
 .sp-cost{top:5px;left:5px;background:rgba(7,5,3,.9);box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sp-noagent{background:rgba(7,5,3,.82)}
-.sp-tokens{top:5px;right:5px}
-.sp-tok{box-shadow:0 0 6px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.15)}
+.sp-tok{filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
 .sp-flag{background:rgba(7,5,3,.9);box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sp-bank{text-shadow:0 1px 3px #000}
 .space.valid{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 24px rgba(121,207,122,.4)}
@@ -948,6 +948,18 @@ main{
 #game[data-variant="ultimate"] #bgpanel:not([hidden]){display:flex;grid-column:2}
 #rowwrap{grid-column:1 / -1;grid-row:2;min-height:0;max-height:174px}
 
+/* --- left faction column fills the table height (shrinks when the hand dock opens) --- */
+@media(min-width:1041px){
+  #board>.board,#board>.court{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #board>.board>.rail,#board>.court>.ct-factions{align-self:stretch;min-height:0}
+  #board>.board>.rail{overflow:auto}
+  #board>.court>.ct-factions{display:flex;flex-direction:column;overflow:hidden}
+  #board>.court>.ct-factions>.faction-rail{flex:1 1 auto;min-height:0;overflow:auto}
+  /* the factions themselves stretch to divide the column, keeping influence anchored to each card's base */
+  #board>.board>.rail .faction,#board>.court>.ct-factions .faction-rail .faction{display:flex;flex-direction:column;flex:1 1 auto}
+  #board>.board>.rail .faction .infl,#board>.court>.ct-factions .faction-rail .faction .infl{margin-top:auto}
+}
+
 /* --- command bar refinements --- */
 #topbar .tb-pills .pill.vp-race{border-color:rgba(227,184,90,.4);color:var(--gold2)}
 #topbar .tb-phases{display:flex;align-items:center;gap:3px;margin-left:2px}
@@ -1028,8 +1040,8 @@ main{
 .ct-factions .ct-head span{margin-left:0}
 .ct-factions .faction-rail{display:flex;flex-direction:column;gap:8px;padding:9px}
 .ct-factions .faction{border:1px solid rgba(227,184,90,.14);border-radius:10px;background:linear-gradient(160deg,rgba(30,24,13,.92),rgba(12,10,6,.96))}
-.ct-factions .fac-head{padding:6px 8px}
-.ct-factions .fac-emblem{width:20px;height:20px;font-size:11px}
+.ct-factions .fac-head{padding:3px 7px}
+.ct-factions .fac-emblem{width:14px;height:14px;font-size:8px}
 .ct-factions .faction .spaces{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}
 .ct-factions .faction .infl{grid-template-columns:repeat(5,1fr);gap:3px;padding:0 7px 7px}
 .ct-factions .infl-cell{font-size:9px;padding:2px 0}

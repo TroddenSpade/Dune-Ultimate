@@ -635,7 +635,7 @@
     if (st.agents.length && !valid) cls.push('busy');
     if (st.voiceBlock != null) cls.push('barred');
     const occ = st.agents.map((idx) =>
-      `<i class="sp-tok" style="background:${S.players[idx].color}" title="${esc(S.players[idx].name)}"></i>`).join('');
+      `<i class="sp-tok" style="--pc:${S.players[idx].color}" title="${esc(S.players[idx].name)}"><b></b></i>`).join('');
     let flag = '';
     if (D.CONTROL[sp.id]) {
       const owner = Object.entries(S.control).find(([k, v]) => k === sp.id && v != null);
@@ -1764,20 +1764,26 @@
     updateAdvSettings();
     updateStepCopy();
     updateTagline();
-    chosenLeader = D.LEADERS[0] ? D.LEADERS[0].id : null;
+    const firstLeader = orderedLeaders()[0];
+    chosenLeader = firstLeader ? firstLeader.id : null;
     renderLeaders();
+  }
+
+  function orderedLeaders() {
+    return [...D.LEADERS].sort((a, b) => (a.complexity || 0) - (b.complexity || 0));
   }
 
   function renderLeaders() {
     const gallery = $('#leaderGallery');
     if (!gallery) return;
-    gallery.innerHTML = D.LEADERS.map((l) =>
+    const ordered = orderedLeaders();
+    gallery.innerHTML = ordered.map((l) =>
       `<button type="button" class="leader-chip" data-id="${l.id}" role="option" aria-selected="false">
         <img src="${leaderImage(l.id)}" alt="${esc(l.name)}" loading="lazy">
         <span class="lc-name">${esc(l.name)}<br><span class="lc-house">${esc(l.house)}</span></span>
       </button>`).join('');
     gallery.querySelectorAll('.leader-chip').forEach((b) => { b.onclick = () => selectLeader(b.dataset.id); });
-    if (!D.LEADERS.some((l) => l.id === chosenLeader)) chosenLeader = D.LEADERS[0] ? D.LEADERS[0].id : null;
+    if (!D.LEADERS.some((l) => l.id === chosenLeader)) chosenLeader = ordered[0] ? ordered[0].id : null;
     if (chosenLeader) selectLeader(chosenLeader);
   }
 
