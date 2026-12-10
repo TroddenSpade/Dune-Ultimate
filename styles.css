@@ -1069,11 +1069,11 @@ main{
   .ct-factions .ct-head span{margin-left:auto}
   .ct-factions .faction-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* court space tiles: art with a name plate */
+/* court space tiles: art with a footer strip */
 .court .space{border-radius:9px}
 .court .sp-art{aspect-ratio:16/10}
-.court .sp-name{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 6px 4px;font-size:9px;background:linear-gradient(180deg,transparent,rgba(5,4,2,.92));text-shadow:0 1px 3px #000;line-height:1.1}
-.court .sp-art::after{content:"";position:absolute;inset:0;display:block;background:linear-gradient(180deg,transparent 55%,rgba(5,4,2,.5))}
+.court .sp-name{font-size:9px;letter-spacing:.03em;line-height:1.1}
+.court .sp-art::after{display:none}
 
 /* ============================================================
    IMPERIUM ROW as a bottom shelf

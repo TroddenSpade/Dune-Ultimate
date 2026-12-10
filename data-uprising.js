@@ -6,22 +6,38 @@ window.DATA_UPRISING = {
   "emperor": {
    "name": "Emperor",
    "short": "Emperor",
-   "color": "var(--emperor)"
+   "color": "var(--emperor)",
+   "bonus": {
+    "kind": "spy",
+    "n": 1
+   }
   },
   "guild": {
    "name": "Spacing Guild",
    "short": "Guild",
-   "color": "var(--guild)"
+   "color": "var(--guild)",
+   "bonus": {
+    "kind": "solari",
+    "n": 3
+   }
   },
   "bg": {
    "name": "Bene Gesserit",
    "short": "B.G.",
-   "color": "var(--bgf)"
+   "color": "var(--bgf)",
+   "bonus": {
+    "kind": "intrigue",
+    "n": 1
+   }
   },
   "fremen": {
    "name": "Fremen",
    "short": "Fremen",
-   "color": "var(--fremen)"
+   "color": "var(--fremen)",
+   "bonus": {
+    "kind": "water",
+    "n": 1
+   }
   }
  },
  "CONTROL": {
@@ -111,7 +127,7 @@ window.DATA_UPRISING = {
      "kind": "council"
     }
    ],
-   "text": "Pay 5 Solari: take a Council seat (+2 Persuasion each Reveal for the rest of the game).",
+   "text": "Pay 5 Solari: take a Council seat (+2 Persuasion each Reveal). If already seated: gain 2 spice, 1 Intrigue and 3 troops.",
    "faction": "",
    "img": "uprising-location-hight-council.webp"
   },

@@ -72,8 +72,8 @@
   }
   function spaceImage(id) {
     const s = (D.SPACES || []).find((x) => x.id === id);
-    if (s && s.img) return upAsset(s.img) + '?v=54';
-    return `assets/spaces/${id}.webp?v=54`;
+    if (s && s.img) return upAsset(s.img) + '?v=57';
+    return `assets/spaces/${id}.webp?v=57`;
   }
   function imgTag(src, alt, cls) {
     return `<img class="${cls || ''}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
@@ -99,7 +99,7 @@
   function bonusText(b) {
     if (!b) return '';
     const n = b.n || 1;
-    const names = { troops: 'Troop', solari: 'Solari', water: 'Water', spice: 'Spice', intrigue: 'Intrigue', vp: 'VP' };
+    const names = { troops: 'Troop', solari: 'Solari', water: 'Water', spice: 'Spice', intrigue: 'Intrigue', spy: 'Spy', vp: 'VP' };
     return `+${n} ${names[b.kind] || b.kind}`;
   }
 
@@ -206,6 +206,8 @@
     persuasion: 'Persuasion', swords: 'Strength', troopsin: 'Troops', deploy: 'Deploy',
     control: 'Control', mentat: 'Mentat', swordmaster: 'Swordmaster', council: 'Council',
     spaceinf: 'Influence', secrets: 'Steal Intrigue', carryall: 'Carryall', foldspace: 'Foldspace',
+    infany: 'Influence', recallagent: 'Recall', trash: 'Trash', makerhook: 'Maker Hooks',
+    sandworm: 'Sandworm', shieldwall: 'Shield Wall',
   };
   function gainTokenHTML(e) {
     if (!e || !e.kind) return '';
@@ -678,7 +680,7 @@
     if (sp.faction) tags.push(`<span class="tagchip" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>`);
     if (sp.req) tags.push(`<span class="tagchip req">${sp.req === 'fremen2' ? '2 Fremen inf.' : 'once / game'}</span>`);
     const stAttr = style ? ` style="${style}"` : '';
-    return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}">
+    return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}" title="${esc(sp.text || spaceEffectText(sp))}">
       <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')">
         ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
         ${flag}${bank}
