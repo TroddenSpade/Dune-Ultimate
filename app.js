@@ -72,8 +72,8 @@
   }
   function spaceImage(id) {
     const s = (D.SPACES || []).find((x) => x.id === id);
-    if (s && s.img) return upAsset(s.img);
-    return `assets/spaces/${id}.webp`;
+    if (s && s.img) return upAsset(s.img) + '?v=54';
+    return `assets/spaces/${id}.webp?v=54`;
   }
   function imgTag(src, alt, cls) {
     return `<img class="${cls || ''}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
@@ -198,8 +198,35 @@
   }
   function spaceCostHTML(sp) {
     const c = sp.cost || [];
-    if (!c.length) return '';
-    return `<span class="sp-cost">${c.map((x) => `${pip(x.kind)}${x.n}`).join(' ')}</span>`;
+    if (!c.length) return '<span class="sp-cost free" title="No resource cost">—</span>';
+    return `<span class="sp-cost">${c.map((x) => `<span class="sp-cost-i">${pip(x.kind)}${x.n}</span>`).join('')}</span>`;
+  }
+  const GAIN_LABEL = {
+    draw: 'Draw', intrigue: 'Intrigue', vp: 'VP', contract: 'Contract', spy: 'Spy',
+    persuasion: 'Persuasion', swords: 'Strength', troopsin: 'Troops', deploy: 'Deploy',
+    control: 'Control', mentat: 'Mentat', swordmaster: 'Swordmaster', council: 'Council',
+    spaceinf: 'Influence', secrets: 'Steal Intrigue', carryall: 'Carryall', foldspace: 'Foldspace',
+  };
+  function gainTokenHTML(e) {
+    if (!e || !e.kind) return '';
+    const n = e.n || 1;
+    const k = e.kind;
+    if (['spice', 'water', 'solari', 'troops'].includes(k)) {
+      return `<span class="gt">${pip(k)}${n > 1 ? `<b>${n}</b>` : ''}</span>`;
+    }
+    if (k === 'inf') {
+      const f = D.FACTIONS[e.arg];
+      return `<span class="gt gt-txt">+${n} ${esc(f ? f.short : e.arg || '')}</span>`;
+    }
+    const label = GAIN_LABEL[k];
+    if (label) return `<span class="gt gt-txt">${label}${n > 1 ? ` ${n}` : ''}</span>`;
+    return '';
+  }
+  function spaceGainHTML(sp) {
+    if (sp.maker) return `<span class="sp-gain sp-gain-txt">${esc(spaceEffectText(sp))}</span>`;
+    const g = (sp.gain || []).map(gainTokenHTML).filter(Boolean);
+    if (g.length) return `<span class="sp-gain">${g.join('')}</span>`;
+    return `<span class="sp-gain sp-gain-txt">${esc(spaceEffectText(sp))}</span>`;
   }
 
   /* ---------------- modal ---------------- */
@@ -652,15 +679,19 @@
     if (sp.req) tags.push(`<span class="tagchip req">${sp.req === 'fremen2' ? '2 Fremen inf.' : 'once / game'}</span>`);
     const stAttr = style ? ` style="${style}"` : '';
     return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}">
-      <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')"></span>
-      ${spaceCostHTML(sp)}
-      ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
-      <span class="sp-body">
+      <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')">
+        ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
+        ${flag}${bank}
+      </span>
+      <span class="sp-foot">
         <span class="sp-name">${icon(sp.icon)} ${esc(sp.name)}</span>
-        <span class="sp-eff">${esc(spaceEffectText(sp))}</span>
+        <span class="sp-line">
+          ${spaceCostHTML(sp)}
+          <span class="sp-arrow" aria-hidden="true">→</span>
+          ${spaceGainHTML(sp)}
+        </span>
         ${tags.length ? `<span class="sp-tags">${tags.join('')}</span>` : ''}
       </span>
-      ${flag}${bank}
     </button>`;
   }
 
@@ -860,15 +891,12 @@
         <div class="field uprising-field">
           ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
           <div class="uprising-conflict">${conflictHTML(S)}</div>
-          <div class="uprising-cluster">
-            ${zone('emperor', 'Emperor')}
-            ${zone('guild', 'Spacing Guild')}
-            ${zone('bg', 'Bene Gesserit')}
-            ${zone('fremen', 'Fremen', 'Desert power')}
+          <div class="uprising-mid">
+            ${zone('choam', 'CHOAM', 'Shipping & contracts')}
+            ${zone('spice', 'Deep Desert', 'Harvest & worms')}
           </div>
           <div class="uprising-lower">
             ${zone('city', 'Cities of Arrakis', 'Combat & control')}
-            ${zone('spice', 'Spice Trade', 'Harvest & contracts')}
           </div>
           <div class="field-side">
             <section class="zone zone-vp"><div class="zone-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div><div class="track">${vpTrack(S)}</div></section>

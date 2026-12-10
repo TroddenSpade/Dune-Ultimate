@@ -4,16 +4,24 @@ window.DATA_UPRISING = {
  "NAME": "Dune: Imperium – Uprising",
  "FACTIONS": {
   "emperor": {
-   "name": "Emperor"
+   "name": "Emperor",
+   "short": "Emperor",
+   "color": "var(--emperor)"
   },
   "guild": {
-   "name": "Spacing Guild"
+   "name": "Spacing Guild",
+   "short": "Guild",
+   "color": "var(--guild)"
   },
   "bg": {
-   "name": "Bene Gesserit"
+   "name": "Bene Gesserit",
+   "short": "B.G.",
+   "color": "var(--bgf)"
   },
   "fremen": {
-   "name": "Fremen"
+   "name": "Fremen",
+   "short": "Fremen",
+   "color": "var(--fremen)"
   }
  },
  "CONTROL": {
@@ -172,7 +180,7 @@ window.DATA_UPRISING = {
   {
    "id": "accept-contract",
    "name": "Accept Contract",
-   "area": "spice",
+   "area": "choam",
    "icon": "spice",
    "gain": [
     {
@@ -251,9 +259,25 @@ window.DATA_UPRISING = {
    "img": "uprising-location-heighliner.webp"
   },
   {
+   "id": "deliver-supplies",
+   "name": "Deliver Supplies",
+   "area": "guild",
+   "icon": "guild",
+   "faction": "guild",
+   "gain": [
+    {
+     "kind": "water",
+     "n": 1
+    }
+   ],
+   "text": "Gain 1 Guild Influence and 1 water.",
+   "cost": [],
+   "img": "uprising-location-deliver-supplies.webp"
+  },
+  {
    "id": "shipping",
    "name": "Shipping",
-   "area": "spice",
+   "area": "choam",
    "icon": "spice",
    "req": "inf:guild:2",
    "cost": [
@@ -300,6 +324,22 @@ window.DATA_UPRISING = {
    ],
    "text": "Pay 1 spice: gain 1 B.G. Influence, draw a card and place a Spy.",
    "img": "uprising-location-espionage.webp"
+  },
+  {
+   "id": "secrets",
+   "name": "Secrets",
+   "area": "bg",
+   "icon": "bg",
+   "faction": "bg",
+   "gain": [
+    {
+     "kind": "intrigue",
+     "n": 1
+    }
+   ],
+   "text": "Gain 1 B.G. Influence and draw an Intrigue card, then steal an Intrigue card from an opponent with 4 or more.",
+   "cost": [],
+   "img": "uprising-location-secrets.webp"
   },
   {
    "id": "research-station",
@@ -587,58 +627,92 @@ window.DATA_UPRISING = {
  ],
  "POSTS": [
   {
-   "id": "post-l1",
-   "spaces": [
-    "imperial-privilege",
-    "assembly-hall",
-    "high-council"
-   ]
-  },
-  {
-   "id": "post-l2",
-   "spaces": [
-    "swordmaster",
-    "gather-support",
-    "accept-contract"
-   ]
-  },
-  {
-   "id": "post-e1",
+   "id": "post-emperor",
    "spaces": [
     "sardaukar",
-    "dutiful-service",
+    "dutiful-service"
+   ]
+  },
+  {
+   "id": "post-guild",
+   "spaces": [
+    "deliver-supplies",
     "heighliner"
    ]
   },
   {
-   "id": "post-g1",
+   "id": "post-bg",
    "spaces": [
     "espionage",
-    "shipping",
+    "secrets"
+   ]
+  },
+  {
+   "id": "post-fremen",
+   "spaces": [
+    "desert-tactics",
+    "fremkit"
+   ]
+  },
+  {
+   "id": "post-council1",
+   "spaces": [
+    "high-council",
+    "imperial-privilege",
+    "swordmaster"
+   ]
+  },
+  {
+   "id": "post-council2",
+   "spaces": [
+    "assembly-hall",
+    "gather-support"
+   ]
+  },
+  {
+   "id": "post-choam",
+   "spaces": [
+    "accept-contract",
+    "shipping"
+   ]
+  },
+  {
+   "id": "post-sietch",
+   "spaces": [
+    "sietch-tabr",
     "research-station"
    ]
   },
   {
-   "id": "post-c1",
+   "id": "post-research",
    "spaces": [
-    "arrakeen",
-    "spice-refinery",
-    "sietch-tabr"
+    "research-station",
+    "spice-refinery"
    ]
   },
   {
-   "id": "post-d1",
+   "id": "post-refinery",
    "spaces": [
-    "imperial-basin",
-    "deep-desert",
+    "spice-refinery",
+    "arrakeen"
+   ]
+  },
+  {
+   "id": "post-deep-desert",
+   "spaces": [
+    "deep-desert"
+   ]
+  },
+  {
+   "id": "post-hagga",
+   "spaces": [
     "hagga-basin"
    ]
   },
   {
-   "id": "post-f1",
+   "id": "post-imperial-basin",
    "spaces": [
-    "desert-tactics",
-    "fremkit"
+    "imperial-basin"
    ]
   }
  ],
