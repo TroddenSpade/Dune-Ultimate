@@ -1428,3 +1428,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* warmer, slimmer scrollbars */
 ::-webkit-scrollbar-thumb{background:rgba(227,184,90,.22);border-radius:8px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(227,184,90,.4)}
+
+/* ============================================================
+   ZONE DETAILS MODAL — full location image + written details
+   ============================================================ */
+#modalbox.zone-modal-box{max-width:620px}
+.zone-modal{display:flex;flex-direction:column;gap:10px}
+.zone-modal .zm-kicker{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.zone-modal .zm-name{font-family:var(--font-display);font-size:19px;letter-spacing:.04em;color:var(--gold2)}
+.zone-modal .zm-art{border-radius:12px;overflow:hidden;border:1px solid rgba(227,184,90,.3);background:#0a0805;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.zone-modal .zm-art img{display:block;width:100%;height:auto;max-height:54vh;object-fit:contain;background:#0a0805}
+.zone-modal .zm-info{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.45;color:#c8b895}
+.zone-modal .zm-info b{color:var(--gold2)}

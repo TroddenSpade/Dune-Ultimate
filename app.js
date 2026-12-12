@@ -408,6 +408,29 @@
     });
   }
 
+  /* ---------- Zone modal: full location image + written details (hold a zone) ---------- */
+  function openSpaceModal(spId) {
+    const S = window.Game.getState();
+    const sp = spaceDef(spId);
+    if (!sp) return;
+    const st = (S && S.spaces && S.spaces[spId]) || {};
+    const html = `<div class="zone-modal">
+      <div class="zm-kicker">${esc(AREA_LABEL[sp.area] || sp.area)}</div>
+      <h3 class="zm-name">${esc(sp.name)}</h3>
+      <div class="zm-art"><img src="${spaceImage(spId)}" alt="${esc(sp.name)}"></div>
+      <div class="zm-info">
+        <div><b>Cost:</b> ${esc(spaceCostText(sp) || 'Free')}</div>
+        <div><b>Effect:</b> ${esc(spaceEffectText(sp))}</div>
+        ${sp.faction ? `<div><b>Influence:</b> +1 ${esc(D.FACTIONS[sp.faction].name)}</div>` : ''}
+        ${sp.combat ? '<div><b>Combat:</b> you may deploy troops here.</div>' : ''}
+        ${sp.maker ? `<div><b>Maker:</b> banked spice +${st.bonusSpice || 0}. Unoccupied makers accumulate +1 spice each round.</div>` : ''}
+        ${sp.req ? `<div><b>Requirement:</b> ${sp.req === 'fremen2' ? '2 Fremen influence' : 'Once per game'}</div>` : ''}
+        ${D.CONTROL[spId] ? `<div><b>Control:</b> ${esc(D.CONTROL[spId].name)}</div>` : ''}
+      </div>
+    </div>`;
+    openModal(html, { closable: true, className: 'zone-modal-box' });
+  }
+
   /* ---------- Card modal for full view ---------- */
   function openCardModal(data) {
     let def, html;
@@ -1231,7 +1254,7 @@
             ${sp.faction ? `<div><b>Influence:</b> +1 ${esc(D.FACTIONS[sp.faction].name)}</div>` : ''}
             ${sp.combat ? '<div><b>Combat space:</b> you may deploy troops here.</div>' : ''}
             ${sp.maker ? `<div><b>Maker:</b> banked spice +${st.bonusSpice}. Unoccupied makers accumulate +1 spice each round.</div>` : ''}
-            ${sp.req ? `<div><b>Requirement:</b> ${esc(sp.req)}</div>` : ''}
+            ${sp.req ? `<div><b>Requirement:</b> ${sp.req === 'fremen2' ? '2 Fremen influence' : 'Once per game'}</div>` : ''}
             ${sp.control ? `<div><b>Control:</b> ${esc(D.CONTROL[sp.id] ? D.CONTROL[sp.id].name : sp.control)}</div>` : ''}
           </div>`;
       }
@@ -1538,6 +1561,22 @@
   function initZoneTips() {
     const board = $('#board');
     if (!board) return;
+    // long-press a zone to open its full-image details modal (doesn't trigger placement)
+    let zoneHoldTimer = null, zoneHeld = false;
+    board.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.space');
+      if (!el || e.button !== 0) return;
+      clearTimeout(zoneHoldTimer);
+      zoneHeld = false;
+      const id = el.dataset.space;
+      zoneHoldTimer = setTimeout(() => { zoneHoldTimer = null; zoneHeld = true; hideZoneTip(); openSpaceModal(id); }, 450);
+    });
+    const endHold = () => { clearTimeout(zoneHoldTimer); };
+    board.addEventListener('pointerup', endHold);
+    board.addEventListener('pointercancel', endHold);
+    board.addEventListener('click', (e) => {
+      if (zoneHeld) { e.stopPropagation(); e.preventDefault(); zoneHeld = false; }
+    }, true);
     board.addEventListener('pointerover', (e) => {
       const el = e.target.closest('.space');
       if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
