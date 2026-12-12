@@ -32,6 +32,7 @@
   let promptText = '';
   let toastTimer = null;
   let bgSel = null;
+  let choamEnabled = true;  // optional CHOAM module, chosen in the setup wizard
 
   /* ---------------- helpers ---------------- */
   function humanPlayer() {
@@ -198,7 +199,7 @@
   }
   function spaceCostHTML(sp) {
     const c = sp.cost || [];
-    if (!c.length) return '<span class="sp-cost free" title="No resource cost">—</span>';
+    if (!c.length) return '<span class="sp-cost free" title="No resource cost">Free</span>';
     return `<span class="sp-cost">${c.map((x) => `<span class="sp-cost-i">${pip(x.kind)}${x.n}</span>`).join('')}</span>`;
   }
   const GAIN_LABEL = {
@@ -674,25 +675,21 @@
       }
     }
     const bank = sp.maker && st.bonusSpice ? `<span class="sp-bank">✦ ${st.bonusSpice} banked</span>` : '';
-    const tags = [];
-    if (sp.combat) tags.push('<span class="tagchip combat">⚔ Combat</span>');
-    if (sp.maker) tags.push('<span class="tagchip maker">✦ Maker</span>');
-    if (sp.faction) tags.push(`<span class="tagchip" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>`);
-    if (sp.req) tags.push(`<span class="tagchip req">${sp.req === 'fremen2' ? '2 Fremen inf.' : 'once / game'}</span>`);
+    const reqChip = sp.req ? `<span class="tagchip req">${sp.req === 'fremen2' ? '2 Fremen inf.' : 'once / game'}</span>` : '';
+    const makerChip = sp.maker ? '<span class="tagchip maker">✦ Maker</span>' : '';
+    const facChip = sp.faction ? `<span class="tagchip fac-inf" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>` : '';
     const stAttr = style ? ` style="${style}"` : '';
     return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}" title="${esc(sp.text || spaceEffectText(sp))}">
       <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')">
+        <span class="sp-tl">
+          <span class="sp-mark" title="${esc(AREA_LABEL[sp.area] || sp.area)}">${icon(sp.icon)}</span>
+          <span class="sp-enter" title="Cost to enter">${spaceCostHTML(sp)}</span>
+          ${reqChip}${makerChip}
+        </span>
+        <span class="sp-reward" title="Reward">${spaceGainHTML(sp)}${facChip}</span>
+        ${sp.combat ? '<span class="sp-combat" title="Combat space">⚔</span>' : ''}
         ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
         ${flag}${bank}
-      </span>
-      <span class="sp-foot">
-        <span class="sp-name">${icon(sp.icon)} ${esc(sp.name)}</span>
-        <span class="sp-line">
-          ${spaceCostHTML(sp)}
-          <span class="sp-arrow" aria-hidden="true">→</span>
-          ${spaceGainHTML(sp)}
-        </span>
-        ${tags.length ? `<span class="sp-tags">${tags.join('')}</span>` : ''}
       </span>
     </button>`;
   }
@@ -751,7 +748,8 @@
     for (let v = 12; v >= 0; v--) {
       const toks = S.players.filter((p) => p.vp === v)
         .map((p) => `<i class="vp-tok${p.idx === humanIdx ? ' me' : ''}" style="background:${p.color}" title="${esc(p.name)}"></i>`).join('');
-      rows += `<div class="vp-row${v === 10 ? ' goal' : ''}"><span class="n">${v}</span><span class="vp-toks">${toks}</span></div>`;
+      const cls = 'vp-row' + (v === 10 ? ' goal' : v >= 11 ? ' hi' : '');
+      rows += `<div class="${cls}"><span class="n">${v}</span><span class="vp-toks">${toks}</span></div>`;
     }
     return rows;
   }
@@ -781,32 +779,32 @@
     const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
 
     const council = D.SPACES.filter((s) => s.area === 'landsraad');
-    const choam = D.SPACES.filter((s) => s.area === 'choam');
+    const choam = choamEnabled ? D.SPACES.filter((s) => s.area === 'choam') : [];
     const city = D.SPACES.filter((s) => s.area === 'city' || s.area === 'desert');
     const byId = (id) => D.SPACES.find((s) => s.id === id);
 
     // --- Ultimate: the classic spaces become a compact "Court" beside the hex map.
     if (D.VARIANT === 'ultimate') {
-      $('#board').innerHTML = `
-        <div class="court">
-          <section class="ct-factions">
-            <div class="ct-head">Factions &amp; Influence<span>Agent placement</span></div>
-            <div class="faction-rail">${rail}</div>
-          </section>
-          <div class="ct-main">
-            <section class="ct-sec">
+      $('#factioncol').innerHTML = `
+        <section class="ct-factions">
+          <div class="ct-head">Factions<span>Agent placement</span></div>
+          <div class="faction-rail">${rail}</div>
+        </section>`;
+      const councilSec = `<section class="ct-sec">
               <div class="ct-head">Landsraad Council<span>Influence &amp; offices</span></div>
               <div class="spaces sp-council">${council.map((s) => spaceHTML(s, ctx)).join('')}</div>
-            </section>
-            <section class="ct-sec">
+            </section>`;
+      const choamSec = choam.length ? `<section class="ct-sec">
               <div class="ct-head">CHOAM<span>Spice &amp; contracts</span></div>
               <div class="spaces sp-choam">${choam.map((s) => spaceHTML(s, ctx)).join('')}</div>
-            </section>
-            <section class="ct-sec">
-              <div class="ct-head">Arrakis<span>Send agents · harvest spice</span></div>
-              <div class="spaces sp-map">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
-            </section>
-          </div>
+            </section>` : '';
+      const topRow = choam.length ? `<div class="ct-row">${councilSec}${choamSec}</div>` : councilSec;
+      $('#board').innerHTML = `
+        <div class="ct-main">${topRow}
+          <section class="ct-sec">
+            <div class="ct-head">Arrakis<span>Send agents · harvest spice</span></div>
+            <div class="spaces sp-map">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          </section>
         </div>`;
       $('#board').querySelectorAll('.space').forEach((el) => {
         el.onclick = () => onSpaceClick(el.dataset.space);
@@ -830,32 +828,28 @@
       <div style="grid-column:2;grid-row:3">${spaceHTML(byId('imperial-basin'), ctx)}</div>
       <div style="grid-column:3 / span 2;grid-row:3">${spaceHTML(byId('great-flat'), ctx)}</div>`;
 
+    $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     $('#board').innerHTML = `
       <div class="board">
-        <div class="rail">${rail}</div>
         <div class="field">
-          <section class="zone zone-council">
-            <div class="zone-head"><h3>Landsraad Council</h3><span class="zh-sub zh-accent">Influence &amp; offices</span></div>
-            <div class="spaces">${councilHTML}</div>
-          </section>
+          <div class="field-top${choam.length ? '' : ' single'}">
+            <section class="zone zone-council">
+              <div class="zone-head"><h3>Landsraad Council</h3><span class="zh-sub zh-accent">Influence &amp; offices</span></div>
+              <div class="spaces">${councilHTML}</div>
+            </section>
+            ${choam.length ? `<section class="zone zone-choam">
+              <div class="zone-head"><h3>CHOAM</h3></div>
+              <div class="spaces">${choamHTML}</div>
+            </section>` : ''}
+          </div>
           <section class="zone zone-map">
             <div class="zone-head"><h3>Arrakis</h3><span class="zh-sub">Send Agents · Harvest spice</span></div>
             <div class="map-inner"><div class="map-grid">${mapHTML}</div></div>
           </section>
-          <div class="field-side">
-            <section class="zone zone-choam">
-              <div class="zone-head"><h3>CHOAM</h3></div>
-              <div class="spaces">${choamHTML}</div>
-            </section>
-            <section class="zone zone-vp">
-              <div class="zone-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div>
-              <div class="track">${vpTrack(S)}</div>
-            </section>
-            <section class="zone zone-phase">
-              <div class="zone-head"><h3>Round</h3></div>
-              <div class="phase-list">${phaseList(S)}</div>
-            </section>
-          </div>
+          <section class="zone zone-vp">
+            <div class="zone-head vp-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div>
+            <div class="track">${vpTrack(S)}</div>
+          </section>
         </div>
       </div>`;
 
@@ -883,13 +877,14 @@
     const ctx = { S, h, yourTurn, selDef };
     const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
     const zone = (area, title, sub) => {
+      if (area === 'choam' && !choamEnabled) return '';
       const sp = D.SPACES.filter((s) => s.area === area);
       if (!sp.length) return '';
       return `<section class="zone zone-${area}"><div class="zone-head"><h3>${title}</h3>${sub ? `<span class="zh-sub">${sub}</span>` : ''}</div><div class="spaces">${sp.map((s) => spaceHTML(s, ctx)).join('')}</div></section>`;
     };
+    $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     $('#board').innerHTML = `
       <div class="board">
-        <div class="rail">${rail}</div>
         <div class="field uprising-field">
           ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
           <div class="uprising-conflict">${conflictHTML(S)}</div>
@@ -1080,7 +1075,7 @@
 
   function renderHand(S) {
     const h = humanPlayer();
-    if (!h) { $('#handbar').innerHTML = ''; return; }
+    if (!h) { $('#handbar').innerHTML = ''; const ls = $('#leaderSlot'); if (ls) ls.innerHTML = ''; return; }
     const yourTurn = isYourTurn();
     let cards = h.hand.map((c) => {
       const def = cardDef(c);
@@ -1113,10 +1108,12 @@
 
     const bar = $('#handbar');
     if (bar) bar.classList.toggle('hand-collapsed', handCollapsed);
-    $('#handbar').innerHTML = `
+    const leaderSlot = $('#leaderSlot');
+    if (leaderSlot) leaderSlot.innerHTML = `
       <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Leader')}" aria-label="Open your leader details">
         ${h.leader ? `<img class="dt-art" src="${leaderImage(h.leader.id)}" alt="${esc(h.leader.name)}">` : '<span class="dt-glyph">◈</span>'}
-      </button>
+      </button>`;
+    $('#handbar').innerHTML = `
       <div class="hand-panel${handCollapsed ? ' collapsed' : ''}" id="handPanel">
         <div class="hand-top">
           <span class="hand-label">Your Hand <b>${h.hand.length}</b></span>
@@ -1727,8 +1724,6 @@
     const show = chosenVariant === 'imperium' && chosenExpansion === 'ultimate';
     const cfg = $('#ultConfig');
     if (cfg) cfg.hidden = !show;
-    const strip = $('#setupStrip');
-    if (strip) strip.classList.toggle('solo', !show);
   }
 
   function updateTagline() {
@@ -1838,6 +1833,8 @@
     const count = chosenCount;
     const chosen = chosenLeader;
     const playVariant = (chosenVariant === 'imperium' && chosenExpansion === 'ultimate') ? 'ultimate' : chosenVariant;
+    const optChoam = $('#optChoam');
+    choamEnabled = optChoam ? optChoam.checked : true;
     D = window.DATA_VARIANTS[playVariant] || window.DATA;
     let baronChoices = null;
     if (chosen === 'baron') {
@@ -1857,7 +1854,9 @@
     $('#start').hidden = true;
     $('#game').hidden = false;
     selectedUid = null; inspect = null; busy = false; promptText = '';
-    window.Game.start({ playerCount: count, names, isAI, leaders, baronChoices, variant: playVariant, rules: playVariant === 'ultimate' ? ultimateRules() : null }).catch((err) => {
+    const rules = playVariant === 'ultimate' ? ultimateRules() : {};
+    rules.noChoam = !choamEnabled;
+    window.Game.start({ playerCount: count, names, isAI, leaders, baronChoices, variant: playVariant, rules }).catch((err) => {
       console.error(err);
       window.UI.toast('Startup error: ' + err.message);
     });

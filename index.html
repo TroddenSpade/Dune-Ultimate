@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e3b85a%22/><circle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%230b0a08%22/></svg>"/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cinzel.woff2" crossorigin/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope.woff2" crossorigin/>
-<link rel="stylesheet" href="styles.css?v=57"/>
+<link rel="stylesheet" href="styles.css?v=79"/>
 </head>
 <body>
 <div id="app">
@@ -61,20 +61,27 @@
               <h2>Shape the Conflict</h2>
               <p>Add the Battleground and decide how many houses will contend for Arrakis.</p>
             </div>
-            <div id="expansionSelect" class="expansion-select"></div>
             <div class="setup-strip" id="setupStrip">
               <div class="setup-block">
                 <div class="field-label">Players</div>
                 <div id="playerCount" class="count-picker"></div>
                 <p class="setup-note" id="playerNote">You and three AI opponents.</p>
               </div>
-              <div class="setup-block ult-settings" id="ultConfig" hidden>
-                <div class="field-label">Battleground Settings</div>
-                <div class="ult-grid">
-                  <label>Map shape<select id="ultMap"><option value="auto">Auto</option></select></label>
-                  <label>Military actions / round<input id="ultAP" type="number" min="1" max="6" value="3"></label>
-                  <label>Battle dice<select id="ultDice"><option value="random">Dice</option><option value="deck">Dice deck</option></select></label>
-                </div>
+              <div class="setup-block" id="moduleBlock">
+                <div class="field-label">Modules</div>
+                <label class="setup-toggle" for="optChoam">
+                  <input type="checkbox" id="optChoam" checked>
+                  <span class="st-copy"><b>CHOAM spaces</b><small>Include the CHOAM agent spaces (Sell Melange · Contract)</small></span>
+                </label>
+              </div>
+            </div>
+            <div id="expansionSelect" class="expansion-select"></div>
+            <div class="setup-block ult-settings" id="ultConfig" hidden>
+              <div class="field-label">Battleground Settings</div>
+              <div class="ult-grid">
+                <label>Map shape<select id="ultMap"><option value="auto">Auto</option></select></label>
+                <label>Military actions / round<input id="ultAP" type="number" min="1" max="6" value="3"></label>
+                <label>Battle dice<select id="ultDice"><option value="random">Dice</option><option value="deck">Dice deck</option></select></label>
               </div>
             </div>
           </section>
@@ -112,17 +119,25 @@
   <!-- ============ GAME ============ -->
   <section id="game" hidden>
     <header id="topbar"></header>
-    <main>
-      <section id="center">
-        <div id="board"></div>
-        <div id="bgpanel" class="panel" hidden></div>
-        <section id="rowwrap" class="panel">
-          <header class="panel-head"><h2>Imperium Row</h2><span class="phead-sub">Acquire with Persuasion</span></header>
-          <div id="row"></div>
-        </section>
-      </section>
-    </main>
-    <footer id="handbar"></footer>
+    <div id="gamebody">
+      <aside id="sidebar">
+        <div id="factioncol"></div>
+        <div id="leaderSlot"></div>
+      </aside>
+      <div id="stage">
+        <main>
+          <section id="center">
+            <div id="board"></div>
+            <div id="bgpanel" class="panel" hidden></div>
+            <section id="rowwrap" class="panel">
+              <header class="panel-head"><h2>Imperium Row</h2><span class="phead-sub">Acquire with Persuasion</span></header>
+              <div id="row"></div>
+            </section>
+          </section>
+        </main>
+        <footer id="handbar"></footer>
+      </div>
+    </div>
 
     <!-- ============ COMMAND DRAWER (slides over the map) ============ -->
     <div id="menuScrim"></div>
@@ -168,8 +183,8 @@
 <script src="data.js?v=48"></script>
 <script src="data-uprising.js?v=57"></script>
 <script src="data-ultimate.js?v=48"></script>
-<script src="engine.js?v=48"></script>
+<script src="engine.js?v=79"></script>
 <script src="engine-ultimate.js?v=48"></script>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=79"></script>
 </body>
 </html>

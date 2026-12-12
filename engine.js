@@ -99,6 +99,11 @@ function startingDeck(){
 G.start=async function(cfg){
   uidCounter=1;
   useVariant(cfg.variant||'imperium');
+  if(cfg.rules && cfg.rules.noChoam){
+    // optional module: drop the CHOAM spaces from this game (keeps the global data untouched)
+    D=Object.assign({}, D, {SPACES:D.SPACES.filter(s=>s.area!=='choam')});
+    indexData();
+  }
   const reserve=(function(){ const r={}; if(variant()==='uprising'){ for(const c of D.CARDS.filter(x=>x.kind==='reserve')) r[c.id]=(c.copies||1); } else { r.liaison=8; r.monopoly=10; r.foldspace=6; } return r; })();
   state={
     cfg, players:[], round:0, phase:'setup', current:0, first:0,

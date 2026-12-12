@@ -18,6 +18,7 @@
   --landsraad:#6fae5a; --choam:#d98a3c; --city:#cfbd90; --desert:#d99a44;
   --ok:#79cf7a; --danger:#e0685a;
   --r:12px; --r-sm:8px;
+  --left-w:294px; /* fixed width shared by the factions column and the leader card */
   --shadow:0 16px 44px rgba(0,0,0,.55);
   --font-display:'Cinzel',Georgia,'Times New Roman',serif;
   --font-body:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
@@ -186,7 +187,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .game-tile.on::after{content:"\2713";position:absolute;top:13px;right:13px;width:27px;height:27px;border-radius:50%;background:linear-gradient(180deg,#f3d486,#c18f36);color:#1c1406;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(227,184,90,.5)}
 
 /* expansion cards */
-.expansion-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;width:100%;max-width:780px;margin:0 auto 16px}
+.expansion-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;width:100%;max-width:780px;margin:16px auto 0}
 .expansion-select.single{grid-template-columns:minmax(0,1fr);max-width:560px}
 .expansion-card{position:relative;display:flex;align-items:center;gap:13px;padding:13px 15px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,rgba(34,26,15,.68),rgba(12,9,6,.92));color:inherit;font:inherit;text-align:left;transition:.22s}
 .expansion-card:hover{transform:translateY(-2px);border-color:var(--line2)}
@@ -201,8 +202,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .expansion-card.on::after{content:"\2713";position:absolute;right:11px;bottom:9px;color:var(--gold);font-size:12px;font-weight:800}
 
 /* table setup */
-.setup-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;width:100%;max-width:900px;margin:0 auto;align-items:stretch}
-.setup-strip.solo{grid-template-columns:minmax(0,1fr);max-width:520px}
+.setup-strip{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:560px;margin:0 auto;align-items:stretch}
+.setup-strip.solo{max-width:520px}
+#ultConfig{max-width:780px;width:100%;margin:16px auto 0}
+.setup-toggle{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid rgba(227,184,90,.18);border-radius:10px;background:rgba(8,6,4,.4);cursor:pointer}
+.setup-toggle input{margin-top:2px;width:16px;height:16px;accent-color:var(--gold);flex:0 0 auto}
+.setup-toggle .st-copy{display:flex;flex-direction:column;gap:2px}
+.setup-toggle .st-copy b{font-size:12px;color:var(--sand)}
+.setup-toggle .st-copy small{font-size:10px;color:var(--muted);line-height:1.35}
 .setup-block{padding:12px 14px;border:1px solid rgba(227,184,90,.13);border-radius:14px;background:rgba(9,7,5,.48)}
 .setup-block .field-label{text-align:center}
 .count-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
@@ -364,7 +371,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .infl-tok.me{outline:1px solid #fff;outline-offset:1px}
 
 /* field (council / map / side) */
-.field{display:grid;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto minmax(0,1fr);gap:11px;height:100%}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 124px;grid-template-rows:auto minmax(0,1fr);gap:11px;height:100%}
 .zone{border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,rgba(28,22,12,.82),rgba(13,10,6,.9));box-shadow:0 4px 16px rgba(0,0,0,.35);overflow:hidden}
 .zone-head{display:flex;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(111,174,90,.14),transparent)}
 .zone-head h3{font-family:var(--font-display);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
@@ -373,6 +380,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .zone-council .zh-accent{color:var(--landsraad)}
 .zone-council .spaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:9px}
 .field-side{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:11px;justify-content:space-between}
+.field-top{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
+.field-top.single{grid-template-columns:minmax(0,1fr)}
+.field-top>.zone-council,.field-top>.zone-choam{grid-column:auto;grid-row:auto}
+.field-top .zone-choam .spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;align-content:start}
+.field-top .zone-choam .space{max-width:230px}
+.field-top .zone-choam .sp-art{max-height:118px}
 
 /* map */
 .zone-map{grid-column:1;grid-row:2;position:relative;background:
@@ -629,6 +642,9 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .rail{display:flex;flex-direction:column;gap:10px;overflow:visible}
 .rail .faction{min-width:0}
 .board .field{height:auto;grid-template-rows:auto auto;align-items:start}
+/* base board: the field fills the stage and the victory rail spans the full right side */
+.board>.field:not(.uprising-field){height:100%;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+.board .zone-map{min-height:0;overflow:auto}
 .board .field-side{height:auto;justify-content:flex-start}
 .board{gap:12px}
 .board::before{inset:-14px;border-radius:24px;background:
@@ -690,7 +706,35 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .sp-flag{background:rgba(7,5,3,.9);box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sp-bank{text-shadow:0 1px 3px #000}
 .space.valid{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 24px rgba(121,207,122,.4)}
-.space.valid .sp-art::after{background:linear-gradient(180deg,rgba(121,207,122,.14),rgba(10,8,5,.72))}
+.space.valid .sp-art::after{background:linear-gradient(180deg,rgba(121,207,122,.22),rgba(10,8,5,.55) 72%)}
+
+/* --- full-art zone tiles: the whole tile is the location image, info sits in the corners --- */
+.space{display:block}
+.sp-art::after{
+  display:block;content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(6,5,3,.5) 0%,rgba(6,5,3,.05) 20%,rgba(6,5,3,0) 42%,rgba(6,5,3,0) 72%,rgba(6,5,3,.3) 100%),
+    linear-gradient(90deg,rgba(6,5,3,.28) 0%,rgba(6,5,3,0) 20%,rgba(6,5,3,0) 72%,rgba(6,5,3,.28) 100%);
+}
+.sp-tl{position:absolute;top:4px;left:4px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:66%;pointer-events:none}
+.sp-mark{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(8,6,4,.82);border:1px solid color-mix(in srgb,var(--fc,#c9a86a) 62%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06)}
+.sp-mark .ico{width:15px;height:15px;font-size:11px;background:none;border-radius:0}
+.sp-enter{display:inline-flex;align-items:center;gap:4px;background:rgba(8,6,4,.82);border:1px solid rgba(227,184,90,.28);border-radius:6px;padding:1px 6px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sp-enter .sp-cost{font-size:10px}
+.sp-tl .tagchip{margin:0}
+.sp-reward{position:absolute;top:4px;right:4px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:2px;max-width:54%;max-height:calc(100% - 30px);overflow:hidden;pointer-events:none}
+.sp-reward .sp-gain{flex-direction:column;align-items:flex-end;justify-content:flex-start;flex-wrap:nowrap;margin-left:0;gap:3px;max-height:none;overflow:visible}
+.sp-reward .tagchip{margin:0}
+.sp-tl,.sp-reward{text-shadow:0 1px 3px rgba(0,0,0,.92)}
+.sp-reward .gt-txt{background:rgba(8,6,4,.68);border-color:rgba(227,184,90,.22);white-space:normal;text-align:right;line-height:1.12}
+.sp-reward .gt{color:#f3e6c6}
+.sp-reward .sp-gain-txt{background:rgba(8,6,4,.72);border:1px solid rgba(227,184,90,.2);border-radius:5px;padding:2px 5px}
+.faction .sp-mark,.court .sp-mark{width:18px;height:18px}
+.faction .sp-mark .ico,.court .sp-mark .ico{width:12px;height:12px;font-size:9px}
+.faction .sp-enter,.court .sp-enter{padding:0 4px;font-size:9px}
+.faction .sp-enter .sp-cost,.court .sp-enter .sp-cost{font-size:9px}
+.sp-combat{position:absolute;right:4px;bottom:4px;z-index:4;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;line-height:1;color:#f6c9bf;background:rgba(74,28,22,.86);border:1px solid #7a3a2c;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.sp-bank{right:5px;bottom:28px}
 
 /* --- conflict --- */
 .conflict-card{grid-template-columns:84px minmax(0,1fr);gap:10px;padding:9px;border-color:rgba(227,184,90,.28);background:
@@ -710,6 +754,31 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 /* --- side track --- */
 .vp-row{height:15px;background:rgba(8,6,4,.55);border-color:rgba(227,184,90,.09)}
 .vp-row.goal{border-color:rgba(227,184,90,.6);background:linear-gradient(90deg,rgba(227,184,90,.2),rgba(8,6,4,.6));box-shadow:0 0 12px rgba(227,184,90,.1)}
+
+/* --- victory rail: narrow, board-style 0→12 arrow track --- */
+.zone-vp{grid-column:2;grid-row:1 / -1;display:flex;flex-direction:column;min-height:0;background:
+  radial-gradient(120% 80% at 82% 0%,rgba(227,184,90,.12),transparent 55%),
+  linear-gradient(180deg,#241b0f,#150f08 62%,#0e0a05);border-color:rgba(227,184,90,.3)}
+.zone-vp .vp-head{flex-direction:column;align-items:center;gap:0;padding:7px 8px 5px;text-align:center}
+.zone-vp .vp-head h3{font-size:10.5px;letter-spacing:.2em;color:var(--gold2)}
+.zone-vp .vp-head .zh-sub{margin-left:0;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.zone-vp .track{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px;padding:5px 9px 9px}
+.zone-vp .vp-row{
+  position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:space-between;
+  padding:5px 9px 0;background:linear-gradient(180deg,#241b10,#120d07);
+  clip-path:polygon(50% 0%, 100% 16%, 100% 100%, 0% 100%, 0% 16%);
+}
+.zone-vp .vp-row:nth-child(even){background:linear-gradient(180deg,#1c150b,#0e0a05)}
+.zone-vp .vp-row .n{position:static;font-family:var(--font-display);font-size:11px;font-weight:700;color:#7c6d51;line-height:1}
+.zone-vp .vp-row.goal{background:linear-gradient(180deg,#f0c96a,#b5812f)}
+.zone-vp .vp-row.goal .n{color:#1c1406}
+/* top of the track fades to gold, like the board */
+.zone-vp .vp-row.hi{background:linear-gradient(180deg,rgba(227,184,90,.34),rgba(227,184,90,.08))}
+.zone-vp .vp-row.hi .n{color:#ecd49a}
+.zone-vp .vp-row.hi+.vp-row.hi{background:linear-gradient(180deg,rgba(227,184,90,.2),rgba(227,184,90,.05))}
+.zone-vp .vp-toks{gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.zone-vp .vp-tok{width:10px;height:10px;border-width:1px;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.zone-vp .vp-tok.me{outline:1.5px solid #fff;outline-offset:1px}
 .phase-item{padding:3px 6px}
 .phase-item.on{background:linear-gradient(90deg,rgba(227,184,90,.22),transparent);border-radius:5px}
 .exchange b{color:var(--solari)}
@@ -728,7 +797,7 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .icard .cost{top:9px;right:9px;background:rgba(7,5,3,.92);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 
 /* --- hand shelf --- */
-#handbar{position:relative;z-index:2;padding:10px 16px;border-top:1px solid rgba(227,184,90,.28);background:linear-gradient(180deg,rgba(22,17,10,.97),rgba(8,7,4,.995));box-shadow:0 -18px 44px rgba(0,0,0,.48),inset 0 1px 0 rgba(227,184,90,.1);min-height:196px;max-height:226px;gap:8px}
+#handbar{position:relative;z-index:2;padding:10px 12px;border-top:1px solid rgba(227,184,90,.28);background:linear-gradient(180deg,rgba(22,17,10,.97),rgba(8,7,4,.995));box-shadow:0 -18px 44px rgba(0,0,0,.48),inset 0 1px 0 rgba(227,184,90,.1);min-height:196px;max-height:226px;gap:8px}
 #handbar::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(247,216,138,.55),transparent);pointer-events:none}
 .hand-top{display:flex;align-items:center;gap:14px;min-height:17px}
 .hand-label{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-family:var(--font-display);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
@@ -752,7 +821,7 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .actions-box .intr-summary{font-size:9.5px;color:var(--dim);letter-spacing:.03em;white-space:nowrap}
 .actions-box .intr-summary b{color:var(--sand)}
 #handbar.hand-collapsed{min-height:0;max-height:none;align-items:center}
-#handbar.hand-collapsed .dossier-tab{height:72px;align-self:center}
+/* the leader card keeps its full fixed size whether the hand is open or closed */
 
 /* --- inspector & chronicle --- */
 #inspector{padding:13px;border-color:rgba(227,184,90,.16);background:linear-gradient(180deg,rgba(28,22,12,.92),rgba(12,10,6,.96));box-shadow:0 10px 26px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.03)}
@@ -944,36 +1013,55 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
    WAR TABLE v2 — fixed, no-scroll cinematic game environment
    ============================================================ */
 
-/* --- the table shell: two rails (players + stage), a hand dock --- */
+/* --- the table shell: a fixed factions/leader column + the stage (board + hand dock) --- */
 #game{overflow:hidden}
+#gamebody{display:flex;flex:1 1 auto;min-height:0;overflow:hidden;gap:12px;padding:12px 12px 0}
+#sidebar{flex:0 0 var(--left-w);display:flex;flex-direction:column;gap:12px;min-height:0}
+#factioncol{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#leaderSlot{flex:0 0 auto}
+#stage{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#stage>main{flex:1 1 auto;min-height:0;overflow:hidden}
+#stage>#handbar{flex:0 0 auto}
 main{
   grid-template-columns:minmax(0,1fr);
   min-height:0;overflow:hidden;
 }
 #center{
-  display:grid;gap:12px;padding:12px;min-height:0;min-width:0;overflow:hidden;
+  display:grid;gap:0;padding:0;min-height:0;min-width:0;overflow:hidden;
   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
   background:radial-gradient(130% 90% at 50% -10%,rgba(227,184,90,.05),transparent 58%);
 }
 #board{grid-column:1 / -1;grid-row:1;min-height:0;min-width:0;overflow:auto;scrollbar-gutter:stable}
-#board>.board{min-height:100%}
+#board>.board{height:100%}
 #bgpanel{display:none;grid-column:1 / -1;grid-row:1;min-height:0;min-width:0}
 #game[data-variant="ultimate"] #center{grid-template-columns:minmax(338px,.8fr) minmax(0,1.6fr)}
 #game[data-variant="ultimate"] #board{grid-column:1}
 #game[data-variant="ultimate"] #bgpanel:not([hidden]){display:flex;grid-column:2}
 #rowwrap{grid-column:1 / -1;grid-row:2;min-height:0;max-height:174px}
 
-/* --- left faction column fills the table height (shrinks when the hand dock opens) --- */
-@media(min-width:1041px){
-  #board>.board,#board>.court{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
-  #board>.board>.rail,#board>.court>.ct-factions{align-self:stretch;min-height:0}
-  #board>.board>.rail{overflow:auto}
-  #board>.court>.ct-factions{display:flex;flex-direction:column;overflow:hidden}
-  #board>.court>.ct-factions>.faction-rail{flex:1 1 auto;min-height:0;overflow:auto}
-  /* the factions themselves stretch to divide the column, keeping influence anchored to each card's base */
-  #board>.board>.rail .faction,#board>.court>.ct-factions .faction-rail .faction{display:flex;flex-direction:column;flex:1 1 auto}
-  #board>.board>.rail .faction .infl,#board>.court>.ct-factions .faction-rail .faction .infl{margin-top:auto}
+/* --- narrow screens: stack the factions/leader sidebar above the board --- */
+@media(max-width:1040px){
+  #gamebody{flex-direction:column;overflow:visible;gap:12px}
+  #sidebar{flex:0 0 auto;flex-direction:row;gap:12px;overflow:visible}
+  #factioncol{flex:1 1 auto;overflow:visible}
+  #leaderSlot{flex:0 0 auto;width:200px;max-width:38%}
+  .dossier-tab{width:100%}
+  #stage{flex:0 0 auto;overflow:visible}
 }
+
+/* --- sidebar: factions fill the column, leader card fixed at the bottom --- */
+@media(min-width:1041px){
+  #factioncol>.rail{flex:1 1 auto;min-height:0;overflow:auto}
+  #factioncol>.ct-factions{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #factioncol>.ct-factions>.faction-rail{flex:1 1 auto;min-height:0;overflow:auto}
+  /* the factions divide the column evenly; their location tiles grow to fill each card */
+  #factioncol .faction{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  #factioncol .faction .spaces{flex:1 1 auto;grid-template-rows:1fr}
+  #factioncol .faction .space{height:100%}
+  #factioncol .faction .space .sp-art{height:100%;aspect-ratio:auto}
+}
+/* the faction panels show factions + agent spaces only: hide influence chips there */
+#factioncol .fac-inf{display:none}
 
 /* --- command bar refinements --- */
 #topbar .tb-pills .pill.vp-race{border-color:rgba(227,184,90,.4);color:var(--gold2)}
@@ -1046,6 +1134,7 @@ main{
    ============================================================ */
 .court{display:grid;grid-template-columns:176px minmax(0,1fr);gap:11px;min-height:100%;align-items:start}
 .ct-main{display:flex;flex-direction:column;gap:11px;min-width:0}
+.ct-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
 .ct-factions,.ct-sec{border:1px solid rgba(227,184,90,.15);border-radius:12px;background:linear-gradient(180deg,rgba(24,19,11,.9),rgba(11,9,5,.95));box-shadow:0 8px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.03)}
 .ct-head{display:flex;align-items:baseline;gap:9px;padding:7px 11px;font-family:var(--font-display);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);border-bottom:1px solid rgba(227,184,90,.13);background:linear-gradient(90deg,rgba(227,184,90,.12),transparent 62%)}
 .ct-head::before{content:"◆";font-size:7px;color:var(--gold)}
@@ -1072,8 +1161,9 @@ main{
 /* court space tiles: art with a footer strip */
 .court .space{border-radius:9px}
 .court .sp-art{aspect-ratio:16/10}
-.court .sp-name{font-size:9px;letter-spacing:.03em;line-height:1.1}
-.court .sp-art::after{display:none}
+
+/* the factions rail lives in the sidebar now, so the board stage is a single column */
+.board{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 
 /* ============================================================
    IMPERIUM ROW as a bottom shelf
@@ -1151,7 +1241,7 @@ main{
 .hand-toggle:hover{border-color:rgba(227,184,90,.62);background:rgba(48,37,19,.82);box-shadow:0 0 12px rgba(227,184,90,.14)}
 .hand-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hand-panel.collapsed .hand-toggle svg{transform:rotate(-90deg)}
-.dossier-tab{position:relative;flex:0 0 auto;align-self:stretch;aspect-ratio:1460/1019;width:auto;height:auto;display:block;padding:0;border:1px solid rgba(227,184,90,.32);border-radius:12px;background:#0b0905;cursor:pointer;overflow:hidden;transition:.18s;box-shadow:0 8px 22px rgba(0,0,0,.44),inset 0 0 0 1px rgba(255,255,255,.04)}
+.dossier-tab{position:relative;width:100%;height:auto;aspect-ratio:1460/1019;display:block;padding:0;border:1px solid rgba(227,184,90,.32);border-radius:12px;background:#0b0905;cursor:pointer;overflow:hidden;transition:.18s;box-shadow:0 8px 22px rgba(0,0,0,.44),inset 0 0 0 1px rgba(255,255,255,.04)}
 .dossier-tab .dt-art{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%;max-width:none;transition:filter .3s ease;filter:saturate(1.03) contrast(1.02)}
 .dossier-tab::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:11px;box-shadow:inset 0 0 0 1px rgba(247,216,138,.16),inset 0 22px 34px -26px rgba(0,0,0,.65),inset 0 -20px 32px -26px rgba(0,0,0,.65)}
 .dossier-tab .dt-glyph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:var(--gold2)}
