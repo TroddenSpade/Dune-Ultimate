@@ -1388,3 +1388,43 @@ main{
   .pm-statsline{gap:3px 9px;font-size:10px}
 }
 
+
+/* ============================================================
+   DUNE CINEMATIC POLISH — cohesive desert-night surface & legibility
+   ============================================================ */
+:root{
+  --hairline:rgba(227,184,90,.18);
+  --hairline-strong:rgba(227,184,90,.4);
+  --panel-hi:rgba(255,232,196,.04);
+}
+/* ambient vignette + spice haze, never intercepts clicks */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(140% 90% at 50% -20%,rgba(230,137,59,.08),transparent 55%),
+    radial-gradient(120% 100% at 50% 120%,rgba(0,0,0,.38),transparent 60%),
+    linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.14));
+}
+/* one consistent warm surface for every table panel */
+.ct-factions,.ct-sec,.zone,.panel,.actions-box,.setup-block{
+  border-color:var(--hairline);
+  background:
+    linear-gradient(180deg,var(--panel-hi),transparent 34%),
+    linear-gradient(180deg,rgba(28,21,12,.92),rgba(12,10,6,.95));
+  box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.03);
+}
+/* zone-tile overlays stay legible over the location art */
+.sp-enter,.sp-reward{font-weight:700}
+.sp-enter .sp-cost{font-size:10px}
+.sp-reward .gt-txt{font-size:9px;line-height:1.16;background:rgba(8,6,4,.8);border-color:rgba(227,184,90,.28)}
+.sp-reward .gt{color:#f6ebd4}
+.sp-mark{border-color:var(--hairline-strong)}
+/* clear, gold focus rings everywhere interactive */
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid rgba(247,216,138,.85);outline-offset:2px;border-radius:8px}
+/* primary action reads as Dune-gold and invites the click */
+.actions button,.actions .btn-primary{padding:7px 16px;font-size:11.5px;letter-spacing:.04em}
+.actions .btn-primary{background:linear-gradient(180deg,#f6d27e,#c08a2e);border-color:#fbe0a0;box-shadow:0 4px 16px rgba(227,184,90,.28)}
+.actions .btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#ffe095,#d39a37)}
+/* warmer, slimmer scrollbars */
+::-webkit-scrollbar-thumb{background:rgba(227,184,90,.22);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:rgba(227,184,90,.4)}
