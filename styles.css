@@ -1440,3 +1440,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .zone-modal .zm-art img{display:block;width:100%;height:auto;max-height:54vh;object-fit:contain;background:#0a0805}
 .zone-modal .zm-info{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.45;color:#c8b895}
 .zone-modal .zm-info b{color:var(--gold2)}
+
+/* ============================================================
+   HIGH COUNCIL SEATS — one seat per player, like the physical board
+   ============================================================ */
+.sp-seats{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:5px;padding:3px 7px;background:rgba(8,6,4,.78);border:1px solid rgba(227,184,90,.28);border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sp-seats .seat,.sp-seats-inline .seat{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
+.sp-seats .seat.on,.sp-seats-inline .seat.on{background:var(--pc);box-shadow:0 0 7px var(--pc)}
+.sp-seats-inline{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}

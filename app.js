@@ -426,6 +426,7 @@
         ${sp.maker ? `<div><b>Maker:</b> banked spice +${st.bonusSpice || 0}. Unoccupied makers accumulate +1 spice each round.</div>` : ''}
         ${sp.req ? `<div><b>Requirement:</b> ${sp.req === 'fremen2' ? '2 Fremen influence' : 'Once per game'}</div>` : ''}
         ${D.CONTROL[spId] ? `<div><b>Control:</b> ${esc(D.CONTROL[spId].name)}</div>` : ''}
+        ${spId === 'council' ? `<div class="zm-seats"><b>High Council seats:</b> <span class="sp-seats-inline">${S.players.map((p) => `<i class="seat${p.council ? ' on' : ''}" style="--pc:${p.color}" title="${esc(p.name)}${p.council ? ' — High Council' : ''}"></i>`).join('')}</span></div>` : ''}
       </div>
     </div>`;
     openModal(html, { closable: true, className: 'zone-modal-box' });
@@ -702,6 +703,10 @@
     const makerChip = sp.maker ? '<span class="tagchip maker">✦ Maker</span>' : '';
     const facChip = sp.faction ? `<span class="tagchip fac-inf" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>` : '';
     const stAttr = style ? ` style="${style}"` : '';
+    // High Council shows a seat for each player, like the physical board
+    const seats = sp.id === 'council'
+      ? `<span class="sp-seats" title="High Council seats">${S.players.map((p) => `<i class="seat${p.council ? ' on' : ''}" style="--pc:${p.color}" title="${esc(p.name)}${p.council ? ' — High Council' : ''}"></i>`).join('')}</span>`
+      : '';
     return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}" title="${esc(sp.text || spaceEffectText(sp))}">
       <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')">
         <span class="sp-tl">
@@ -712,7 +717,7 @@
         <span class="sp-reward" title="Reward">${spaceGainHTML(sp)}${facChip}</span>
         ${sp.combat ? '<span class="sp-combat" title="Combat space">⚔</span>' : ''}
         ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
-        ${flag}${bank}
+        ${flag}${bank}${seats}
       </span>
     </button>`;
   }
