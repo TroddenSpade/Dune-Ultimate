@@ -1200,6 +1200,7 @@ main{
 #center{padding-top:44px}
 #topbar .row-toggle{
   position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:30;
+  transition:top .28s cubic-bezier(.2,.8,.2,1),background .18s,color .18s;
   display:flex;align-items:center;justify-content:center;gap:8px;
   width:174px;height:30px;padding:0 22px 3px;
   border:0;border-radius:0;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);
@@ -1218,10 +1219,11 @@ main{
   background:linear-gradient(180deg,rgba(103,75,31,.99),rgba(37,27,13,.99));
   color:var(--sand);border:0;
 }
+#topbar .row-toggle[aria-expanded="true"]{top:calc(100% + var(--row-height,0px) - 1px)}
 #topbar .row-toggle-label{position:relative;z-index:1}
 #topbar .row-toggle svg{position:relative;z-index:1;width:13px;height:13px;flex:0 0 auto}
 #topbar #rowwrap{
-  top:calc(100% + 42px);left:50%;right:auto;bottom:auto;
+  top:100%;left:50%;right:auto;bottom:auto;
   width:max-content;max-width:100vw;height:auto;max-height:none;min-height:0;
   border:1px solid rgba(227,184,90,.32);border-radius:12px;
   transform:translate(-50%,-14px);

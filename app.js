@@ -1570,10 +1570,17 @@
 
   function initRowBanner() {
     const btn = $('#rowToggle');
+    const w = $('#rowwrap');
+    const syncTogglePosition = () => {
+      const bar = $('#topbar');
+      if (bar && w) bar.style.setProperty('--row-height', `${w.offsetHeight}px`);
+    };
+    if (w && window.ResizeObserver) new ResizeObserver(syncTogglePosition).observe(w);
+    window.addEventListener('resize', syncTogglePosition);
     if (btn) btn.onclick = () => {
       rowOpen = !rowOpen;
-      const w = $('#rowwrap');
       if (w) w.classList.toggle('open', rowOpen);
+      syncTogglePosition();
       btn.setAttribute('aria-expanded', rowOpen ? 'true' : 'false');
       btn.title = rowOpen ? 'Hide the Imperium Row' : 'Show the Imperium Row';
     };
