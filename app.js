@@ -554,6 +554,7 @@
     const gameEl = $('#game');
     if (gameEl) gameEl.dataset.variant = D.VARIANT || 'imperium';
     const rowToggle = $('#rowToggle');
+    const rowwrap = $('#rowwrap');
     $('#topbar').innerHTML = `
       <span class="logo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="10"/><path d="M12 2c3 3 4.5 6.4 4.5 10S15 19 12 22c-3-3-4.5-6.4-4.5-10S9 5 12 2z"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
@@ -580,6 +581,7 @@
         </button>
       </span>`;
     if (rowToggle) $('#topbar').appendChild(rowToggle);
+    if (rowwrap) $('#topbar').appendChild(rowwrap);
     const menuBtn = $('#menuBtn');
     if (menuBtn) menuBtn.onclick = toggleDrawer;
     const rosterBtn = $('#rosterBtn');
