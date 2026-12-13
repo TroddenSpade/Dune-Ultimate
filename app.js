@@ -33,6 +33,7 @@
   let toastTimer = null;
   let bgSel = null;
   let choamEnabled = true;  // optional CHOAM module, chosen in the setup wizard
+  let rowOpen = false;      // slide-down Imperium Row banner
 
   /* ---------------- helpers ---------------- */
   function humanPlayer() {
@@ -1563,6 +1564,17 @@
     if (tip) tip.hidden = true;
   }
 
+  function initRowBanner() {
+    const btn = $('#rowToggle');
+    if (btn) btn.onclick = () => {
+      rowOpen = !rowOpen;
+      const w = $('#rowwrap');
+      if (w) w.classList.toggle('open', rowOpen);
+      btn.setAttribute('aria-expanded', rowOpen ? 'true' : 'false');
+      btn.title = rowOpen ? 'Hide the Imperium Row' : 'Show the Imperium Row';
+    };
+  }
+
   function initZoneTips() {
     const board = $('#board');
     if (!board) return;
@@ -1641,6 +1653,7 @@
 
     initZoneTips();
     initDrawer();
+    initRowBanner();
     goStep(0);
   }
 
