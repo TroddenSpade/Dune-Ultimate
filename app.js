@@ -74,8 +74,8 @@
   }
   function spaceImage(id) {
     const s = (D.SPACES || []).find((x) => x.id === id);
-    if (s && s.img) return upAsset(s.img) + '?v=57';
-    return `assets/spaces/${id}.webp?v=57`;
+    if (s && s.img) return upAsset(s.img) + '?v=58';
+    return `assets/spaces/${id}.webp?v=58`;
   }
   function imgTag(src, alt, cls) {
     return `<img class="${cls || ''}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
@@ -553,6 +553,7 @@
     const modeLabel = D.VARIANT === 'uprising' ? 'Uprising' : D.VARIANT === 'ultimate' ? 'Ultimate' : 'Imperium';
     const gameEl = $('#game');
     if (gameEl) gameEl.dataset.variant = D.VARIANT || 'imperium';
+    const rowToggle = $('#rowToggle');
     $('#topbar').innerHTML = `
       <span class="logo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="10"/><path d="M12 2c3 3 4.5 6.4 4.5 10S15 19 12 22c-3-3-4.5-6.4-4.5-10S9 5 12 2z"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
@@ -578,6 +579,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </span>`;
+    if (rowToggle) $('#topbar').appendChild(rowToggle);
     const menuBtn = $('#menuBtn');
     if (menuBtn) menuBtn.onclick = toggleDrawer;
     const rosterBtn = $('#rosterBtn');

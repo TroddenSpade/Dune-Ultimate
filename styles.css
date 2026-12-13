@@ -1041,7 +1041,7 @@ main{
 
 /* --- narrow screens: stack the factions/leader sidebar above the board --- */
 @media(max-width:1040px){
-  #gamebody{flex-direction:column;overflow:visible;gap:12px}
+  #gamebody{flex-direction:column;overflow:visible;gap:12px;padding-top:44px}
   #sidebar{flex:0 0 auto;flex-direction:row;gap:12px;overflow:visible}
   #factioncol{flex:1 1 auto;overflow:visible}
   #leaderSlot{flex:0 0 auto;width:200px;max-width:38%}
@@ -1195,6 +1195,32 @@ main{
 .row-toggle svg{width:16px;height:16px;transition:transform .25s}
 .row-toggle:hover{background:rgba(48,37,19,.96);border-color:rgba(227,184,90,.65)}
 .row-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+/* Imperium Deck tab: centered on and attached to the command header. */
+#center{padding-top:44px}
+#topbar .row-toggle{
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:30;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:174px;height:30px;padding:0 22px 3px;
+  border:0;border-radius:0;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);
+  background:linear-gradient(180deg,rgba(74,53,23,.99),rgba(25,18,10,.99));
+  color:var(--gold2);cursor:pointer;box-shadow:none;
+  font-family:var(--font-display);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  text-shadow:0 1px 4px #000;white-space:nowrap;
+}
+#topbar .row-toggle::before{
+  content:"";position:absolute;inset:1px 1px 0;pointer-events:none;
+  clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);
+  background:linear-gradient(180deg,rgba(227,184,90,.15),transparent 48%);
+  border-bottom:1px solid rgba(227,184,90,.5);
+}
+#topbar .row-toggle:hover{
+  background:linear-gradient(180deg,rgba(103,75,31,.99),rgba(37,27,13,.99));
+  color:var(--sand);border:0;
+}
+#topbar .row-toggle-label{position:relative;z-index:1}
+#topbar .row-toggle svg{position:relative;z-index:1;width:13px;height:13px;flex:0 0 auto}
+#rowwrap{top:30px}
 
 /* ============================================================
    RESPONSIVE — keep the table usable on smaller screens
