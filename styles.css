@@ -866,7 +866,7 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 
 /* --- uprising table layout --- */
 .uprising-field{grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto auto auto auto;height:auto;align-items:start}
-.uprising-field > .uprising-top{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(190px,1fr);gap:10px;align-items:stretch}
+.uprising-field > .uprising-top{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,2.93fr) minmax(0,1fr);gap:10px;align-items:stretch}
 .uprising-field > .uprising-top.single{grid-template-columns:minmax(0,1fr)}
 .uprising-top.single .zone-landsraad .space{flex-basis:calc(20% - 7px);max-width:calc(20% - 7px)}
 .uprising-field > .uprising-conflict{grid-column:1;grid-row:2}
@@ -878,7 +878,29 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .uprising-top .zone-landsraad .space{flex:1 1 calc(33.333% - 6px);max-width:calc(33.333% - 6px)}
 .uprising-top .zone-choam > .spaces{flex:1 1 auto;display:grid;gap:8px;padding:9px;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch}
 .uprising-top .zone-choam .space{display:flex;flex-direction:column;height:100%}
-.uprising-top .zone-choam .sp-art{flex:1 1 auto;aspect-ratio:auto;min-height:96px;background-size:cover}
+.uprising-top .zone-choam .sp-art{flex:1 1 auto;aspect-ratio:auto;min-height:0;background-size:cover}
+/* High Council extends across the end of the row; its seat bench lives in the right wing. */
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"]{flex:0 0 calc(66.666% - 4px);max-width:calc(66.666% - 4px)}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-art{aspect-ratio:auto;height:100%;min-height:0;background-size:cover;background-position:center}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-reward{right:calc(38% + 12px);max-width:36%}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-seats{
+  left:auto;right:0;top:0;bottom:0;transform:none;
+  width:38%;min-width:140px;max-width:210px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  padding:11px 10px;border:0;border-left:1px solid rgba(227,184,90,.34);border-radius:0;
+  background:linear-gradient(270deg,rgba(8,6,4,.95),rgba(8,6,4,.68) 70%,rgba(8,6,4,.08));
+  box-shadow:inset 14px 0 26px rgba(0,0,0,.55);
+}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-seats::before{display:none}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-seats::after{
+  content:"Council seats";font-family:var(--font-display);font-size:7.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold);opacity:.85;
+}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-seats-ico{width:20px;height:20px;color:var(--gold2);opacity:1}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-seats-ico svg{width:20px;height:20px}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-seat-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:170px}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .seat{width:30px;height:30px}
+.uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .seat svg{width:17px;height:17px}
 .uprising-mid .zone-spice .spaces{display:grid;gap:8px;padding:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .uprising-lower .zone .spaces{display:grid;gap:8px;padding:9px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .uprising-conflict .conflict-card{grid-template-columns:110px minmax(0,1fr)}
@@ -921,6 +943,9 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
   .uprising-top.single .zone-landsraad .space{flex-basis:calc(50% - 4px);max-width:calc(50% - 4px)}
   .uprising-top .zone-choam > .spaces{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
   .uprising-top .zone-choam .sp-art{aspect-ratio:3/2;flex:0 0 auto;min-height:0}
+  .uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"]{flex-basis:100%;max-width:100%}
+  .uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-art{height:150px}
+  .uprising-top:not(.single) .zone-landsraad .space[data-space="high-council"] .sp-seats{min-width:122px}
   .uprising-mid .zone-spice .spaces{grid-template-columns:repeat(2,minmax(0,1fr))}
   .uprising-lower .zone .spaces{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hand-top{flex-wrap:nowrap;gap:8px}

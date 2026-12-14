@@ -74,8 +74,8 @@
   }
   function spaceImage(id) {
     const s = (D.SPACES || []).find((x) => x.id === id);
-    if (s && s.img) return upAsset(s.img) + '?v=58';
-    return `assets/spaces/${id}.webp?v=58`;
+    if (s && s.img) return upAsset(s.img) + '?v=59';
+    return `assets/spaces/${id}.webp?v=59`;
   }
   function imgTag(src, alt, cls) {
     return `<img class="${cls || ''}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
@@ -915,7 +915,9 @@
     const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
     const zone = (area, title, sub) => {
       if (area === 'choam' && !choamEnabled) return '';
-      const sp = D.SPACES.filter((s) => s.area === area);
+      let sp = D.SPACES.filter((s) => s.area === area);
+      // High Council closes the council row so its seat bench can extend to the right.
+      if (area === 'landsraad') sp = sp.filter((s) => s.id !== 'high-council').concat(sp.filter((s) => s.id === 'high-council'));
       if (!sp.length) return '';
       return `<section class="zone zone-${area}"><div class="zone-head"><h3>${title}</h3>${sub ? `<span class="zh-sub">${sub}</span>` : ''}</div><div class="spaces">${sp.map((s) => spaceHTML(s, ctx)).join('')}</div></section>`;
     };
