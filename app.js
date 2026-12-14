@@ -709,8 +709,12 @@
     const facChip = sp.faction ? `<span class="tagchip fac-inf" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>` : '';
     const stAttr = style ? ` style="${style}"` : '';
     // High Council shows a seat for each player, like the physical board
-    const seats = sp.id === 'council'
-      ? `<span class="sp-seats" title="High Council seats">${S.players.map((p) => `<i class="seat${p.council ? ' on' : ''}" style="--pc:${p.color}" title="${esc(p.name)}${p.council ? ' — High Council' : ''}"></i>`).join('')}</span>`
+    const chairSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6v10H9z"/><path d="M6.5 13.5h11V18h-11z"/><path d="M7.5 18v3M16.5 18v3"/><path d="M10.5 7h3"/></svg>';
+    const seats = (sp.id === 'council' || sp.id === 'high-council')
+      ? `<span class="sp-seats" title="High Council seats">
+          <span class="sp-seats-ico" aria-hidden="true">${chairSVG}</span>
+          <span class="sp-seat-row">${S.players.map((p) => `<i class="seat${p.council ? ' on' : ''}" style="--pc:${p.color}" title="${esc(p.name)}${p.council ? ' — High Council' : ''}">${chairSVG}</i>`).join('')}</span>
+        </span>`
       : '';
     return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}" title="${esc(sp.text || spaceEffectText(sp))}">
       <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')">
@@ -919,10 +923,12 @@
     $('#board').innerHTML = `
       <div class="board">
         <div class="field uprising-field">
-          ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
+          <div class="uprising-top${choamEnabled ? '' : ' single'}">
+            ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
+            ${zone('choam', 'CHOAM', 'Shipping & contracts')}
+          </div>
           <div class="uprising-conflict">${conflictHTML(S)}</div>
           <div class="uprising-mid">
-            ${zone('choam', 'CHOAM', 'Shipping & contracts')}
             ${zone('spice', 'Deep Desert', 'Harvest & worms')}
           </div>
           <div class="uprising-lower">
