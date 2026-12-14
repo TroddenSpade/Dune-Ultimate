@@ -1041,7 +1041,7 @@ main{
 
 /* --- narrow screens: stack the factions/leader sidebar above the board --- */
 @media(max-width:1040px){
-  #gamebody{flex-direction:column;overflow:visible;gap:12px;padding-top:44px}
+  #gamebody{flex-direction:column;overflow:visible;gap:12px}
   #sidebar{flex:0 0 auto;flex-direction:row;gap:12px;overflow:visible}
   #factioncol{flex:1 1 auto;overflow:visible}
   #leaderSlot{flex:0 0 auto;width:200px;max-width:38%}
@@ -1197,7 +1197,6 @@ main{
 .row-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 
 /* Imperium Deck tab: centered on and attached to the command header. */
-#center{padding-top:44px}
 #topbar .row-toggle{
   position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:30;
   transition:top .28s cubic-bezier(.2,.8,.2,1),background .18s,color .18s;
