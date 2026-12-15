@@ -687,7 +687,8 @@
   /* ---------- board components ---------- */
   function spaceHTML(sp, ctx, style) {
     const S = ctx.S, h = ctx.h, yourTurn = ctx.yourTurn, selDef = ctx.selDef;
-    const st = S.spaces[sp.id];
+    // Spaces from a switched-off optional module have no runtime state — render them as ghosts.
+    const st = S.spaces[sp.id] || { agents: [] };
     const valid = yourTurn && selDef && window.Game.canPlace(h, selDef, sp.id);
     const cls = ['space', 't-' + sp.area];
     if (valid) cls.push('valid');
@@ -816,7 +817,8 @@
     const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
 
     const council = D.SPACES.filter((s) => s.area === 'landsraad');
-    const choam = choamEnabled ? D.SPACES.filter((s) => s.area === 'choam') : [];
+    const choamSpaces = D.SPACES.filter((s) => s.area === 'choam');
+    const choam = choamEnabled ? choamSpaces : [];
     const city = D.SPACES.filter((s) => s.area === 'city' || s.area === 'desert');
     const byId = (id) => D.SPACES.find((s) => s.id === id);
 
@@ -850,7 +852,9 @@
     }
 
     const councilHTML = council.map((s) => spaceHTML(s, ctx)).join('');
-    const choamHTML = choam.map((s) => spaceHTML(s, ctx)).join('');
+    const ghostCtx = { ...ctx, yourTurn: false, selDef: null };
+    const choamHTML = (choam.length ? choam : choamSpaces)
+      .map((s) => spaceHTML(s, choam.length ? ctx : ghostCtx)).join('');
 
     const worm = `<svg class="worm" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 40c14-18 30-24 46-14s22 26 40 18 22-22 30-24"/><path d="M4 50c16-14 28-18 42-10s24 20 40 14 24-16 32-18" opacity=".5"/></svg>`;
 
@@ -869,15 +873,16 @@
     $('#board').innerHTML = `
       <div class="board">
         <div class="field">
-          <div class="field-top${choam.length ? '' : ' single'}">
+          <div class="field-top">
             <section class="zone zone-council">
               <div class="zone-head"><h3>Landsraad Council</h3><span class="zh-sub zh-accent">Influence &amp; offices</span></div>
               <div class="spaces">${councilHTML}</div>
             </section>
-            ${choam.length ? `<section class="zone zone-choam">
-              <div class="zone-head"><h3>CHOAM</h3></div>
+            <section class="zone zone-choam${choam.length ? '' : ' is-off'}"${choam.length ? '' : ' aria-disabled="true"'}>
+              <div class="zone-head"><h3>CHOAM</h3>${choam.length ? '' : '<span class="zh-sub off">Module disabled</span>'}</div>
               <div class="spaces">${choamHTML}</div>
-            </section>` : ''}
+              ${choam.length ? '' : '<span class="zone-off-note">Disabled</span>'}
+            </section>
           </div>
           <section class="zone zone-map">
             <div class="zone-head"><h3>Arrakis</h3><span class="zh-sub">Send Agents · Harvest spice</span></div>
@@ -891,6 +896,7 @@
       </div>`;
 
     $('#board').querySelectorAll('.space').forEach((el) => {
+      if (el.closest('.is-off')) return;
       el.onclick = () => onSpaceClick(el.dataset.space);
     });
     const cc = $('#board').querySelector('.cc-art');
@@ -912,20 +918,21 @@
     const yourTurn = isYourTurn();
     const selDef = (selectedUid && h) ? (() => { const c = h.hand.find((x) => x.uid === selectedUid); return c ? cardDef(c) : null; })() : null;
     const ctx = { S, h, yourTurn, selDef };
+    const ghostCtx = { ...ctx, yourTurn: false, selDef: null };
     const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
     const zone = (area, title, sub) => {
-      if (area === 'choam' && !choamEnabled) return '';
+      const off = area === 'choam' && !choamEnabled;
       let sp = D.SPACES.filter((s) => s.area === area);
       // High Council closes the council row so its seat bench can extend to the right.
       if (area === 'landsraad') sp = sp.filter((s) => s.id !== 'high-council').concat(sp.filter((s) => s.id === 'high-council'));
       if (!sp.length) return '';
-      return `<section class="zone zone-${area}"><div class="zone-head"><h3>${title}</h3>${sub ? `<span class="zh-sub">${sub}</span>` : ''}</div><div class="spaces">${sp.map((s) => spaceHTML(s, ctx)).join('')}</div></section>`;
+      return `<section class="zone zone-${area}${off ? ' is-off' : ''}"${off ? ' aria-disabled="true"' : ''}><div class="zone-head"><h3>${title}</h3><span class="zh-sub${off ? ' off' : ''}">${off ? 'Module disabled' : (sub || '')}</span></div><div class="spaces">${sp.map((s) => spaceHTML(s, off ? ghostCtx : ctx)).join('')}</div>${off ? '<span class="zone-off-note">Disabled</span>' : ''}</section>`;
     };
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     $('#board').innerHTML = `
       <div class="board">
         <div class="field uprising-field">
-          <div class="uprising-top${choamEnabled ? '' : ' single'}">
+          <div class="uprising-top">
             ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
             ${zone('choam', 'CHOAM', 'Shipping & contracts')}
           </div>
@@ -943,7 +950,7 @@
           </div>
         </div>
       </div>`;
-    $('#board').querySelectorAll('.space').forEach((el) => { el.onclick = () => onSpaceClick(el.dataset.space); });
+    $('#board').querySelectorAll('.space').forEach((el) => { if (!el.closest('.is-off')) el.onclick = () => onSpaceClick(el.dataset.space); });
     const cc = $('#board').querySelector('.cc-art');
     if (cc) cc.onclick = () => { if (S.conflict) openCardModal({ type: 'conflict', data: S.conflict }); };
   }

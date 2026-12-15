@@ -378,14 +378,14 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .zone-head .zh-sub{margin-left:auto;font-size:9.5px;color:var(--dim)}
 .zone-council{grid-column:1/-1;grid-row:1}
 .zone-council .zh-accent{color:var(--landsraad)}
-.zone-council .spaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:9px}
+.zone-council .spaces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:9px}
+/* The Council tile spans two zone-widths: one for its art, one for the seat bench. */
+.zone-council .space[data-space="council"]{grid-column:span 2}
 .field-side{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:11px;justify-content:space-between}
-.field-top{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:11px;align-items:stretch}
+.field-top{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:11px;align-items:stretch}
 .field-top.single{grid-template-columns:minmax(0,1fr)}
 .field-top>.zone-council,.field-top>.zone-choam{grid-column:auto;grid-row:auto}
-.field-top .zone-choam .spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;align-content:start}
-.field-top .zone-choam .space{max-width:230px}
-.field-top .zone-choam .sp-art{max-height:118px}
+.field-top .zone-choam .spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 5px;align-content:start}
 
 /* map */
 .zone-map{grid-column:1;grid-row:2;position:relative;background:
@@ -435,6 +435,18 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .zone-choam .spaces{display:flex;flex-direction:column;gap:6px;padding:8px}
 .zone-choam .space{display:flex;flex-direction:column;align-items:stretch}
 .zone-choam .sp-art{width:100%;height:auto;min-height:0;aspect-ratio:3/2;flex:0 0 auto;align-self:stretch;margin:0;border-radius:0;background-size:100% 100%}
+/* Optional CHOAM module switched off: keep the footprint, dim the spaces, say why. */
+.zone-choam.is-off{position:relative;border-style:dashed;border-color:rgba(227,184,90,.24);background:linear-gradient(180deg,rgba(24,19,11,.7),rgba(11,9,5,.85))}
+.zone-choam.is-off .zone-head{background:linear-gradient(90deg,rgba(227,184,90,.07),transparent)}
+.zone-choam.is-off .zone-head h3{color:#9c8d73}
+.zone-choam.is-off .zh-sub.off{color:#c08052;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase}
+.zone-choam.is-off .spaces{opacity:.5;filter:grayscale(1) brightness(.72)}
+.zone-choam.is-off .space{pointer-events:none;cursor:default}
+.zone-off-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:calc(100% - 10px);padding:4px 11px;border-radius:999px;border:1px dashed rgba(227,184,90,.55);background:rgba(8,6,4,.88);font-family:var(--font-display);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+@media(max-width:1199px){
+  .zone-choam.is-off .zh-sub.off{display:none}
+  .zone-off-note{font-size:8px;letter-spacing:.1em;padding:3px 8px}
+}
 .exchange{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;font-size:9px;color:var(--muted);margin-top:2px}
 .exchange b{color:var(--solari)}
 .zone-vp .track{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(7,15px);gap:2px;padding:8px}
@@ -1575,3 +1587,75 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .sp-council .sp-seat-row{gap:1px}
 .sp-council .sp-seats .seat{width:12px;height:12px}
 .sp-council .sp-seats .seat svg{width:7px;height:7px}
+
+/* Base-game High Council mirrors Uprising: the last tile spans two zone-widths —
+   one for its art, one for the seat bench in the right wing. */
+@media(min-width:721px){
+  .zone-council .space[data-space="council"] .sp-art{aspect-ratio:auto;height:100%;min-height:0;background-size:cover;background-position:center}
+  .zone-council .space[data-space="council"] .sp-reward{right:calc(50% + 10px);max-width:42%}
+  .zone-council .space[data-space="council"] .sp-seats{
+    left:auto;right:0;top:0;bottom:0;transform:none;
+    width:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:5px 4px;border:0;border-left:1px solid rgba(227,184,90,.34);border-radius:0;
+    background:linear-gradient(270deg,rgba(8,6,4,.95),rgba(8,6,4,.7) 72%,rgba(8,6,4,.1));
+    box-shadow:inset 10px 0 18px rgba(0,0,0,.55);
+  }
+  .zone-council .space[data-space="council"] .sp-seats::before{display:none}
+  .zone-council .space[data-space="council"] .sp-seats::after{
+    content:"Council seats";font-family:var(--font-display);font-size:6px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--gold);opacity:.85;
+  }
+  .zone-council .space[data-space="council"] .sp-seats-ico{display:none}
+  .zone-council .space[data-space="council"] .sp-seat-row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+  .zone-council .space[data-space="council"] .seat{width:13px;height:13px}
+  .zone-council .space[data-space="council"] .seat svg{width:8px;height:8px}
+}
+/* Very narrow councils: four 11px chairs must still fit the wing on one line. */
+@media(min-width:721px) and (max-width:899px){
+  .zone-council .space[data-space="council"] .sp-seats{gap:3px;padding:4px 3px}
+  .zone-council .space[data-space="council"] .sp-seats::after{display:none}
+  .zone-council .space[data-space="council"] .sp-seat-row{gap:1px;flex-wrap:nowrap}
+  .zone-council .space[data-space="council"] .seat{width:11px;height:11px}
+  .zone-council .space[data-space="council"] .seat svg{width:7px;height:7px}
+}
+@media(min-width:1400px){
+  .zone-council .space[data-space="council"] .sp-seats{gap:5px;padding:6px 5px}
+  .zone-council .space[data-space="council"] .sp-seats::after{font-size:7px;letter-spacing:.14em}
+  .zone-council .space[data-space="council"] .sp-seats-ico{display:inline-flex;width:15px;height:15px;color:var(--gold2);opacity:1}
+  .zone-council .space[data-space="council"] .sp-seats-ico svg{width:15px;height:15px}
+  .zone-council .space[data-space="council"] .sp-seat-row{gap:5px}
+  .zone-council .space[data-space="council"] .seat{width:19px;height:19px}
+  .zone-council .space[data-space="council"] .seat svg{width:11px;height:11px}
+}
+@media(max-width:720px){
+  /* The base-game field collapses to one column here — let every zone take the full width. */
+  .field-top{grid-template-columns:minmax(0,1fr)}
+  .zone-map,.zone-vp{grid-column:1;grid-row:auto}
+  .field-top .zone-choam .spaces{padding:8px 9px}
+  /* Full-width victory track: back to the two-column ladder instead of one squeezed column. */
+  .zone-vp .track{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(7,minmax(0,1fr));gap:3px;padding:8px}
+  .zone-vp .vp-row{height:auto}
+  .zone-council .space[data-space="council"]{grid-column:1 / -1}
+  /* Half-width art at 3:2 → the whole tile is 3:1, so the art half matches the 2-col tiles above. */
+  .zone-council .space[data-space="council"] .sp-art{aspect-ratio:3/1;height:auto;min-height:0;background-size:cover;background-position:center}
+  .zone-council .space[data-space="council"] .sp-reward{right:calc(34% + 10px);max-width:32%}
+  .zone-council .space[data-space="council"] .sp-seats{
+    left:auto;right:0;top:0;bottom:0;transform:none;
+    width:34%;min-width:116px;max-width:170px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:6px 4px;border:0;border-left:1px solid rgba(227,184,90,.34);border-radius:0;
+    background:linear-gradient(270deg,rgba(8,6,4,.95),rgba(8,6,4,.66) 72%,rgba(8,6,4,.08));
+    box-shadow:inset 12px 0 22px rgba(0,0,0,.55);
+  }
+  .zone-council .space[data-space="council"] .sp-seats::before{display:none}
+  .zone-council .space[data-space="council"] .sp-seats::after{
+    content:"Council seats";font-family:var(--font-display);font-size:7.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--gold);opacity:.85;
+  }
+  .zone-council .space[data-space="council"] .sp-seats-ico{display:inline-flex;width:20px;height:20px;color:var(--gold2);opacity:1}
+  .zone-council .space[data-space="council"] .sp-seats-ico svg{width:20px;height:20px}
+  .zone-council .space[data-space="council"] .sp-seat-row{display:flex;justify-content:center;gap:5px}
+  .zone-council .space[data-space="council"] .seat{width:21px;height:21px}
+  .zone-council .space[data-space="council"] .seat svg{width:12px;height:12px}
+}
