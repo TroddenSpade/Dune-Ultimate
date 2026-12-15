@@ -819,8 +819,10 @@
     const council = D.SPACES.filter((s) => s.area === 'landsraad');
     const choamSpaces = D.SPACES.filter((s) => s.area === 'choam');
     const choam = choamEnabled ? choamSpaces : [];
-    const city = D.SPACES.filter((s) => s.area === 'city' || s.area === 'desert');
-    const byId = (id) => D.SPACES.find((s) => s.id === id);
+    // Keep the printed-board reading order for the two location bands.
+    const pick = (ids) => ids.map((id) => D.SPACES.find((s) => s.id === id)).filter(Boolean);
+    const city = pick(['carthag', 'arrakeen', 'sietch', 'research']);
+    const desert = pick(['hagga', 'imperial-basin', 'great-flat']);
 
     // --- Ultimate: the classic spaces become a compact "Court" beside the hex map.
     if (D.VARIANT === 'ultimate') {
@@ -838,11 +840,12 @@
               <div class="spaces sp-choam">${choam.map((s) => spaceHTML(s, ctx)).join('')}</div>
             </section>` : '';
       const topRow = choam.length ? `<div class="ct-row">${councilSec}${choamSec}</div>` : councilSec;
+      const mapSpaces = city.concat(desert);
       $('#board').innerHTML = `
         <div class="ct-main">${topRow}
           <section class="ct-sec">
             <div class="ct-head">Arrakis<span>Send agents · harvest spice</span></div>
-            <div class="spaces sp-map">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+            <div class="spaces sp-map">${mapSpaces.map((s) => spaceHTML(s, ctx)).join('')}</div>
           </section>
         </div>`;
       $('#board').querySelectorAll('.space').forEach((el) => {
@@ -858,16 +861,17 @@
 
     const worm = `<svg class="worm" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 40c14-18 30-24 46-14s22 26 40 18 22-22 30-24"/><path d="M4 50c16-14 28-18 42-10s24 20 40 14 24-16 32-18" opacity=".5"/></svg>`;
 
+    // Cities (blue) sit in their own row above the desert (yellow) row; every location
+    // tile is one council/CHOAM zone-width so the two bands read as a tidy board map.
     const mapHTML = `
-      <div class="conflict-slot" style="grid-column:1 / span 2;grid-row:1">${conflictHTML(S)}</div>
-      <div class="terrain" style="grid-column:3 / span 2;grid-row:1">${worm}<span class="dim" style="position:absolute;left:8px;bottom:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase">Deep Desert</span></div>
-      <div style="grid-column:1;grid-row:2">${spaceHTML(byId('carthag'), ctx)}</div>
-      <div style="grid-column:2;grid-row:2">${spaceHTML(byId('arrakeen'), ctx)}</div>
-      <div style="grid-column:3;grid-row:2">${spaceHTML(byId('sietch'), ctx)}</div>
-      <div style="grid-column:4;grid-row:2">${spaceHTML(byId('research'), ctx)}</div>
-      <div style="grid-column:1;grid-row:3">${spaceHTML(byId('hagga'), ctx)}</div>
-      <div style="grid-column:2;grid-row:3">${spaceHTML(byId('imperial-basin'), ctx)}</div>
-      <div style="grid-column:3 / span 2;grid-row:3">${spaceHTML(byId('great-flat'), ctx)}</div>`;
+      <div class="map-head">
+        <div class="conflict-slot">${conflictHTML(S)}</div>
+        <div class="terrain">${worm}<span class="dim" style="position:absolute;left:8px;bottom:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase">Deep Desert</span></div>
+      </div>
+      <div class="map-bands">
+        <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+        <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
+      </div>`;
 
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     $('#board').innerHTML = `
