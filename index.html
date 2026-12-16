@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e3b85a%22/><circle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%230b0a08%22/></svg>"/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cinzel.woff2" crossorigin/>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope.woff2" crossorigin/>
-<link rel="stylesheet" href="styles.css?v=131"/>
+<link rel="stylesheet" href="styles.css?v=139"/>
 </head>
 <body>
 <div id="app">
@@ -120,26 +120,31 @@
   <section id="game" hidden>
     <header id="topbar"></header>
     <div id="gamebody">
-      <aside id="sidebar">
-        <div id="factioncol"></div>
-        <div id="leaderSlot"></div>
-      </aside>
-      <div id="stage">
-        <main>
-          <section id="center">
-            <div id="board"></div>
-            <div id="bgpanel" class="panel" hidden></div>
-            <button type="button" id="rowToggle" class="row-toggle" aria-expanded="false" aria-controls="rowwrap" title="Show the Imperium Row">
-              <span class="row-toggle-label">Imperium Deck</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <section id="rowwrap" class="panel">
-              <header class="panel-head"><h2>Imperium Row</h2><span class="phead-sub">Acquire with Persuasion</span></header>
-              <div id="row"></div>
+      <div id="tablemid">
+        <aside id="sidebar">
+          <div id="factioncol"></div>
+        </aside>
+        <div id="stage">
+          <main>
+            <section id="center">
+              <div id="board"></div>
+              <div id="bgpanel" class="panel" hidden></div>
+              <button type="button" id="rowToggle" class="row-toggle" aria-expanded="false" aria-controls="rowwrap" title="Show the Imperium Row">
+                <span class="row-toggle-label">Imperium Deck</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <section id="rowwrap" class="panel">
+                <header class="panel-head"><h2>Imperium Row</h2><span class="phead-sub">Acquire with Persuasion</span></header>
+                <div id="row"></div>
+              </section>
             </section>
-          </section>
-        </main>
-        <footer id="handbar"></footer>
+          </main>
+        </div>
+        <aside id="victorycol" aria-label="Victory and round status"></aside>
+      </div>
+      <div id="gamefoot">
+        <div id="leaderSlot"></div>
+        <div id="handbar"></div>
       </div>
     </div>
 
@@ -189,6 +194,6 @@
 <script src="data-ultimate.js?v=48"></script>
 <script src="engine.js?v=91"></script>
 <script src="engine-ultimate.js?v=48"></script>
-<script src="app.js?v=107"></script>
+<script src="app.js?v=108"></script>
 </body>
 </html>

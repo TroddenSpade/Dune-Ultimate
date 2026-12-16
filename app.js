@@ -841,6 +841,8 @@
             </section>` : '';
       const topRow = choam.length ? `<div class="ct-row">${councilSec}${choamSec}</div>` : councilSec;
       const mapSpaces = city.concat(desert);
+      $('#victorycol').innerHTML = '';
+      $('#tablemid').classList.remove('has-side');
       $('#board').innerHTML = `
         <div class="ct-main">${topRow}
           <section class="ct-sec">
@@ -874,6 +876,12 @@
       </div>`;
 
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
+    const sideHTML = `<section class="zone zone-vp">
+      <div class="zone-head vp-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div>
+      <div class="track">${vpTrack(S)}</div>
+    </section>`;
+    $('#victorycol').innerHTML = sideHTML;
+    $('#tablemid').classList.add('has-side');
     $('#board').innerHTML = `
       <div class="board">
         <div class="field">
@@ -891,10 +899,6 @@
           <section class="zone zone-map">
             <div class="zone-head"><h3>Arrakis</h3><span class="zh-sub">Send Agents · Harvest spice</span></div>
             <div class="map-inner"><div class="map-grid">${mapHTML}</div></div>
-          </section>
-          <section class="zone zone-vp">
-            <div class="zone-head vp-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div>
-            <div class="track">${vpTrack(S)}</div>
           </section>
         </div>
       </div>`;
@@ -933,6 +937,11 @@
       return `<section class="zone zone-${area}${off ? ' is-off' : ''}"${off ? ' aria-disabled="true"' : ''}><div class="zone-head"><h3>${title}</h3><span class="zh-sub${off ? ' off' : ''}">${off ? 'Module disabled' : (sub || '')}</span></div><div class="spaces">${sp.map((s) => spaceHTML(s, off ? ghostCtx : ctx)).join('')}</div>${off ? '<span class="zone-off-note">Disabled</span>' : ''}</section>`;
     };
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
+    $('#victorycol').innerHTML = `
+      <section class="zone zone-vp"><div class="zone-head vp-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div><div class="track">${vpTrack(S)}</div></section>
+      <section class="zone zone-phase"><div class="zone-head"><h3>Round</h3></div><div class="phase-list">${phaseList(S)}</div></section>
+      <section class="zone zone-spies"><div class="zone-head"><h3>Spies</h3></div>${spyBoxHTML(S)}</section>`;
+    $('#tablemid').classList.add('has-side');
     $('#board').innerHTML = `
       <div class="board">
         <div class="field uprising-field">
@@ -946,11 +955,6 @@
           </div>
           <div class="uprising-lower">
             ${zone('city', 'Cities of Arrakis', 'Combat & control')}
-          </div>
-          <div class="field-side">
-            <section class="zone zone-vp"><div class="zone-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div><div class="track">${vpTrack(S)}</div></section>
-            <section class="zone zone-phase"><div class="zone-head"><h3>Round</h3></div><div class="phase-list">${phaseList(S)}</div></section>
-            <section class="zone zone-spies"><div class="zone-head"><h3>Spies</h3></div>${spyBoxHTML(S)}</section>
           </div>
         </div>
       </div>`;
