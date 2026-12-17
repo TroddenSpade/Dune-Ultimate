@@ -834,8 +834,8 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .hcard .ic{position:absolute;top:5px;left:5px;right:5px;z-index:2;gap:2px;flex-wrap:wrap}
 .hcard .ic .dim{display:none}
 .hcard.noplay{opacity:.5;filter:saturate(.7)}
-.actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:7px;margin:0;min-width:0}
-.actions button{padding:5px 11px;font-size:11px;border-color:rgba(227,184,90,.16);background:rgba(12,10,6,.6);white-space:nowrap}
+.actions{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:7px;margin:0;min-width:0;width:100%}
+.actions button{width:100%;padding:5px 11px;font-size:11px;border-color:rgba(227,184,90,.16);background:rgba(12,10,6,.6);white-space:nowrap;text-align:center}
 .actions button:hover:not(:disabled){border-color:rgba(227,184,90,.5);box-shadow:0 0 14px rgba(227,184,90,.1)}
 .actions .btn-primary{padding:6px 15px;background:linear-gradient(180deg,#f0c96a,#b5812f);border-color:#f7d98f;box-shadow:0 4px 14px rgba(227,184,90,.22);color:#1c1406}
 .actions-box{flex:0 0 auto;align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding:8px 10px;border:1px solid rgba(227,184,90,.18);border-radius:12px;background:linear-gradient(180deg,rgba(28,22,12,.82),rgba(11,9,5,.92));box-shadow:0 6px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.03)}
