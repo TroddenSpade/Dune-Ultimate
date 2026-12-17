@@ -1812,11 +1812,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    growing as an absolute overlay without moving the board
    ============================================================ */
 @media(min-width:1181px){
-  #gamebody{--hand-min:105px;--hand-tall:216px;--leader-h:calc(var(--left-w) * 1019 / 1460)}
+  #gamebody{--hand-min:105px;--hand-tall:216px;--foot-gap:10px;--leader-h:calc(var(--left-w) * 1019 / 1460)}
   /* The leader card is taller than the hand strip, so let it overflow upward
      instead of padding the foot row. Board grows down to meet the hand. */
-  #gamefoot{align-items:end;height:var(--hand-min);padding-bottom:0;grid-template-rows:var(--hand-min)}
-  #sidebar{align-self:start;height:calc(100% - (var(--leader-h) - var(--hand-min)))}
+  #gamefoot{align-items:end;height:var(--hand-min);margin-top:var(--foot-gap);padding-bottom:0;grid-template-rows:var(--hand-min)}
+  #sidebar{align-self:start;height:calc(100% - (var(--leader-h) - var(--hand-min) - var(--foot-gap)))}
 
   #handbar:not(.hand-collapsed){
     position:relative;
