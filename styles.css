@@ -1806,3 +1806,58 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .board .zone-head h3{font-size:9.5px;letter-spacing:.15em}
 .board .zone-head h3::before{font-size:6px}
 .board .zone-head .zh-sub{font-size:8px;letter-spacing:.04em}
+
+/* ============================================================
+   HAND DOCK — always-minimized strip that lifts on hover,
+   growing as an absolute overlay without moving the board
+   ============================================================ */
+@media(min-width:1181px){
+  #gamefoot{--hand-min:130px;--hand-tall:216px;align-items:start}
+
+  #handbar:not(.hand-collapsed){
+    position:relative;
+    height:var(--hand-min);min-height:0;max-height:none;
+    padding:0;background:transparent;border-top:0;box-shadow:none;
+    overflow:visible;display:flex;flex-direction:row;align-items:flex-end;gap:0;
+  }
+
+  #handbar .hand-panel{
+    position:absolute;left:12px;right:238px;bottom:0;z-index:30;
+    height:var(--hand-min);
+    display:flex;flex-direction:column;justify-content:flex-end;gap:6px;
+    padding:8px 14px 10px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(30,23,12,.98),rgba(9,7,4,.995));
+    border:1px solid rgba(227,184,90,.28);border-bottom:0;border-radius:14px 14px 0 0;
+    box-shadow:0 -20px 46px rgba(0,0,0,.55),inset 0 1px 0 rgba(247,216,138,.12);
+    transition:height .38s cubic-bezier(.2,.85,.2,1),box-shadow .3s,border-color .3s;
+    will-change:height;
+  }
+  #handbar .hand-panel::after{
+    content:"";position:absolute;left:14px;right:14px;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(247,216,138,.6),transparent);
+    opacity:.5;transition:opacity .3s;pointer-events:none;
+  }
+  #handbar:hover .hand-panel,
+  #handbar:focus-within .hand-panel{
+    height:var(--hand-tall);
+    border-color:rgba(227,184,90,.55);
+    box-shadow:0 -28px 64px rgba(0,0,0,.72),0 0 34px rgba(227,184,90,.14),inset 0 1px 0 rgba(247,216,138,.22);
+  }
+  #handbar:hover .hand-panel::after{opacity:1}
+
+  #handbar .hand-top{min-height:0}
+  #handbar .hrow{
+    flex:0 0 auto;min-height:0;align-items:flex-end;
+    overflow-x:auto;overflow-y:hidden;max-width:100%;
+    padding:2px 2px 6px;
+  }
+  /* minimized cards are small; they grow to full size on hover */
+  #handbar .hcard{width:64px;transition:width .38s cubic-bezier(.2,.85,.2,1),transform .2s,box-shadow .2s}
+  #handbar:hover .hcard{width:126px}
+  #handbar .hcard:hover{transform:translateY(-6px)}
+
+  #handbar .actions-box{width:214px;align-self:flex-end;margin-left:auto;z-index:31}
+}
+@media(max-width:1180px){
+  #handbar{min-height:0;max-height:none}
+}

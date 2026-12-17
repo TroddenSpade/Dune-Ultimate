@@ -1160,20 +1160,15 @@
     else if (selectedUid) hint = 'Now click a highlighted board space to send your Agent, or click the card again to deselect.';
     else hint = "Select a card in your hand, then choose a space on the board. Playing the Signet Ring card activates your Leader's Signet ability.";
 
-    const bar = $('#handbar');
-    if (bar) bar.classList.toggle('hand-collapsed', handCollapsed);
     const leaderSlot = $('#leaderSlot');
     if (leaderSlot) leaderSlot.innerHTML = `
       <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Leader')}" aria-label="Open your leader details">
         ${h.leader ? `<img class="dt-art" src="${leaderImage(h.leader.id)}" alt="${esc(h.leader.name)}">` : '<span class="dt-glyph">◈</span>'}
       </button>`;
     $('#handbar').innerHTML = `
-      <div class="hand-panel${handCollapsed ? ' collapsed' : ''}" id="handPanel">
+      <div class="hand-panel" id="handPanel">
         <div class="hand-top">
           <span class="hand-label">Your Hand <b>${h.hand.length}</b></span>
-          <button type="button" class="hand-toggle" id="handToggle" aria-expanded="${handCollapsed ? 'false' : 'true'}" aria-controls="handCards" title="${handCollapsed ? 'Show cards' : 'Hide cards'}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
           <span class="hint">${esc(promptText || hint)}</span>
         </div>
         <div class="hrow" id="handCards">${cards}</div>
@@ -1219,15 +1214,6 @@
       if (!h.leader) return;
       inspect = { type: 'leader', id: h.leader.id };
       openDossier(S);
-    };
-    const ht = $('#handToggle');
-    if (ht) ht.onclick = () => {
-      handCollapsed = !handCollapsed;
-      const panel = $('#handPanel');
-      if (panel) panel.classList.toggle('collapsed', handCollapsed);
-      if (bar) bar.classList.toggle('hand-collapsed', handCollapsed);
-      ht.setAttribute('aria-expanded', handCollapsed ? 'false' : 'true');
-      ht.title = handCollapsed ? 'Show cards' : 'Hide cards';
     };
     const a = (name) => $('#handbar').querySelector(`[data-act="${name}"]`);
     if (a('reveal')) a('reveal').onclick = onReveal;
