@@ -1786,9 +1786,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(min-width:1181px){
   #handbar{
     min-height:0;max-height:none;
+  }
+  /* at max (expanded) match the leader card height; when minimized fall back to auto */
+  #handbar:not(.hand-collapsed){
     height:calc(var(--left-w) * 1019 / 1460); /* same height as the leader card */
   }
   #handbar .hand-panel{min-height:0}
   #handbar .hrow{flex:1 1 auto;min-height:0}
   #handbar .hcard{width:108px}
+  /* Collapsed hand drops the leader height and reverts to its compact bar. */
+  #handbar.hand-collapsed{height:auto;min-height:0;max-height:none}
 }
