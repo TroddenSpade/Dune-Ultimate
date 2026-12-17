@@ -1120,8 +1120,6 @@
       return `<div class="icard" data-card="${esc(def.id)}" title="${esc(def.name)}">
         ${imgTag(cardImage(def), def.name)}
         <span class="cost">${def.cost}</span>
-        <div class="cn">${esc(def.name)}</div>
-        <div class="ic">${icons(def.icons)}</div>
       </div>`;
     }).join('') || '<span class="dim">The Imperium deck is empty.</span>';
     $('#row').querySelectorAll('.icard').forEach((el) => {
