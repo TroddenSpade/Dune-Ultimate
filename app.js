@@ -1164,6 +1164,11 @@
     if (leaderSlot) leaderSlot.innerHTML = `
       <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Leader')}" aria-label="Open your leader details">
         ${h.leader ? `<img class="dt-art" src="${leaderImage(h.leader.id)}" alt="${esc(h.leader.name)}">` : '<span class="dt-glyph">◈</span>'}
+        <span class="leader-res" title="Your resources">
+          <span class="lres"><img src="assets/tokens/solari.png?v=1" alt="Solari"><b>${h.solari}</b></span>
+          <span class="lres"><img src="assets/tokens/spice.png?v=1" alt="Spice"><b>${h.spice}</b></span>
+          <span class="lres"><img src="assets/tokens/water.png?v=1" alt="Water"><b>${h.water}</b></span>
+        </span>
       </button>`;
     $('#handbar').innerHTML = `
       <div class="hand-panel" id="handPanel">

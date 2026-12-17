@@ -1865,3 +1865,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:1180px){
   #handbar{min-height:0;max-height:none}
 }
+
+/* ============================================================
+   LEADER CARD — player resources (physical Solari/Spice/Water tokens)
+   ============================================================ */
+.dossier-tab .leader-res{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
+  display:inline-flex;align-items:center;gap:12px;
+  padding:6px 13px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(12,9,5,.9),rgba(8,6,4,.78));
+  border:1px solid rgba(227,184,90,.45);
+  box-shadow:0 10px 26px rgba(0,0,0,.6),inset 0 1px 0 rgba(247,216,138,.2);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  pointer-events:none;
+}
+.dossier-tab .leader-res .lres{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--font-display);font-size:13px;font-weight:700;color:#f4ebd8;
+  text-shadow:0 1px 3px #000;
+}
+.dossier-tab .leader-res .lres img{
+  width:22px;height:22px;object-fit:contain;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+}
+.dossier-tab .leader-res .lres b{color:var(--gold2);font-size:14px;line-height:1}
+
+/* Faction zones: remove the circular region sign from the top-left */
+.faction .space .sp-mark{display:none}
