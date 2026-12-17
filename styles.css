@@ -1812,7 +1812,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    growing as an absolute overlay without moving the board
    ============================================================ */
 @media(min-width:1181px){
-  #gamefoot{--hand-min:130px;--hand-tall:216px;align-items:start}
+  #gamebody{--hand-min:105px;--hand-tall:216px;--leader-h:calc(var(--left-w) * 1019 / 1460)}
+  /* The leader card is taller than the hand strip, so let it overflow upward
+     instead of padding the foot row. Board grows down to meet the hand. */
+  #gamefoot{align-items:end;height:var(--hand-min);padding-bottom:0;grid-template-rows:var(--hand-min)}
+  #sidebar{align-self:start;height:calc(100% - (var(--leader-h) - var(--hand-min)))}
 
   #handbar:not(.hand-collapsed){
     position:relative;
@@ -1824,8 +1828,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   #handbar .hand-panel{
     position:absolute;left:12px;right:238px;bottom:0;z-index:30;
     height:var(--hand-min);
-    display:flex;flex-direction:column;justify-content:flex-end;gap:6px;
-    padding:8px 14px 10px;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
+    padding:5px 14px 6px;overflow:hidden;
     background:linear-gradient(180deg,rgba(30,23,12,.98),rgba(9,7,4,.995));
     border:1px solid rgba(227,184,90,.28);border-bottom:0;border-radius:14px 14px 0 0;
     box-shadow:0 -20px 46px rgba(0,0,0,.55),inset 0 1px 0 rgba(247,216,138,.12);
@@ -1849,14 +1853,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   #handbar .hrow{
     flex:0 0 auto;min-height:0;align-items:flex-end;
     overflow-x:auto;overflow-y:hidden;max-width:100%;
-    padding:2px 2px 6px;
+    padding:0 2px 2px;
   }
   /* minimized cards are small; they grow to full size on hover */
-  #handbar .hcard{width:64px;transition:width .38s cubic-bezier(.2,.85,.2,1),transform .2s,box-shadow .2s}
+  #handbar .hcard{width:50px;transition:width .38s cubic-bezier(.2,.85,.2,1),transform .2s,box-shadow .2s}
   #handbar:hover .hcard{width:126px}
   #handbar .hcard:hover{transform:translateY(-6px)}
 
-  #handbar .actions-box{width:214px;align-self:flex-end;margin-left:auto;z-index:31}
+  #handbar .actions-box{width:214px;height:var(--hand-min);justify-content:center;align-self:flex-end;margin-left:auto;z-index:31}
 }
 @media(max-width:1180px){
   #handbar{min-height:0;max-height:none}
