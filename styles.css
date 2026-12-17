@@ -1853,12 +1853,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   #handbar .hrow{
     flex:0 0 auto;min-height:0;align-items:flex-end;
     overflow-x:auto;overflow-y:hidden;max-width:100%;
-    padding:0 2px 2px;
+    padding:8px 2px 2px;margin-top:-8px; /* headroom so the hover lift isn't clipped */
   }
   /* minimized cards are small; they grow to full size on hover */
   #handbar .hcard{width:50px;transition:width .38s cubic-bezier(.2,.85,.2,1),transform .2s,box-shadow .2s}
   #handbar:hover .hcard{width:126px}
-  #handbar .hcard:hover{transform:translateY(-6px)}
+  #handbar .hcard:hover{transform:translateY(-6px);z-index:5}
 
   #handbar .actions-box{width:214px;height:var(--hand-min);justify-content:center;align-self:flex-end;margin-left:auto;z-index:31}
 }
