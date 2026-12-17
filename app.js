@@ -200,7 +200,7 @@
   }
   function spaceCostHTML(sp) {
     const c = sp.cost || [];
-    if (!c.length) return '<span class="sp-cost free" title="No resource cost">Free</span>';
+    if (!c.length) return ''; // free spaces show no cost chip
     return `<span class="sp-cost">${c.map((x) => `<span class="sp-cost-i">${pip(x.kind)}${x.n}</span>`).join('')}</span>`;
   }
   const GAIN_LABEL = {
