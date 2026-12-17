@@ -1798,3 +1798,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   /* Collapsed hand drops the leader height and reverts to its compact bar. */
   #handbar.hand-collapsed{height:auto;min-height:0;max-height:none}
 }
+
+/* ============================================================
+   COMPACT BOARD HEADERS — thinner Landsraad / CHOAM / Arrakis bars
+   ============================================================ */
+.board .zone-head{padding:3px 10px;gap:7px}
+.board .zone-head h3{font-size:9.5px;letter-spacing:.15em}
+.board .zone-head h3::before{font-size:6px}
+.board .zone-head .zh-sub{font-size:8px;letter-spacing:.04em}
