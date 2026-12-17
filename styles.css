@@ -1779,3 +1779,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .uprising-lower .space .sp-art{height:clamp(46px,8vh,70px)}
   .uprising-lower .zone-head{padding:4px 9px}
 }
+
+/* ============================================================
+   HAND DOCK matches the leader card height beside it
+   ============================================================ */
+@media(min-width:1181px){
+  #handbar{
+    min-height:0;max-height:none;
+    height:calc(var(--left-w) * 1019 / 1460); /* same height as the leader card */
+  }
+  #handbar .hand-panel{min-height:0}
+  #handbar .hrow{flex:1 1 auto;min-height:0}
+  #handbar .hcard{width:108px}
+}
