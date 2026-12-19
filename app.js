@@ -764,9 +764,9 @@
     return t * 2 + w * 3 + (p.combatSwords || 0) + (p.combatBonus || 0);
   }
 
-  // Troop markers use the red troop cube printed in the rulebook. The base
-  // (garrison) and Conflict trays both show live unit counts, so deploying or
-  // retreating troops updates the board immediately.
+  // Troop markers use the red troop cube printed in the rulebook. The four
+  // garrison rings and the central Conflict quadrants both show live units,
+  // so deploying or retreating troops updates the board immediately.
   function unitMarkersHTML(t, w, p) {
     let out = '';
     for (let i = 0; i < t; i++) {
@@ -775,26 +775,47 @@
     for (let i = 0; i < w; i++) {
       out += `<svg class="cz-worm" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 8c2.6-4 5-4 7-1s4.6 2.6 7-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>`;
     }
-    return out || '<span class="cz-empty">—</span>';
+    return out;
   }
 
+  // Board-game Conflict area: four circular garrisons around a crossed-swords
+  // field. Each player's deployed units are massed in the quadrant nearest
+  // their own garrison, exactly like the troops on the physical board.
   function conflictZoneHTML(S) {
-    const quads = (S.players || []).map((p) => {
+    const players = S.players || [];
+    const corners = { 1: ['tl'], 2: ['tl', 'br'], 3: ['tl', 'tr', 'bl'], 4: ['tl', 'tr', 'bl', 'br'] };
+    const slots = corners[players.length] || corners[4];
+    const humanIdx = humanPlayer() ? humanPlayer().idx : -1;
+    const seats = players.map((p, i) => {
       const base = p.garrison || 0;
       const troops = p.troopsInConflict || 0;
       const worms = p.sandwormsInConflict || 0;
       const deployed = troops + worms;
-      const baseLabel = `${p.name}: ${base} troop${base === 1 ? '' : 's'} in the base (garrison)`;
-      const conflictLabel = `${p.name}: ${troops} troop${troops === 1 ? '' : 's'}${worms ? ` and ${worms} sandworm${worms === 1 ? '' : 's'}` : ''} in the Conflict · ${combatStrength(p)} strength`;
-      return `<div class="cz-player${p.idx === humanPlayer()?.idx ? ' me' : ''}" style="--pc:${p.color}" role="group" aria-label="${esc(baseLabel)}. ${esc(conflictLabel)}">
-        <div class="cz-pname"><i class="cz-dot"></i><span>${esc(p.name)}</span><b title="Combat strength">${combatStrength(p)}</b></div>
-        <div class="cz-row" title="${esc(baseLabel)}"><span class="cz-lab">Base</span><span class="cz-toks">${unitMarkersHTML(base, 0, p)}</span><span class="cz-n">${base}</span></div>
-        <div class="cz-row conflict" title="${esc(conflictLabel)}"><span class="cz-lab">Conflict</span><span class="cz-toks">${unitMarkersHTML(troops, worms, p)}</span><span class="cz-n">${deployed}</span></div>
+      const baseLabel = `${p.name} garrison: ${base} troop${base === 1 ? '' : 's'} in the base`;
+      const conflictLabel = `${p.name} in the Conflict: ${troops} troop${troops === 1 ? '' : 's'}${worms ? ` and ${worms} sandworm${worms === 1 ? '' : 's'}` : ''} · ${combatStrength(p)} strength`;
+      return `<div class="cz-seat cz-${slots[i] || 'tl'}${p.idx === humanIdx ? ' me' : ''}" style="--pc:${p.color}" role="group" aria-label="${esc(baseLabel)}. ${esc(conflictLabel)}">
+        <div class="cz-garrison" title="${esc(baseLabel)}">
+          <span class="cz-ring"><span class="cz-marks">${unitMarkersHTML(base, 0, p)}</span></span>
+          <span class="cz-gname"><i class="cz-dot"></i><span class="cz-nm">${esc(p.name)}</span><b>${base}</b></span>
+        </div>
+        <div class="cz-conflict" title="${esc(conflictLabel)}">
+          <span class="cz-marks">${unitMarkersHTML(troops, worms, p)}</span>
+          ${deployed ? `<span class="cz-cnum" aria-hidden="true">×${deployed}</span>` : ''}
+        </div>
       </div>`;
     }).join('');
-    return `<section class="conflict-zone" aria-label="Conflict Zone — troops in base and deployed to the Conflict">
-      <div class="cz-label"><span class="cz-sw">⚔</span><div><b>Conflict Zone</b><small>Base · Conflict</small></div></div>
-      <div class="cz-players" style="--n:${Math.max(1, (S.players || []).length)}">${quads}</div>
+    return `<section class="conflict-zone" aria-label="Conflict Zone — four garrisons around the Conflict">
+      <svg class="cz-swords" viewBox="0 0 180 120" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M24 18 158 102" stroke-width="7"/>
+          <path d="M156 18 22 102" stroke-width="7"/>
+          <path d="M33 38 54 24" stroke-width="5"/>
+          <path d="M147 38 126 24" stroke-width="5"/>
+          <path d="M147 82 126 96" stroke-width="5"/>
+          <path d="M33 82 54 96" stroke-width="5"/>
+        </g>
+      </svg>
+      <div class="cz-grid">${seats}</div>
     </section>`;
   }
 
