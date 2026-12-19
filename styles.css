@@ -402,7 +402,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .map-band{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex:0 0 auto;min-height:0}
 .map-band .space{flex:0 0 auto;width:calc((100% - 69px) / 8)}
 .conflict-row{display:flex;align-items:stretch;gap:12px;flex:0 0 auto;width:100%;min-width:0;margin:0}
-.conflict-row .conflict-slot{flex:0 0 auto;width:auto;aspect-ratio:6/5;max-width:240px;min-width:0;margin:0;display:flex;flex-direction:column}
+.conflict-row .conflict-slot{flex:0 0 auto;width:260px;max-width:260px;min-width:0;margin:0;display:flex;flex-direction:column}
 .conflict-row .conflict-slot .conflict-card{flex:1 1 auto}
 
 /* space component */
@@ -519,7 +519,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .lg-worm{width:12px;height:8px;color:#e8dcc0;flex:0 0 auto}
 .cbt-track{display:flex;align-items:stretch;gap:4px;flex:1 1 auto;min-height:0;min-width:0}
 .cbt-zero{
-  position:relative;flex:0 0 44px;min-width:0;display:flex;align-items:center;justify-content:center;
+  position:relative;flex:0 0 64px;min-width:0;display:flex;align-items:center;justify-content:center;
   border-radius:3px;border:1px solid rgba(227,184,90,.2);overflow:hidden;
   background:
     linear-gradient(135deg,#99252b 0 50%,transparent 50%) top left/15px 15px no-repeat,
@@ -1978,7 +1978,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .strength-panel{flex-basis:256px;min-width:220px;padding:6px 7px 7px;gap:3px}
   .cbt-title{font-size:8.5px;letter-spacing:.1em}
   .cbt-legend{font-size:7.5px;gap:5px}
-  .cbt-zero{flex-basis:36px}
+  .cbt-zero{flex-basis:52px}
   .cbt-cells{gap:2px}
   .cbt-cell{padding:1px 1px 10px}
   .cbt-cell::after{height:9px}
@@ -1988,12 +1988,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(max-width:900px){
   .conflict-row{flex-direction:column;align-items:center;gap:10px}
-  .conflict-row .conflict-slot{flex:0 0 auto;width:100%;max-width:480px;aspect-ratio:auto}
+  .conflict-row .conflict-slot{flex:0 0 auto;width:100%;max-width:480px}
   .strength-panel{flex:0 0 auto;width:100%;max-width:480px;min-height:150px}
 }
 @media(max-width:720px){
   .strength-panel{padding:8px}
   .cbt-title{font-size:9px;letter-spacing:.12em}
   .cbt-legend{font-size:8px;gap:6px}
-  .cbt-zero{flex-basis:40px}
+  .cbt-zero{flex-basis:54px}
 }
