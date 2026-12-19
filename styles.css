@@ -398,7 +398,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
    The Conflict card closes the field beneath both bands. */
 .map-grid{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;width:100%;min-width:0;min-height:0;position:relative;z-index:2}
 .map-bands,.map-band,.conflict-slot{min-width:0}
-.map-bands{display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;flex:1 1 auto;min-height:0}
+.map-bands{display:flex;flex-direction:column;justify-content:center;gap:0;flex:1 1 auto;min-height:0}
 .map-band{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex:0 0 auto;min-height:0}
 .map-band .space{flex:0 0 auto;width:calc((100% - 69px) / 8)}
 .conflict-row{display:flex;align-items:stretch;gap:12px;flex:0 0 auto;width:100%;min-width:0;margin:0}
@@ -1877,7 +1877,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .cbt-num{height:9px;font-size:6.5px}
   .map-inner{padding:7px}
   .map-grid{gap:6px}
-  .map-bands{gap:6px}
+  .map-bands{gap:0}
 }
 
 @media(min-width:1041px) and (max-height:740px){
