@@ -507,7 +507,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
    strength track — legend of sword/troop/sandworm values, a 0 target space,
    and the 1–10 / 11–20 red-banded cells holding each player's combat marker. */
 .strength-panel{
-  flex:1 1 360px;min-width:0;max-width:386px;
+  flex:1 1 360px;min-width:240px;
   display:flex;flex-direction:column;gap:4px;
   padding:7px 10px 8px;border-radius:11px;
   border:1px solid rgba(208,92,82,.42);
@@ -515,25 +515,6 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
     radial-gradient(120% 90% at 15% 0%,rgba(168,44,39,.24),transparent 58%),
     linear-gradient(180deg,rgba(38,18,14,.96),rgba(16,9,7,.98));
   box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04)}
-/* Combat zone: four player trays above the track holding deployed units */
-.cz{display:flex;flex-direction:column;gap:3px;flex:0 0 auto;min-width:0;padding-bottom:5px;border-bottom:1px solid rgba(227,184,90,.13)}
-.cz-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
-.cz-title{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-.cz-sw{color:#f0705f;font-size:11px;line-height:1}
-.cz-sub{font-size:7.5px;letter-spacing:.08em;text-transform:uppercase;color:#9c8a70;white-space:nowrap}
-.cz-grid{display:grid;gap:4px;min-width:0;align-items:stretch}
-.cz-quad{--pc:#c33;min-width:0;display:flex;flex-direction:column;gap:2px;padding:3px 5px 4px;border-radius:4px;
-  border:1px solid color-mix(in srgb,var(--pc) 38%,rgba(227,184,90,.12));
-  background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 17%,#1b130d),rgba(12,8,5,.84));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-.cz-qhead{display:flex;align-items:center;gap:3px;min-width:0}
-.cz-dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;background:var(--pc);box-shadow:0 0 0 1px rgba(0,0,0,.55)}
-.cz-name{font-size:8.5px;font-weight:700;letter-spacing:.02em;color:#eadcc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-.cz-units{display:flex;flex-wrap:wrap;align-items:center;gap:1px;min-height:10px;min-width:0}
-.cz-cube{width:7px;height:7px;border-radius:1px;flex:0 0 auto;background:var(--pc);
-  box-shadow:inset 1px 1px 0 rgba(255,255,255,.38),inset -1px -1px 0 rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.55)}
-.cz-worm{width:11px;height:7px;flex:0 0 auto;color:var(--pc);filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
-.cz-empty{font-size:9px;line-height:1.1;color:#7c6a52}
 .cbt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:0 0 auto;min-width:0}
 .cbt-title{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .cbt-sw{color:#f0705f;font-size:11px;line-height:1}
@@ -1856,13 +1837,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .zone-map .conflict-slot .reward .place{flex-basis:23px;font-size:8.5px}
   .zone-map .conflict-slot .reward .rt{font-size:10.5px;line-height:1.2}
   .strength-panel{padding:5px 8px 6px;gap:3px}
-  .cz{gap:2px;padding-bottom:3px}
-  .cz-title{font-size:8.5px;letter-spacing:.1em}
-  .cz-sub{font-size:7px}
-  .cz-quad{padding:2px 4px 3px;gap:1px}
-  .cz-name{font-size:8px}
-  .cz-cube{width:7px;height:7px}
-  .cz-worm{width:10px;height:7px}
   .cbt-title{font-size:8.5px;letter-spacing:.1em}
   .cbt-legend{font-size:7.5px;gap:5px}
   .cbt-track{gap:3px}
@@ -2010,14 +1984,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .zone-map .conflict-slot .reward .place{flex-basis:23px;font-size:9px}
   .zone-map .conflict-slot .reward .rt{font-size:11.5px}
   .zone-map .conflict-slot .schip{font-size:10px;padding:2px 8px}
-  .strength-panel{flex-basis:256px;padding:6px 7px 7px;gap:3px}
-  .cz{gap:2px;padding-bottom:4px}
-  .cz-title{font-size:8.5px;letter-spacing:.1em}
-  .cz-sub{font-size:7px}
-  .cz-quad{padding:2px 4px 3px;gap:1px}
-  .cz-name{font-size:8px}
-  .cz-cube{width:7px;height:7px}
-  .cz-worm{width:10px;height:7px}
+  .strength-panel{flex-basis:256px;min-width:220px;padding:6px 7px 7px;gap:3px}
   .cbt-title{font-size:8.5px;letter-spacing:.1em}
   .cbt-legend{font-size:7.5px;gap:5px}
   .cbt-zero{flex-basis:36px}
@@ -2031,10 +1998,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:900px){
   .conflict-row{flex-direction:column;align-items:center;gap:10px}
   .conflict-row .conflict-slot{flex:0 0 auto;width:100%;max-width:480px}
-  .strength-panel{flex:0 0 auto;width:100%;max-width:480px;height:238px}
+  .strength-panel{flex:0 0 auto;width:100%;max-width:480px;min-height:150px}
 }
 @media(max-width:720px){
-  .strength-panel{height:232px;padding:8px}
+  .strength-panel{padding:8px}
   .cbt-title{font-size:9px;letter-spacing:.12em}
   .cbt-legend{font-size:8px;gap:6px}
   .cbt-zero{flex-basis:40px}

@@ -813,28 +813,7 @@
     for (let n = 1; n <= 20; n++) {
       cells += `<div class="cbt-cell" data-str="${n}"><span class="cbt-toks">${tokensAt(n)}</span><span class="cbt-num">${n}</span></div>`;
     }
-    // Combat zone: one tray per player, holding the troops (cubes) and
-    // sandworms they have deployed to the Conflict, like the board's quadrants.
-    const quads = (S.players || []).map((p) => {
-      const t = p.troopsInConflict || 0, w = p.sandwormsInConflict || 0;
-      let units = '';
-      for (let i = 0; i < t; i++) units += '<i class="cz-cube"></i>';
-      for (let i = 0; i < w; i++) units += '<svg class="cz-worm" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 8c2.6-4 5-4 7-1s4.6 2.6 7-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-      if (!units) units = '<span class="cz-empty">—</span>';
-      const label = `${p.name}: ${t} troop${t === 1 ? '' : 's'}${w ? `, ${w} sandworm${w === 1 ? '' : 's'}` : ''} in the Conflict · ${combatStrength(p)} strength`;
-      return `<div class="cz-quad" style="--pc:${p.color}" role="group" aria-label="${esc(label)}" title="${esc(label)}">
-        <div class="cz-qhead"><i class="cz-dot"></i><span class="cz-name">${esc(p.name)}</span></div>
-        <div class="cz-units">${units}</div>
-      </div>`;
-    }).join('');
-    return `<section class="strength-panel" aria-label="Combat zone and strength track">
-      <div class="cz">
-        <div class="cz-head">
-          <span class="cz-title"><span class="cz-sw">⚔</span>Combat Zone</span>
-          <span class="cz-sub">Units in Conflict</span>
-        </div>
-        <div class="cz-grid" style="grid-template-columns:repeat(${Math.max(1, (S.players || []).length)},minmax(0,1fr))">${quads}</div>
-      </div>
+    return `<section class="strength-panel" aria-label="Combat strength track">
       <div class="cbt-head">
         <span class="cbt-title">Strength</span>
         <span class="cbt-legend" title="Strength values">
