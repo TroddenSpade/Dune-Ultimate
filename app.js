@@ -861,19 +861,15 @@
     const choamHTML = (choam.length ? choam : choamSpaces)
       .map((s) => spaceHTML(s, choam.length ? ctx : ghostCtx)).join('');
 
-    const worm = `<svg class="worm" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 40c14-18 30-24 46-14s22 26 40 18 22-22 30-24"/><path d="M4 50c16-14 28-18 42-10s24 20 40 14 24-16 32-18" opacity=".5"/></svg>`;
-
     // Cities (blue) sit in their own row above the desert (yellow) row; every location
     // tile is one council/CHOAM zone-width so the two bands read as a tidy board map.
+    // The Conflict card closes the field along the bottom, under the locations.
     const mapHTML = `
-      <div class="map-head">
-        <div class="conflict-slot">${conflictHTML(S)}</div>
-        <div class="terrain">${worm}<span class="dim" style="position:absolute;left:8px;bottom:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase">Deep Desert</span></div>
-      </div>
       <div class="map-bands">
         <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
         <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
-      </div>`;
+      </div>
+      <div class="conflict-slot">${conflictHTML(S)}</div>`;
 
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     const sideHTML = `<section class="zone zone-vp">
