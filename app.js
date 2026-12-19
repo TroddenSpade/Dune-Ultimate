@@ -170,7 +170,7 @@
         case 'solari': return `+${r.n} Solari`;
         case 'water': return `+${r.n} Water`;
         case 'troops': return `+${r.n} Troops`;
-        case 'intrigue': return `Draw ${r.n} Intrigue`;
+        case 'intrigue': return `+${r.n} Intrigue`;
         case 'inf': return `+${r.n} ${D.FACTIONS[r.arg] ? D.FACTIONS[r.arg].short : r.arg} Influence`;
         case 'infany': return `+${r.n} Influence (any)`;
         case 'influence2': return '+2 Influence (any)';
