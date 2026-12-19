@@ -764,6 +764,40 @@
     return t * 2 + w * 3 + (p.combatSwords || 0) + (p.combatBonus || 0);
   }
 
+  // Troop markers use the red troop cube printed in the rulebook. The base
+  // (garrison) and Conflict trays both show live unit counts, so deploying or
+  // retreating troops updates the board immediately.
+  function unitMarkersHTML(t, w, p) {
+    let out = '';
+    for (let i = 0; i < t; i++) {
+      out += `<i class="cz-troop" style="--pc:${p.color}" aria-hidden="true"></i>`;
+    }
+    for (let i = 0; i < w; i++) {
+      out += `<svg class="cz-worm" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 8c2.6-4 5-4 7-1s4.6 2.6 7-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>`;
+    }
+    return out || '<span class="cz-empty">—</span>';
+  }
+
+  function conflictZoneHTML(S) {
+    const quads = (S.players || []).map((p) => {
+      const base = p.garrison || 0;
+      const troops = p.troopsInConflict || 0;
+      const worms = p.sandwormsInConflict || 0;
+      const deployed = troops + worms;
+      const baseLabel = `${p.name}: ${base} troop${base === 1 ? '' : 's'} in the base (garrison)`;
+      const conflictLabel = `${p.name}: ${troops} troop${troops === 1 ? '' : 's'}${worms ? ` and ${worms} sandworm${worms === 1 ? '' : 's'}` : ''} in the Conflict · ${combatStrength(p)} strength`;
+      return `<div class="cz-player${p.idx === humanPlayer()?.idx ? ' me' : ''}" style="--pc:${p.color}" role="group" aria-label="${esc(baseLabel)}. ${esc(conflictLabel)}">
+        <div class="cz-pname"><i class="cz-dot"></i><span>${esc(p.name)}</span><b title="Combat strength">${combatStrength(p)}</b></div>
+        <div class="cz-row" title="${esc(baseLabel)}"><span class="cz-lab">Base</span><span class="cz-toks">${unitMarkersHTML(base, 0, p)}</span><span class="cz-n">${base}</span></div>
+        <div class="cz-row conflict" title="${esc(conflictLabel)}"><span class="cz-lab">Conflict</span><span class="cz-toks">${unitMarkersHTML(troops, worms, p)}</span><span class="cz-n">${deployed}</span></div>
+      </div>`;
+    }).join('');
+    return `<section class="conflict-zone" aria-label="Conflict Zone — troops in base and deployed to the Conflict">
+      <div class="cz-label"><span class="cz-sw">⚔</span><div><b>Conflict Zone</b><small>Base · Conflict</small></div></div>
+      <div class="cz-players" style="--n:${Math.max(1, (S.players || []).length)}">${quads}</div>
+    </section>`;
+  }
+
   function conflictHTML(S) {
     const c = S.conflict;
     if (!c) return '<div class="no-conflict">No active Conflict</div>';
@@ -808,7 +842,7 @@
         <span class="cbt-title">Strength</span>
         <span class="cbt-legend" title="Strength values">
           <span><span class="cbt-sw">⚔</span><b>1</b></span>
-          <span><i class="lg-cube"></i><b>2</b></span>
+          <span><i class="lg-troop"></i><b>2</b></span>
           <span><svg class="lg-worm" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 8c2.6-4 5-4 7-1s4.6 2.6 7-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>3</b></span>
         </span>
       </div>
@@ -902,12 +936,14 @@
 
     // Cities (blue) sit in their own row above the desert (yellow) row; every location
     // tile is one council/CHOAM zone-width so the two bands read as a tidy board map.
-    // The Conflict card closes the field along the bottom, under the locations.
+    // The Conflict Zone sits under the locations, above the Conflict card and
+    // Strength track; it shows every player's base and deployed units.
     const mapHTML = `
       <div class="map-bands">
         <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
         <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
       </div>
+      ${conflictZoneHTML(S)}
       <div class="conflict-row">
         <div class="conflict-slot">${conflictHTML(S)}</div>
         ${strengthTrackHTML(S)}
