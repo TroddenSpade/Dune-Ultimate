@@ -402,7 +402,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .map-band{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex:0 0 auto;min-height:0}
 .map-band .space{flex:0 0 auto;width:calc((100% - 69px) / 8)}
 .conflict-row{display:flex;align-items:stretch;justify-content:center;gap:12px;flex:0 0 auto;width:100%;max-width:878px;min-width:0;margin:0 auto}
-.conflict-row .conflict-slot{flex:1 1 480px;width:auto;max-width:480px;min-width:0;margin:0;display:flex;flex-direction:column}
+.conflict-row .conflict-slot{flex:0 0 auto;width:auto;aspect-ratio:6/5;max-width:300px;min-width:0;margin:0;display:flex;flex-direction:column}
 .conflict-row .conflict-slot .conflict-card{flex:1 1 auto}
 
 /* space component */
@@ -482,17 +482,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .reward{border-radius:8px;border:1px solid #3a2e1a;background:rgba(10,8,5,.72);padding:6px 7px}
 .reward .place{font-family:var(--font-display);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
 .reward .rt{font-size:10.5px;color:var(--sand);line-height:1.3}
-.cc-strengths{display:flex;flex-wrap:wrap;gap:6px}
-.schip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;border:1px solid var(--line);background:#0d0b06;padding:2px 9px;font-size:10.5px;color:var(--sand)}
-.schip .dot{width:8px;height:8px;border-radius:50%}
-.schip b{color:var(--gold2)}
-.schip small{color:var(--dim)}
 .no-conflict{display:flex;align-items:center;justify-content:center;min-height:80px;color:var(--dim);font-family:var(--font-display);letter-spacing:.1em}
 
 /* Arrakis Conflict card: the field's bottom strip. Bigger art and a single
    column of 1st / 2nd / 3rd rewards so the payouts read at a glance. */
 .zone-map .conflict-slot .conflict-card{grid-template-columns:132px minmax(0,1fr);gap:16px;padding:14px 16px}
-.zone-map .conflict-slot .cc-art{height:100%;min-height:150px;max-height:188px}
+.zone-map .conflict-slot .cc-art{height:100%;min-height:150px}
 .zone-map .conflict-slot .cc-art img{height:100%;width:100%;object-fit:contain}
 .zone-map .conflict-slot .cc-main{gap:8px;justify-content:center}
 .zone-map .conflict-slot .cc-name{font-size:19px}
@@ -500,7 +495,6 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .zone-map .conflict-slot .reward{display:flex;align-items:baseline;gap:5px;padding:7px 11px}
 .zone-map .conflict-slot .reward .place{flex:0 0 25px;margin:0;font-size:10px;letter-spacing:.14em}
 .zone-map .conflict-slot .reward .rt{font-size:13px;line-height:1.3}
-.zone-map .conflict-slot .schip{font-size:11.5px;padding:3px 11px}
 .zone-map .conflict-slot .no-conflict{min-height:92px;font-size:13px}
 
 /* Arrakis Combat track (right of the Conflict card): modelled on the board's
@@ -831,7 +825,6 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
 .reward{padding:4px 6px;border-color:rgba(227,184,90,.18);background:rgba(8,6,4,.6)}
 .reward .place{font-size:8px;margin-bottom:1px}
 .reward .rt{font-size:9.5px;line-height:1.25}
-.schip{background:rgba(8,6,4,.6);border-color:rgba(227,184,90,.2)}
 
 /* --- side track --- */
 .vp-row{height:15px;background:rgba(8,6,4,.55);border-color:rgba(227,184,90,.09)}
@@ -1976,14 +1969,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(min-width:1041px) and (max-width:1240px){
   .conflict-row{gap:8px}
-  .conflict-row .conflict-slot{flex-basis:400px}
   .zone-map .conflict-slot .conflict-card{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:10px 11px}
   .zone-map .conflict-slot .cc-art{min-height:118px;max-height:150px}
   .zone-map .conflict-slot .cc-name{font-size:16px}
   .zone-map .conflict-slot .reward{padding:5px 8px;gap:5px}
   .zone-map .conflict-slot .reward .place{flex-basis:23px;font-size:9px}
   .zone-map .conflict-slot .reward .rt{font-size:11.5px}
-  .zone-map .conflict-slot .schip{font-size:10px;padding:2px 8px}
   .strength-panel{flex-basis:256px;min-width:220px;padding:6px 7px 7px;gap:3px}
   .cbt-title{font-size:8.5px;letter-spacing:.1em}
   .cbt-legend{font-size:7.5px;gap:5px}
@@ -1997,7 +1988,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(max-width:900px){
   .conflict-row{flex-direction:column;align-items:center;gap:10px}
-  .conflict-row .conflict-slot{flex:0 0 auto;width:100%;max-width:480px}
+  .conflict-row .conflict-slot{flex:0 0 auto;width:100%;max-width:480px;aspect-ratio:auto}
   .strength-panel{flex:0 0 auto;width:100%;max-width:480px;min-height:150px}
 }
 @media(max-width:720px){

@@ -769,15 +769,6 @@
     if (!c) return '<div class="no-conflict">No active Conflict</div>';
     const rewards = (c.rewards || []).map((r, i) =>
       `<div class="reward"><div class="place">${['1st', '2nd', '3rd'][i] || 'Place'}</div><div class="rt">${esc(rewardText(r)) || '—'}</div></div>`).join('');
-    const strengths = S.players.filter((p) => combatStrength(p) > 0 || (p.troopsInConflict || 0) + (p.sandwormsInConflict || 0) > 0).map((p) => {
-      const s = combatStrength(p);
-      const parts = [];
-      if (p.troopsInConflict) parts.push(`${p.troopsInConflict}t`);
-      if (p.sandwormsInConflict) parts.push(`${p.sandwormsInConflict}w`);
-      if (p.combatSwords) parts.push(`+${p.combatSwords}⚔`);
-      if (p.combatBonus) parts.push(`+${p.combatBonus}`);
-      return `<span class="schip" style="border-color:${p.color}"><i class="dot" style="background:${p.color}"></i>${esc(p.name)} <b>${s}</b> <small>(${parts.join(' ')})</small></span>`;
-    }).join('');
     return `<div class="conflict-card${S.phase === 'combat' ? ' combat' : ''}">
       <div class="cc-art" data-conflict="1" title="View Conflict card">
         <img src="${conflictImage(c)}" alt="${esc(c.name)}">
@@ -786,7 +777,6 @@
       <div class="cc-main">
         <div class="cc-name">${esc(c.name)} ${S.phase === 'combat' ? '<span class="badge gold">Combat</span>' : ''}</div>
         <div class="cc-rewards">${rewards}</div>
-        <div class="cc-strengths">${strengths || '<span class="dim">No troops deployed to this Conflict yet.</span>'}</div>
       </div>
     </div>`;
   }
