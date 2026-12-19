@@ -402,7 +402,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .map-band{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex:0 0 auto;min-height:0}
 .map-band .space{flex:0 0 auto;width:calc((100% - 69px) / 8)}
 .conflict-row{display:flex;align-items:stretch;gap:12px;flex:0 0 auto;width:100%;min-width:0;margin:0}
-.conflict-row .conflict-slot{flex:0 0 auto;width:auto;aspect-ratio:6/5;max-width:300px;min-width:0;margin:0;display:flex;flex-direction:column}
+.conflict-row .conflict-slot{flex:0 0 auto;width:auto;aspect-ratio:6/5;max-width:260px;min-width:0;margin:0;display:flex;flex-direction:column}
 .conflict-row .conflict-slot .conflict-card{flex:1 1 auto}
 
 /* space component */
@@ -486,15 +486,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 
 /* Arrakis Conflict card: the field's bottom strip. Bigger art and a single
    column of 1st / 2nd / 3rd rewards so the payouts read at a glance. */
-.zone-map .conflict-slot .conflict-card{grid-template-columns:132px minmax(0,1fr);gap:16px;padding:14px 16px}
-.zone-map .conflict-slot .cc-art{height:100%;min-height:150px}
+.zone-map .conflict-slot .conflict-card{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:10px 11px}
+.zone-map .conflict-slot .cc-art{height:100%;min-height:118px}
 .zone-map .conflict-slot .cc-art img{height:100%;width:100%;object-fit:contain}
 .zone-map .conflict-slot .cc-main{gap:8px;justify-content:center}
-.zone-map .conflict-slot .cc-name{font-size:19px}
-.zone-map .conflict-slot .cc-rewards{grid-template-columns:minmax(0,1fr);gap:6px}
-.zone-map .conflict-slot .reward{display:flex;align-items:baseline;gap:5px;padding:7px 11px}
-.zone-map .conflict-slot .reward .place{flex:0 0 25px;margin:0;font-size:10px;letter-spacing:.14em}
-.zone-map .conflict-slot .reward .rt{font-size:13px;line-height:1.3}
+.zone-map .conflict-slot .cc-name{font-size:16.5px}
+.zone-map .conflict-slot .cc-rewards{grid-template-columns:minmax(0,1fr);gap:5px}
+.zone-map .conflict-slot .reward{display:flex;align-items:baseline;gap:5px;padding:5px 8px}
+.zone-map .conflict-slot .reward .place{flex:0 0 24px;margin:0;font-size:9px;letter-spacing:.12em}
+.zone-map .conflict-slot .reward .rt{font-size:12px;line-height:1.25}
 .zone-map .conflict-slot .no-conflict{min-height:92px;font-size:13px}
 
 /* Arrakis Combat track (right of the Conflict card): modelled on the board's
