@@ -401,7 +401,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .map-bands{display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;flex:1 1 auto;min-height:0}
 .map-band{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex:0 0 auto;min-height:0}
 .map-band .space{flex:0 0 auto;width:calc((100% - 69px) / 8)}
-.conflict-slot{flex:0 0 auto;width:100%;max-width:600px;margin:0 auto}
+.conflict-slot{flex:0 0 auto;width:100%;max-width:480px;margin:0 auto}
 
 /* space component */
 .space{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:11px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(38,29,15,.92),rgba(16,12,7,.96));overflow:hidden;transition:.14s;box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -495,8 +495,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .zone-map .conflict-slot .cc-main{gap:8px;justify-content:center}
 .zone-map .conflict-slot .cc-name{font-size:19px}
 .zone-map .conflict-slot .cc-rewards{grid-template-columns:minmax(0,1fr);gap:6px}
-.zone-map .conflict-slot .reward{display:flex;align-items:baseline;gap:12px;padding:7px 11px}
-.zone-map .conflict-slot .reward .place{flex:0 0 34px;margin:0;font-size:10px;letter-spacing:.14em}
+.zone-map .conflict-slot .reward{display:flex;align-items:baseline;gap:5px;padding:7px 11px}
+.zone-map .conflict-slot .reward .place{flex:0 0 25px;margin:0;font-size:10px;letter-spacing:.14em}
 .zone-map .conflict-slot .reward .rt{font-size:13px;line-height:1.3}
 .zone-map .conflict-slot .schip{font-size:11.5px;padding:3px 11px}
 .zone-map .conflict-slot .no-conflict{min-height:92px;font-size:13px}
@@ -986,8 +986,8 @@ main{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);background:
   .zone-map .conflict-slot .cc-art{min-height:112px}
   .zone-map .conflict-slot .cc-name{font-size:15px}
   .zone-map .conflict-slot .cc-rewards{gap:4px}
-  .zone-map .conflict-slot .reward{padding:5px 8px;gap:9px}
-  .zone-map .conflict-slot .reward .place{flex-basis:28px;font-size:8.5px}
+  .zone-map .conflict-slot .reward{padding:5px 8px;gap:5px}
+  .zone-map .conflict-slot .reward .place{flex-basis:24px;font-size:8.5px}
   .zone-map .conflict-slot .reward .rt{font-size:11px}
   #players{grid-template-columns:repeat(2,minmax(0,1fr))}
   .field{grid-template-columns:minmax(0,1fr)}
@@ -1779,8 +1779,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .zone-map .conflict-slot .cc-art{min-height:108px}
   .zone-map .conflict-slot .cc-name{font-size:15px}
   .zone-map .conflict-slot .cc-main{gap:4px}
-  .zone-map .conflict-slot .reward{padding:4px 8px;gap:8px}
-  .zone-map .conflict-slot .reward .place{flex-basis:26px;font-size:8.5px}
+  .zone-map .conflict-slot .reward{padding:4px 8px;gap:5px}
+  .zone-map .conflict-slot .reward .place{flex-basis:23px;font-size:8.5px}
   .zone-map .conflict-slot .reward .rt{font-size:10.5px;line-height:1.2}
   .map-inner{padding:7px}
   .map-grid{gap:6px}
