@@ -758,14 +758,25 @@
     </div>`;
   }
 
+  function combatStrength(p) {
+    const t = p.troopsInConflict || 0, w = p.sandwormsInConflict || 0;
+    if (t + w <= 0) return 0;
+    return t * 2 + w * 3 + (p.combatSwords || 0) + (p.combatBonus || 0);
+  }
+
   function conflictHTML(S) {
     const c = S.conflict;
     if (!c) return '<div class="no-conflict">No active Conflict</div>';
     const rewards = (c.rewards || []).map((r, i) =>
       `<div class="reward"><div class="place">${['1st', '2nd', '3rd'][i] || 'Place'}</div><div class="rt">${esc(rewardText(r)) || '—'}</div></div>`).join('');
-    const strengths = S.players.filter((p) => p.troopsInConflict > 0 || p.combatSwords > 0).map((p) => {
-      const s = (p.troopsInConflict * 2) + (p.combatSwords || 0);
-      return `<span class="schip" style="border-color:${p.color}"><i class="dot" style="background:${p.color}"></i>${esc(p.name)} <b>${s}</b> <small>(${p.troopsInConflict}t${p.combatSwords ? ' +' + p.combatSwords : ''})</small></span>`;
+    const strengths = S.players.filter((p) => combatStrength(p) > 0 || (p.troopsInConflict || 0) + (p.sandwormsInConflict || 0) > 0).map((p) => {
+      const s = combatStrength(p);
+      const parts = [];
+      if (p.troopsInConflict) parts.push(`${p.troopsInConflict}t`);
+      if (p.sandwormsInConflict) parts.push(`${p.sandwormsInConflict}w`);
+      if (p.combatSwords) parts.push(`+${p.combatSwords}⚔`);
+      if (p.combatBonus) parts.push(`+${p.combatBonus}`);
+      return `<span class="schip" style="border-color:${p.color}"><i class="dot" style="background:${p.color}"></i>${esc(p.name)} <b>${s}</b> <small>(${parts.join(' ')})</small></span>`;
     }).join('');
     return `<div class="conflict-card${S.phase === 'combat' ? ' combat' : ''}">
       <div class="cc-art" data-conflict="1" title="View Conflict card">
@@ -778,6 +789,44 @@
         <div class="cc-strengths">${strengths || '<span class="dim">No troops deployed to this Conflict yet.</span>'}</div>
       </div>
     </div>`;
+  }
+
+  // Combat track beside the Conflict card, modelled on the board: a 0 target
+  // followed by 1–10 / 11–20, with each player's combat marker on their
+  // strength (over 20 flips to the +20 side and restarts, per the rulebook).
+  function strengthTrackHTML(S) {
+    const players = (S.players || []).map((p) => ({ p, str: combatStrength(p) }));
+    const tokensAt = (cell) => players.filter(({ str }) => {
+      const pos = str > 20 ? str - 20 : str;
+      return Math.min(pos, 20) === cell;
+    }).map(({ p, str }) => {
+      const over = str > 20;
+      const parts = [];
+      if (p.troopsInConflict) parts.push(`${p.troopsInConflict} troop${p.troopsInConflict === 1 ? '' : 's'} ×2`);
+      if (p.sandwormsInConflict) parts.push(`${p.sandwormsInConflict} sandworm${p.sandwormsInConflict === 1 ? '' : 's'} ×3`);
+      if (p.combatSwords) parts.push(`${p.combatSwords} sword${p.combatSwords === 1 ? '' : 's'} ×1`);
+      if (p.combatBonus) parts.push(`${p.combatBonus} bonus`);
+      const detail = parts.length ? parts.join(' + ') : 'no units in the Conflict';
+      return `<i class="ct-tok${over ? ' over' : ''}" style="--pc:${p.color}" title="${esc(p.name)} — ${str} strength${over ? ' (+20 side)' : ''}: ${esc(detail)}">⚔</i>`;
+    }).join('');
+    let cells = '';
+    for (let n = 1; n <= 20; n++) {
+      cells += `<div class="ct-cell" data-str="${n}"><span class="ct-toks">${tokensAt(n)}</span><span class="ct-num">${n}</span></div>`;
+    }
+    return `<section class="strength-panel" aria-label="Combat strength track">
+      <div class="ct-head">
+        <span class="ct-title"><span class="ct-sw">⚔</span>Strength</span>
+        <span class="ct-legend" title="Strength values">
+          <span><span class="ct-sw">⚔</span><b>1</b></span>
+          <span><i class="lg-cube"></i><b>2</b></span>
+          <span><svg class="lg-worm" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 8c2.6-4 5-4 7-1s4.6 2.6 7-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>3</b></span>
+        </span>
+      </div>
+      <div class="ct-track">
+        <div class="ct-zero" data-str="0"><span class="ct-zero-n">0</span><span class="ct-toks">${tokensAt(0)}</span></div>
+        <div class="ct-cells">${cells}</div>
+      </div>
+    </section>`;
   }
 
   function vpTrack(S) {
@@ -869,7 +918,10 @@
         <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
         <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
       </div>
-      <div class="conflict-slot">${conflictHTML(S)}</div>`;
+      <div class="conflict-row">
+        <div class="conflict-slot">${conflictHTML(S)}</div>
+        ${strengthTrackHTML(S)}
+      </div>`;
 
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     const sideHTML = `<section class="zone zone-vp">
