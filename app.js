@@ -955,19 +955,20 @@
     const choamHTML = (choam.length ? choam : choamSpaces)
       .map((s) => spaceHTML(s, choam.length ? ctx : ghostCtx)).join('');
 
-    // Cities (blue) sit in their own row above the desert (yellow) row; every location
-    // tile is one council/CHOAM zone-width so the two bands read as a tidy board map.
-    // The Conflict Zone sits under the locations, above the Conflict card and
-    // Strength track; it shows every player's base and deployed units.
+    // Board-style Arrakis field: Conflict card and the vertical Strength track
+    // form the left column; on the right the blue/yellow location zones stack
+    // in two columns above the Conflict Zone (garrisons + deployed units).
     const mapHTML = `
-      <div class="map-bands">
-        <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
-        <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
-      </div>
-      ${conflictZoneHTML(S)}
-      <div class="conflict-row">
+      <div class="arrakis-left">
         <div class="conflict-slot">${conflictHTML(S)}</div>
         ${strengthTrackHTML(S)}
+      </div>
+      <div class="arrakis-right">
+        <div class="map-bands">
+          <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
+        </div>
+        ${conflictZoneHTML(S)}
       </div>`;
 
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
