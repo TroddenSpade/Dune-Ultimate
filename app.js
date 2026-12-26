@@ -955,20 +955,20 @@
     const choamHTML = (choam.length ? choam : choamSpaces)
       .map((s) => spaceHTML(s, choam.length ? ctx : ghostCtx)).join('');
 
-    // Board-style Arrakis field: location zones span the top in two columns;
-    // the bottom row holds the Conflict card and horizontal Strength track on
-    // the left, with the square Conflict Zone in the bottom-right corner.
+    // Board-style Arrakis field: bottom-left column stacks the Conflict card
+    // directly over the Conflict Zone; the right column puts the location
+    // zones in the remaining top space above the horizontal Strength track.
     const mapHTML = `
-      <div class="map-bands">
-        <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
-        <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
-      </div>
-      <div class="arrakis-bottom">
-        <div class="arrakis-controls">
-          <div class="conflict-slot">${conflictHTML(S)}</div>
-          ${strengthTrackHTML(S)}
-        </div>
+      <div class="arrakis-left">
+        <div class="conflict-slot">${conflictHTML(S)}</div>
         ${conflictZoneHTML(S)}
+      </div>
+      <div class="arrakis-right">
+        <div class="map-bands">
+          <div class="map-band map-band-city">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          <div class="map-band map-band-desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
+        </div>
+        ${strengthTrackHTML(S)}
       </div>`;
 
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
