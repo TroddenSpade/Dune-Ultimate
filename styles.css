@@ -393,19 +393,19 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
   linear-gradient(180deg,#2a2011,#181209 60%,#120d07);min-height:360px}
 .map-inner{padding:10px;display:flex;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 /* Board-style Arrakis field: location zones across the top in two columns;
-   the bottom row places the Conflict card + horizontal Strength track on the
-   left, and the square Conflict Zone in the bottom-right corner. */
+   the bottom row stacks the Conflict card on the Strength track at the left,
+   and stretches the Conflict Zone across the remaining bottom width. */
 .map-grid{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1 1 auto;width:100%;min-width:0;min-height:0;position:relative;z-index:2}
 .map-bands,.map-band,.conflict-slot{min-width:0}
 .map-bands{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;gap:8px;width:auto;max-width:100%;flex:0 0 auto;min-height:0}
 .map-band{display:flex;flex-direction:column;align-items:center;gap:0;flex:0 0 auto;min-height:0}
 .map-band .space{flex:0 0 auto;width:clamp(50px,9vh,125px)}
-.arrakis-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;flex:1 1 auto;min-width:0;min-height:0}
-.arrakis-controls{display:flex;align-items:stretch;gap:10px;min-width:0;flex:1 1 0}
-.arrakis-controls .conflict-slot{flex:0 0 260px;width:260px;max-width:260px;min-width:0;margin:0;display:flex;flex-direction:column}
+.arrakis-bottom{display:flex;align-items:stretch;justify-content:space-between;gap:12px;width:100%;flex:1 1 auto;min-width:0;min-height:0}
+.arrakis-controls{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;flex:0 0 260px;width:260px;min-width:0}
+.arrakis-controls .conflict-slot{flex:0 0 auto;width:260px;max-width:260px;min-width:0;margin:0;display:flex;flex-direction:column}
 .arrakis-controls .conflict-slot .conflict-card{flex:0 0 auto}
-.arrakis-bottom .strength-panel{flex:1 1 380px;width:auto;min-width:180px;max-width:640px;min-height:110px}
-.arrakis-bottom .conflict-zone{flex:0 0 auto;align-self:flex-end;height:100%;width:auto;max-width:100%;max-height:420px;min-height:0;aspect-ratio:1/1;margin:0 0 0 auto}
+.arrakis-bottom .strength-panel{flex:1 1 auto;width:100%;min-width:0;max-width:none;min-height:60px;max-height:180px}
+.arrakis-bottom .conflict-zone{flex:1 1 0;align-self:stretch;width:auto;height:auto;max-width:none;max-height:none;min-width:0;min-height:120px;aspect-ratio:auto;margin:0}
 
 /* Conflict Zone: board-game Conflict area — four circular garrisons around
    a crossed-swords field, with deployed units massed in the quadrant nearest
@@ -441,7 +441,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .cz-ring::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(247,216,138,.14);pointer-events:none}
 .cz-seat.me .cz-ring{border-color:color-mix(in srgb,var(--pc) 72%,var(--gold2));box-shadow:inset 0 0 0 3px rgba(12,8,4,.18),inset 0 0 0 4px rgba(247,216,138,.12),inset 0 2px 10px rgba(0,0,0,.4),0 0 12px color-mix(in srgb,var(--pc) 32%,transparent)}
 .cz-marks{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;max-width:100%;max-height:100%;overflow:hidden}
-.cz-ring .cz-marks{padding:4px;gap:1px}
+.cz-ring .cz-marks{padding:2px;gap:0}
 .cz-gname{display:flex;align-items:center;gap:3px;max-width:118px;min-width:0;padding:1px 5px;border-radius:999px;
   background:rgba(12,8,4,.58);border:1px solid color-mix(in srgb,var(--pc) 44%,rgba(227,184,90,.16));
   font-size:7px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#f0e4ca;white-space:nowrap;line-height:1.25;text-shadow:0 1px 2px #000}
@@ -2083,7 +2083,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .cz-conflict .cz-worm{width:13px;height:8px}
 }
 @media(min-width:1241px) and (max-height:760px){
-  .conflict-zone{--cz-h:82px;--cz-ring:34px;--cz-tok:7.5px}
+  .conflict-zone{--cz-h:82px;--cz-ring:36px;--cz-tok:7px}
   .cz-swords{width:120px;height:74px}
   .cz-gname{max-width:78px;font-size:6px;padding:0 4px;gap:2px}
   .cz-gname b{font-size:6.5px}
@@ -2107,6 +2107,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .conflict-zone{width:min(480px,100%);min-height:190px;max-height:none}
   .cz-seat{min-height:78px}
   .cz-ring{width:54px;height:54px}
+  .cz-ring .cz-marks{padding:1px;gap:0}
   .cz-gname{font-size:6.5px;max-width:92px}
   .cz-conflict{max-width:clamp(64px,38%,130px)}
   .cz-conflict .cz-troop{width:12px;height:12px}
@@ -2134,12 +2135,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .map-band .space{width:clamp(48px,9vh,110px)}
   .arrakis-controls .conflict-slot{grid-column:1;grid-row:1;align-self:start;width:260px}
   .arrakis-bottom .strength-panel{grid-column:1;grid-row:2;width:100%;max-width:none;min-width:0;min-height:0;height:auto;align-self:stretch}
-  .arrakis-bottom .conflict-zone{grid-column:2;grid-row:2;justify-self:end;align-self:end;height:100%;width:auto;max-height:100%;max-width:100%;min-height:0;margin:0}
+  .arrakis-bottom .conflict-zone{grid-column:2;grid-row:2;justify-self:stretch;align-self:stretch;height:100%;width:100%;max-height:none;max-width:none;min-width:0;min-height:0;aspect-ratio:auto;margin:0}
 }
 @media(min-width:1041px) and (max-width:1240px) and (max-height:760px){
   .map-grid{gap:6px}
   .map-grid .map-band .space{width:clamp(34px,6vh,80px)}
-  .conflict-zone{--cz-ring:22px;--cz-tok:5.5px}
+  .conflict-zone{--cz-ring:26px;--cz-tok:5px}
+  .cz-ring .cz-marks{padding:1px;gap:0}
   .cz-grid{gap:0}
   .cz-swords{width:62px;height:42px}
   .cz-garrison{max-width:calc(100% - 8px);gap:2px}
@@ -2176,13 +2178,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .cbt-tok{width:7px;height:7px;font-size:4.5px}
 }
 
-/* Short desktop viewports: keep the top zones compact so the square Conflict Zone grows. */
+/* Short desktop viewports: keep the top zones compact so the card/Strength
+   stack fits below while the Conflict Zone fills the rest. */
 @media(min-width:761px) and (max-height:820px){
-  .map-band .space{width:clamp(48px,9vh,110px)}
+  .map-grid{gap:8px}
+  .map-band .space{width:clamp(38px,7.5vh,90px)}
 }
 
 @media(min-width:761px) and (max-width:1040px){
-  .map-inner{min-height:430px}
+  .map-inner{min-height:480px}
 }
 
 /* Phones/tablets: stack zones, horizontal Conflict/Strength controls, then the square Conflict Zone bottom-right. */
@@ -2193,7 +2197,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .arrakis-bottom{display:flex;flex-direction:column;align-items:stretch;gap:10px;flex:0 0 auto;width:100%}
   .arrakis-controls{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 auto;width:100%}
   .arrakis-controls .conflict-slot{width:min(260px,100%);max-width:260px;flex:0 0 auto}
-  .arrakis-bottom .strength-panel{width:100%;max-width:480px;min-width:0;flex:0 0 auto;min-height:110px}
-  .arrakis-bottom .conflict-zone{align-self:flex-end;height:auto;width:min(300px,100%);max-height:none;aspect-ratio:1/1;min-height:0;margin:0}
+  .arrakis-bottom .strength-panel{width:100%;max-width:480px;min-width:0;flex:0 0 auto;min-height:110px;max-height:none}
+  .arrakis-bottom .conflict-zone{flex:0 0 auto;align-self:stretch;height:clamp(200px,48vw,260px);width:100%;max-width:none;max-height:none;aspect-ratio:auto;min-height:0;margin:0}
   .map-band .space{width:clamp(78px,24vw,108px)}
 }
