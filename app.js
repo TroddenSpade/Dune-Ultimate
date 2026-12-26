@@ -1032,26 +1032,44 @@
       if (!sp.length) return '';
       return `<section class="zone zone-${area}${off ? ' is-off' : ''}"${off ? ' aria-disabled="true"' : ''}><div class="zone-head"><h3>${title}</h3><span class="zh-sub${off ? ' off' : ''}">${off ? 'Module disabled' : (sub || '')}</span></div><div class="spaces">${sp.map((s) => spaceHTML(s, off ? ghostCtx : ctx)).join('')}</div>${off ? '<span class="zone-off-note">Disabled</span>' : ''}</section>`;
     };
+    const pick = (ids) => ids.map((id) => D.SPACES.find((s) => s.id === id)).filter(Boolean);
+    const city = pick(['research-station', 'arrakeen', 'spice-refinery', 'sietch-tabr']);
+    const desert = pick(['imperial-basin', 'deep-desert', 'hagga-basin']);
+
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     $('#victorycol').innerHTML = `
       <section class="zone zone-vp"><div class="zone-head vp-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div><div class="track">${vpTrack(S)}</div></section>
       <section class="zone zone-phase"><div class="zone-head"><h3>Round</h3></div><div class="phase-list">${phaseList(S)}</div></section>
       <section class="zone zone-spies"><div class="zone-head"><h3>Spies</h3></div>${spyBoxHTML(S)}</section>`;
     $('#tablemid').classList.add('has-side');
+
+    // Same board-game Arrakis design as Imperium: Conflict card over the
+    // Conflict Zone at left; the Uprising Arrakis zones (Cities of Arrakis
+    // over Deep Desert) in two rows with the Strength track below at right.
+    const mapHTML = `
+      <div class="arrakis-left">
+        <div class="conflict-slot">${conflictHTML(S)}</div>
+        ${conflictZoneHTML(S)}
+      </div>
+      <div class="arrakis-right">
+        <div class="map-bands">
+          <div class="map-band map-band-city" aria-label="Cities of Arrakis">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          <div class="map-band map-band-desert" aria-label="Deep Desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
+        </div>
+        ${strengthTrackHTML(S)}
+      </div>`;
+
     $('#board').innerHTML = `
       <div class="board">
-        <div class="field uprising-field">
-          <div class="uprising-top">
+        <div class="field">
+          <div class="field-top uprising-top">
             ${zone('landsraad', 'Landsraad Council', 'Influence & offices')}
             ${zone('choam', 'CHOAM', 'Shipping & contracts')}
           </div>
-          <div class="uprising-conflict">${conflictHTML(S)}</div>
-          <div class="uprising-mid">
-            ${zone('spice', 'Deep Desert', 'Harvest & worms')}
-          </div>
-          <div class="uprising-lower">
-            ${zone('city', 'Cities of Arrakis', 'Combat & control')}
-          </div>
+          <section class="zone zone-map">
+            <div class="zone-head"><h3>Arrakis</h3><span class="zh-sub">Cities of Arrakis · Deep Desert</span></div>
+            <div class="map-inner"><div class="map-grid">${mapHTML}</div></div>
+          </section>
         </div>
       </div>`;
     $('#board').querySelectorAll('.space').forEach((el) => { if (!el.closest('.is-off')) el.onclick = () => onSpaceClick(el.dataset.space); });
