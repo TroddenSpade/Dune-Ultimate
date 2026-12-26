@@ -393,8 +393,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
   linear-gradient(180deg,#2a2011,#181209 60%,#120d07);min-height:360px}
 .map-inner{padding:10px;display:flex;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 /* Board-style Arrakis field: left column stacks the Conflict card over the
-   narrower Conflict Zone; right column holds the location zones in the
-   remaining upper space above the wide horizontal Strength track. */
+   narrower Conflict Zone; right column holds the location zones in two
+   board-like rows above the wide horizontal Strength track. */
 .map-grid{display:flex;flex-direction:row;align-items:stretch;gap:12px;flex:1 1 auto;width:100%;min-width:0;min-height:0;position:relative;z-index:2}
 .map-bands,.map-band,.conflict-slot{min-width:0}
 .arrakis-left{flex:0 0 clamp(260px,26%,330px);min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
@@ -402,9 +402,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:0;
 .arrakis-left .conflict-slot .conflict-card{flex:0 0 auto}
 .arrakis-left .conflict-zone{flex:1 1 auto;width:100%;height:auto;max-width:none;max-height:none;min-width:0;min-height:120px;aspect-ratio:auto;margin:0}
 .arrakis-right{flex:1 1 auto;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:8px}
-.map-bands{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;gap:8px;width:auto;max-width:100%;flex:0 0 auto;min-height:0}
-.map-band{display:flex;flex-direction:column;align-items:center;gap:0;flex:0 0 auto;min-height:0}
-.map-band .space{flex:0 0 auto;width:clamp(50px,9vh,125px)}
+.map-bands{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;width:100%;max-width:100%;flex:0 0 auto;min-height:0}
+.map-band{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;gap:8px;width:100%;flex:0 0 auto;min-width:0;min-height:0}
+.map-band .space{flex:0 0 calc((100% - 24px) / 4);width:calc((100% - 24px) / 4);max-width:220px}
 .arrakis-right .strength-panel{flex:0 0 auto;width:100%;min-width:0;max-width:none;height:clamp(120px,17vh,170px);min-height:0;max-height:none;align-self:end;justify-self:stretch}
 
 /* Conflict Zone: board-game Conflict area — four circular garrisons around
@@ -1902,7 +1902,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .cbt-num{height:9px;font-size:6.5px}
   .map-inner{padding:7px}
   .map-grid{gap:6px}
-  .map-bands{gap:0}
 }
 
 @media(min-width:1041px) and (max-height:740px){
@@ -2121,14 +2120,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .cz-gname{max-width:80px;font-size:6px}
 }
 
-/* Short viewports: smaller zone tiles leave more height for the Conflict Zone. */
-@media(max-height:820px){
-  .map-band .space{width:clamp(52px,10vh,110px)}
-}
-
 @media(min-width:1041px) and (max-width:1240px) and (max-height:760px){
   .map-grid{gap:6px}
-  .map-grid .map-band .space{width:clamp(34px,6vh,80px)}
   .conflict-zone{--cz-ring:26px;--cz-tok:5px}
   .cz-ring .cz-marks{padding:1px;gap:0}
   .cz-grid{gap:0}
@@ -2167,11 +2160,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .cbt-tok{width:7px;height:7px;font-size:4.5px}
 }
 
-/* Short desktop viewports: keep the top zones compact so the card/Strength
-   stack fits below while the Conflict Zone fills the rest. */
+/* Short desktop viewports: tighten board gaps while zones keep two rows. */
 @media(min-width:761px) and (max-height:820px){
   .map-grid{gap:8px}
-  .map-band .space{width:clamp(38px,7.5vh,90px)}
 }
 
 @media(min-width:761px) and (max-width:1040px){
@@ -2183,10 +2174,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:760px){
   .map-grid{display:flex;flex-direction:column;align-items:stretch;gap:10px}
   .arrakis-left,.arrakis-right{display:contents}
-  .map-bands{order:1;align-self:center}
-  .map-band{display:flex;flex-direction:column;align-items:center;gap:0}
+  .map-bands{order:1;align-self:stretch;width:100%;gap:6px}
+  .map-band{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;gap:6px;width:100%}
+  .map-band .space{flex:0 0 calc((100% - 18px) / 4);width:calc((100% - 18px) / 4);max-width:220px}
   .arrakis-left .conflict-slot{order:2;align-self:center;width:min(260px,100%);max-width:260px;flex:0 0 auto}
   .arrakis-left .conflict-zone{order:3;flex:0 0 auto;align-self:stretch;height:clamp(200px,48vw,260px);width:100%;max-width:none;max-height:none;aspect-ratio:auto;min-height:0;margin:0}
   .arrakis-right .strength-panel{order:4;width:100%;max-width:none;min-width:0;flex:0 0 auto;height:auto;min-height:110px;max-height:none}
-  .map-band .space{width:clamp(78px,24vw,108px)}
 }
