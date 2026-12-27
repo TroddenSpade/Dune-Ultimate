@@ -50,6 +50,39 @@
   function spaceDef(id) { return window.Game.spaceById(id); }
   function cardHasKwisatz(def) { return !!(def && (def.agent || []).some((e) => e.kind === 'kwisatz')); }
 
+  /* Shield Wall (Uprising): the token sits below Spice Refinery and protects
+     Arrakeen, Spice Refinery and Imperial Basin from sandworms while it stands. */
+  const SW_LOCATION_NAMES = ['Arrakeen', 'Spice Refinery', 'Imperial Basin'];
+  const SW_SPACE_LOCATIONS = { arrakeen: 'Arrakeen', 'spice-refinery': 'Spice Refinery', 'imperial-basin': 'Imperial Basin' };
+  function shieldWallLocation(card) {
+    if (window.Game && window.Game.shieldWallLocation) {
+      const loc = window.Game.shieldWallLocation(card);
+      return loc ? (typeof loc === 'string' ? loc : (loc.name || String(loc))) : null;
+    }
+    if (!card) return null;
+    const name = String(card.name || '');
+    return SW_LOCATION_NAMES.find((loc) => name.includes(loc)) || null;
+  }
+  function shieldWallProtectedSpace(id) {
+    if (window.Game && window.Game.shieldWallProtectedSpace) return window.Game.shieldWallProtectedSpace(id);
+    return Object.prototype.hasOwnProperty.call(SW_SPACE_LOCATIONS, id);
+  }
+  function shieldTokenSVG() {
+    return `<svg class="swt-svg" viewBox="0 0 96 24" aria-hidden="true">
+      <path class="swt-banner" d="M3 1.5h90l-6.5 10.5 6.5 10.5H3l6.5-10.5z"/>
+      <g class="swt-mark" transform="translate(18 12)">
+        <path d="M-5.8 4.2a5.8 5.8 0 0 1 11.6 0"/>
+        <path d="M-8.5 4.2a8.5 8.5 0 0 1 17 0" opacity=".62"/>
+        <circle r="2.1"/>
+        <circle class="swt-dot" r=".8"/>
+      </g>
+      <text class="swt-text" x="30" y="14.6">SHIELD WALL</text>
+      <path class="swt-slash" d="M9 4 86 20"/>
+    </svg>`;
+  }
+  const SHIELD_ICON_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13 3v4.3c0 3.2-2 5.6-5 7-3-1.4-5-3.8-5-7V3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 8a2.6 2.6 0 0 1 5.2 0" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="8.1" cy="8" r="1.15" fill="currentColor"/></svg>';
+  const DETONATE_ICON_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 13.4 5v6L8 14.6 2.6 11V5z" fill="#5a1a12" stroke="#e3b85a" stroke-width="1.1"/><path d="m8 3.4 1.1 2.6 2.2-.7-1.3 2.1 1.9 1.2-2.3.7.2 2.5L8 10.3l-1.8 1.5.2-2.5-2.3-.7 1.9-1.2L4.7 5.3l2.2.7z" fill="#f0c14b"/><path d="m8.4 5.6-1.2 2 1 .7-.9 1.9" fill="none" stroke="#a62c1c" stroke-width=".9" stroke-linejoin="round"/></svg>';
+
   /* Every card face comes from a downloaded image; bookkeeping data lives in data.js. */
   function upAsset(img) { return img ? 'assets/uprising/' + img : ''; }
   function cardImage(def) {
@@ -147,6 +180,20 @@
       case 'council': return 'Take a High Council seat';
       case 'swordmaster': return 'Gain the Swordmaster';
       case 'bgdiscard': return 'Discard a Bene Gesserit card';
+      case 'detonate': return 'Detonate the Shield Wall (may remove it)';
+      case 'sandworm': return `Summon ${n} Sandworm${n > 1 ? 's' : ''}`;
+      case 'makerhook': return 'Take Maker Hooks';
+      case 'spy': return `Place ${n} Spy${n > 1 ? '/Spies' : ''}`;
+      case 'recallspy': return `Recall ${n} Spy${n > 1 ? '/Spies' : ''}`;
+      case 'gather': return 'Recall 1 Spy to draw 1 card';
+      case 'contract': return 'Take a Contract';
+      case 'stealintrigue': return 'Steal an Intrigue card';
+      case 'recallagent': return 'Recall an Agent';
+      case 'trashintrigue': return 'Trash an Intrigue card';
+      case 'acquire': return `Acquire a card costing ${n} or less`;
+      case 'discard': return `Discard ${n} card${n > 1 ? 's' : ''}`;
+      case 'ignoreinf': return 'Ignore Influence requirements this turn';
+      case 'deployall': return 'Deploy all garrison troops';
       default: return e.kind || '';
     }
   }
@@ -466,7 +513,7 @@
           <div class="cd-art">${imgTag(intrigueImage(def.id), def.name, 'full')}</div>
           <div class="cd-body">
             <div class="cd-head"><span class="ititle">${esc(def.name)}</span><span class="tag">${esc(def.type)}</span></div>
-            <div class="itext"><div class="eff-line"><b>Effect</b><span>${esc(def.text)}</span></div></div>
+            <div class="itext"><div class="eff-line"><b>Effect</b><span>${esc(def.text || effList((def.plot && def.plot.length) ? def.plot : ((def.combat && def.combat.length) ? def.combat : (def.endgame || []))))}</span></div></div>
           </div>
         </div>`;
       }
@@ -717,6 +764,19 @@
           <span class="sp-seat-row">${S.players.map((p) => `<i class="seat${p.council ? ' on' : ''}" style="--pc:${p.color}" title="${esc(p.name)}${p.council ? ' — High Council' : ''}">${chairSVG}</i>`).join('')}</span>
         </span>`
       : '';
+    // Protected location treatment + the Shield Wall token anchored below
+    // Spice Refinery (standing while in place, breached once removed).
+    const swLoc = D.VARIANT === 'uprising' && shieldWallProtectedSpace(sp.id);
+    if (swLoc) cls.push('sw-loc');
+    if (swLoc && S.shieldWall) cls.push('sw-protected');
+    const swToken = D.VARIANT === 'uprising' && sp.id === 'spice-refinery';
+    if (swToken) cls.push('has-sw-token');
+    const swBadge = swLoc && S.shieldWall
+      ? `<span class="sw-badge" title="Protected by the Shield Wall — no sandworms may be summoned to Conflicts here">${SHIELD_ICON_SVG}</span>`
+      : '';
+    const swTokenHTML = swToken
+      ? `<span class="shield-wall-token ${S.shieldWall ? 'standing' : 'breached'}" role="img" aria-label="${S.shieldWall ? 'Shield Wall token standing — protects Arrakeen, Spice Refinery and Imperial Basin from sandworms' : 'Shield Wall breached — token removed and returned to the box'}" title="${S.shieldWall ? 'Shield Wall standing — protects Arrakeen, Spice Refinery and Imperial Basin' : 'Shield Wall breached — token returned to the box'}">${shieldTokenSVG()}</span>`
+      : '';
     return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}" title="${esc(sp.text || spaceEffectText(sp))}">
       <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')">
         <span class="sp-tl">
@@ -729,6 +789,7 @@
         ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
         ${flag}${bank}${seats}
       </span>
+      ${swBadge}${swTokenHTML}
     </button>`;
   }
 
@@ -824,6 +885,19 @@
     if (!c) return '<div class="no-conflict">No active Conflict</div>';
     const rewards = (c.rewards || []).map((r, i) =>
       `<div class="reward"><div class="place">${['1st', '2nd', '3rd'][i] || 'Place'}</div><div class="rt">${esc(rewardText(r)) || '—'}</div></div>`).join('');
+    let swBadges = '';
+    if (D.VARIANT === 'uprising') {
+      const loc = shieldWallLocation(c);
+      const canDetonate = (c.rewards || []).some((r) => (r || []).some((e) => (e.kind || e.k) === 'detonate'));
+      const bits = [];
+      if (loc) bits.push(S.shieldWall
+        ? `<span class="cc-shield standing" title="Shield Wall protects ${esc(loc)} — sandworms cannot be summoned to this Conflict">${SHIELD_ICON_SVG}<b>Shield Wall</b> · ${esc(loc)}</span>`
+        : `<span class="cc-shield breached" title="Shield Wall breached — sandworms may be summoned to this Conflict">${SHIELD_ICON_SVG}<b>Shield Wall</b> breached</span>`);
+      if (canDetonate) bits.push(S.shieldWall
+        ? `<span class="cc-shield detonate" title="Detonation — winning this reward lets you remove the Shield Wall token">${DETONATE_ICON_SVG}<b>Detonation</b> · remove Shield Wall</span>`
+        : `<span class="cc-shield detonate spent" title="Detonation — the Shield Wall is already breached">${DETONATE_ICON_SVG}<b>Detonation</b></span>`);
+      if (bits.length) swBadges = `<div class="cc-shieldrow">${bits.join('')}</div>`;
+    }
     return `<div class="conflict-card${S.phase === 'combat' ? ' combat' : ''}">
       <div class="cc-art" data-conflict="1" title="View Conflict card">
         <img src="${conflictImage(c)}" alt="${esc(c.name)}">
@@ -831,6 +905,7 @@
       </div>
       <div class="cc-main">
         <div class="cc-name">${esc(c.name)} ${S.phase === 'combat' ? '<span class="badge gold">Combat</span>' : ''}</div>
+        ${swBadges}
         <div class="cc-rewards">${rewards}</div>
       </div>
     </div>`;
@@ -1014,7 +1089,15 @@
       const names = post.spaces.map((id) => { const s = D.SPACES.find((x) => x.id === id); return s ? s.name : id; }).join(', ');
       return `<div class="spyrow"><span class="spyname">${esc(names)}</span><span class="spyown ${owner === null || owner === undefined ? 'dim' : ''}">${esc(who)}</span></div>`;
     }).join('');
-    return `<div class="spybox">${rows}<div class="spymeta">Shield Wall: <b>${S.shieldWall ? 'standing' : 'breached'}</b></div></div>`;
+    const standing = !!S.shieldWall;
+    const meta = D.VARIANT === 'uprising'
+      ? `<div class="sw-status ${standing ? 'standing' : 'breached'}" title="${standing ? 'Shield Wall token standing below Spice Refinery — sandworms cannot be summoned to Conflicts at Arrakeen, Spice Refinery or Imperial Basin.' : 'Shield Wall token removed and returned to the box — sandworms may be summoned to any Conflict.'}">
+          <span class="sw-status-token">${shieldTokenSVG()}</span>
+          <span class="sw-status-copy"><b>Shield Wall</b> <em>${standing ? 'standing' : 'breached'}</em></span>
+          <span class="sw-status-locs">Arrakeen · Spice Refinery · Imperial Basin</span>
+        </div>`
+      : `<div class="spymeta">Shield Wall: <b>${standing ? 'standing' : 'breached'}</b></div>`;
+    return `<div class="spybox">${rows}${meta}</div>`;
   }
 
   function renderBoardUprising(S) {
@@ -1427,7 +1510,7 @@
           <div class="cd-art">${imgTag(intrigueImage(c.id), c.name, 'large')}</div>
           <div class="cd-body">
             <div class="cd-head"><span class="ititle">${esc(c.name)}</span><span class="tag">${esc(c.type)}</span></div>
-            <div class="itext"><div class="eff-line"><b>Effect</b><span>${esc(c.text)}</span></div></div>
+            <div class="itext"><div class="eff-line"><b>Effect</b><span>${esc(c.text || effList((c.plot && c.plot.length) ? c.plot : ((c.combat && c.combat.length) ? c.combat : (c.endgame || []))))}</span></div></div>
           </div>
         </div>`;
       }
@@ -1553,7 +1636,7 @@
     if (!plotCards.length) { window.UI.toast('No Plot Intrigue cards.'); return; }
     const options = plotCards.map((c) => ({
       label: `${imgTag(intrigueImage(c.id), c.name, 'modal-img')} <b>${esc(c.name)}</b>`,
-      sub: esc(c.text),
+      sub: esc(c.text || effList(c.plot && c.plot.length ? c.plot : (c.combat || []))),
       value: c.id,
     }));
     options.push({ label: 'Cancel', value: null });

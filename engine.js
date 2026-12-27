@@ -197,6 +197,29 @@ function controlSpaceOfConflict(card){
   for(const r of (card&&card.rewards)||[]) for(const e of r) if((e.k||e.kind)==='control') return e.arg;
   return null;
 }
+/* Shield Wall (Uprising): while the token stands, sandworms cannot be
+   summoned to Conflicts at Arrakeen, Spice Refinery or Imperial Basin. */
+const SHIELD_WALL_LOCATIONS=[
+  {name:'Arrakeen', id:'arrakeen', conflictIds:['battle-for-arrakeen','siege-of-arrakeen']},
+  {name:'Spice Refinery', id:'spice-refinery', conflictIds:['battle-for-spice-refinery','seize-spice-refinery']},
+  {name:'Imperial Basin', id:'imperial-basin', conflictIds:['battle-for-imperial-basin','secure-imperial-basin']},
+];
+function shieldWallLocation(card){
+  if(!card) return null;
+  const name=String(card.name||'');
+  for(const loc of SHIELD_WALL_LOCATIONS) if(name.indexOf(loc.name)>=0) return loc;
+  for(const loc of SHIELD_WALL_LOCATIONS) if(loc.conflictIds.indexOf(card.id)>=0) return loc;
+  return null;
+}
+function shieldWallProtected(card){ return !!shieldWallLocation(card); }
+function shieldWallProtectedSpace(id){ return SHIELD_WALL_LOCATIONS.some(loc=>loc.id===id); }
+function shieldWallBusy(p){
+  if(!state||!state.shieldWall) return false;
+  const hasWorm=(list)=>((list||[]).some(e=>e&&(e.kind||e.k)==='sandworm'));
+  for(const c of (p&&p.hand)||[]){ const d=CARD_BY_ID[c.id]; if(d&&(hasWorm(d.agent)||hasWorm(d.reveal))) return true; }
+  for(const id of (p&&p.intrigue)||[]){ const d=INTRIGUE_BY_ID[id]; if(d&&(hasWorm(d.plot)||hasWorm(d.combat))) return true; }
+  return !!(p&&p.sandwormsInConflict>0);
+}
 function roman(n){return n===1?'I':n===2?'II':'III';}
 
 async function beginTurn(){
@@ -341,8 +364,10 @@ async function recallSpy(p,n){
   return done;
 }
 async function summonSandworm(p,n){
-  const loc=controlSpaceOfConflict(state.conflict);
-  if(state.shieldWall && loc){ log(`${p.name} cannot summon a sandworm — the Shield Wall protects this Conflict.`); return; }
+  if(state.shieldWall && shieldWallProtected(state.conflict)){
+    log(`${p.name} cannot summon a sandworm — the Shield Wall protects this Conflict.`);
+    return;
+  }
   p.sandwormsInConflict=(p.sandwormsInConflict||0)+(n||1); adjustStrength(p);
   log(`${p.name} summons ${n||1} sandworm(s) to the Conflict.`);
 }
@@ -577,7 +602,15 @@ async function applyEffect(p,e,ctx){
     case 'gather': { const ok=await recallSpy(p,1); drawCards(p,1); log(`${p.name} recalls a Spy to Gather Intelligence (draws a card).`); break; }
     case 'sandworm': await summonSandworm(p,n); break;
     case 'makerhook': if(!p.makerHooks){p.makerHooks=true;log(`${p.name} takes a Maker Hooks token.`);} break;
-    case 'detonate': if(state.shieldWall){state.shieldWall=false;log(`${p.name} blasts a hole in the Shield Wall!`,'hl');} break;
+    case 'detonate': {
+      if(state.shieldWall){
+        const doIt=p.isAI ? shieldWallBusy(p)
+          : await UI.confirm('Detonate the Shield Wall? Remove the Shield Wall token from the board (sandworms may then be summoned to any Conflict).', p.idx);
+        if(doIt){ state.shieldWall=false; log(`${p.name} detonates the Shield Wall — the token is removed and returned to the box.`,'hl'); }
+        else log(`${p.name} leaves the Shield Wall standing.`);
+      }
+      break;
+    }
     case 'contract': await takeContract(p); break;
     case 'stealintrigue': await stealIntrigue(p); break;
     case 'recallagent': await recallAgent(p); break;
@@ -602,7 +635,7 @@ function aiPickBranch(p,branches){
   branches.forEach((b,i)=>{let s=0;b.forEach(e=>{s+=effectScore(p,e);});if(s>bs){bs=s;best=i;}});
   return best;
 }
-function effectScore(p,e){ const n=e.n||0; switch(e.kind){case'vp':return n*10;case'inf':return n*5;case'infany':return n*5;case'solari':return n;case'spice':return n;case'water':return n*2;case'troops':return n;case'swords':return n;case'persuasion':return n;default:return 0;} }
+function effectScore(p,e){ const n=e.n||0; switch(e.kind){case'vp':return n*10;case'inf':return n*5;case'infany':return n*5;case'solari':return n;case'spice':return n;case'water':return n*2;case'troops':return n;case'troopsin':return n;case'swords':return n;case'persuasion':return n;case'deployx':return n;case'detonate':return (state&&state.shieldWall&&shieldWallBusy(p))?n+6:(n?1:-1);default:return 0;} }
 function aiWantsPay(p,e){ return effectScoreTotal(e.then)>0 && canPay(p,e.cost); }
 function effectScoreTotal(es){ let s=0; for(const e of es||[])s+=effectScore(null,e); return s; }
 
@@ -1239,6 +1272,10 @@ G.canPlayIntrigue=(p,def)=>{
 };
 G.hasAlliance=hasAlliance;
 G.countSMF=countSMF;
+G.shieldWallLocation=shieldWallLocation;
+G.shieldWallProtected=shieldWallProtected;
+G.shieldWallProtectedSpace=shieldWallProtectedSpace;
+G.SHIELD_WALL_LOCATIONS=SHIELD_WALL_LOCATIONS;
 /* Exposed internals for optional overlay modules (engine-ultimate.js). */
 G.advancePlayer=advancePlayer;
 G.afterAction=afterAction;
@@ -1300,6 +1337,20 @@ function effectText(e){
     case 'spaceinf':return `gain ${n} influence with the space's faction`;
     case 'voice':return 'bar a board space';
     case 'troopsin':return `+${n} troops to the Conflict`;
+    case 'detonate':return 'detonate the Shield Wall (may remove it)';
+    case 'sandworm':return `summon ${n} sandworm${n>1?'s':''}`;
+    case 'spy':return `place ${n} Spy`;
+    case 'recallspy':return `recall ${n} Spy`;
+    case 'gather':return 'recall 1 Spy to draw 1 card';
+    case 'makerhook':return 'take the Maker Hooks token';
+    case 'contract':return 'take a Contract';
+    case 'stealintrigue':return 'steal an Intrigue card';
+    case 'recallagent':return 'recall an Agent';
+    case 'trashintrigue':return 'trash an Intrigue card';
+    case 'acquire':return `acquire a card costing ${e.n||3} or less`;
+    case 'discard':return `discard ${n} card${n>1?'s':''}`;
+    case 'ignoreinf':return 'ignore Influence requirements this turn';
+    case 'deployall':return 'deploy all your garrison troops';
     default:return '';
   }
 }

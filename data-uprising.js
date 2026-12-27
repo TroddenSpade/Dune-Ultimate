@@ -4041,8 +4041,17 @@ window.DATA_UPRISING = {
     {
      "kind": "or",
      "or": [
-      [],
-      []
+      [
+       {
+        "kind": "detonate"
+       }
+      ],
+      [
+       {
+        "kind": "deployx",
+        "n": 4
+       }
+      ]
      ]
     }
    ],
