@@ -764,16 +764,12 @@
           <span class="sp-seat-row">${S.players.map((p) => `<i class="seat${p.council ? ' on' : ''}" style="--pc:${p.color}" title="${esc(p.name)}${p.council ? ' — High Council' : ''}">${chairSVG}</i>`).join('')}</span>
         </span>`
       : '';
-    // Protected location treatment + the Shield Wall token anchored below
-    // Spice Refinery (standing while in place, breached once removed).
+    // Protected locations are grouped inside the Shield Wall border on the
+    // right of the Arrakis map. The token sits below Spice Refinery.
     const swLoc = D.VARIANT === 'uprising' && shieldWallProtectedSpace(sp.id);
     if (swLoc) cls.push('sw-loc');
-    if (swLoc && S.shieldWall) cls.push('sw-protected');
     const swToken = D.VARIANT === 'uprising' && sp.id === 'spice-refinery';
     if (swToken) cls.push('has-sw-token');
-    const swBadge = swLoc && S.shieldWall
-      ? `<span class="sw-badge" title="Protected by the Shield Wall — no sandworms may be summoned to Conflicts here">${SHIELD_ICON_SVG}</span>`
-      : '';
     const swTokenHTML = swToken
       ? `<span class="shield-wall-token ${S.shieldWall ? 'standing' : 'breached'}" role="img" aria-label="${S.shieldWall ? 'Shield Wall token standing — protects Arrakeen, Spice Refinery and Imperial Basin from sandworms' : 'Shield Wall breached — token removed and returned to the box'}" title="${S.shieldWall ? 'Shield Wall standing — protects Arrakeen, Spice Refinery and Imperial Basin' : 'Shield Wall breached — token returned to the box'}">${shieldTokenSVG()}</span>`
       : '';
@@ -789,7 +785,7 @@
         ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
         ${flag}${bank}${seats}
       </span>
-      ${swBadge}${swTokenHTML}
+      ${swTokenHTML}
     </button>`;
   }
 
@@ -1116,8 +1112,13 @@
       return `<section class="zone zone-${area}${off ? ' is-off' : ''}"${off ? ' aria-disabled="true"' : ''}><div class="zone-head"><h3>${title}</h3><span class="zh-sub${off ? ' off' : ''}">${off ? 'Module disabled' : (sub || '')}</span></div><div class="spaces">${sp.map((s) => spaceHTML(s, off ? ghostCtx : ctx)).join('')}</div>${off ? '<span class="zone-off-note">Disabled</span>' : ''}</section>`;
     };
     const pick = (ids) => ids.map((id) => D.SPACES.find((s) => s.id === id)).filter(Boolean);
-    const city = pick(['research-station', 'arrakeen', 'spice-refinery', 'sietch-tabr']);
-    const desert = pick(['imperial-basin', 'deep-desert', 'hagga-basin']);
+    // Match the physical board: unprotected locations on the left, and the
+    // three Shield Wall locations grouped on the right inside one border.
+    const cityOpen = pick(['research-station', 'sietch-tabr']);
+    const desertOpen = pick(['deep-desert', 'hagga-basin']);
+    const cityShield = pick(['spice-refinery', 'arrakeen']);
+    const desertShield = pick(['imperial-basin']);
+    const shieldStanding = !!S.shieldWall;
 
     $('#factioncol').innerHTML = `<div class="rail">${rail}</div>`;
     $('#victorycol').innerHTML = `
@@ -1127,17 +1128,30 @@
     $('#tablemid').classList.add('has-side');
 
     // Same board-game Arrakis design as Imperium: Conflict card over the
-    // Conflict Zone at left; the Uprising Arrakis zones (Cities of Arrakis
-    // over Deep Desert) in two rows with the Strength track below at right.
+    // Conflict Zone at left; the Uprising Arrakis zones in two rows with the
+    // Strength track below, and the Shield Wall cluster on the right.
     const mapHTML = `
       <div class="arrakis-left">
         <div class="conflict-slot">${conflictHTML(S)}</div>
         ${conflictZoneHTML(S)}
       </div>
       <div class="arrakis-right">
-        <div class="map-bands">
-          <div class="map-band map-band-city" aria-label="Cities of Arrakis">${city.map((s) => spaceHTML(s, ctx)).join('')}</div>
-          <div class="map-band map-band-desert" aria-label="Deep Desert">${desert.map((s) => spaceHTML(s, ctx)).join('')}</div>
+        <div class="map-bands sw-layout">
+          <div class="map-side map-side-open">
+            <div class="map-band map-band-city" aria-label="Cities of Arrakis">${cityOpen.map((s) => spaceHTML(s, ctx)).join('')}</div>
+            <div class="map-band map-band-desert" aria-label="Deep Desert">${desertOpen.map((s) => spaceHTML(s, ctx)).join('')}</div>
+          </div>
+          <div class="map-side map-side-shield ${shieldStanding ? 'standing' : 'breached'}" aria-label="Shield Wall protected locations: Spice Refinery, Arrakeen, Imperial Basin" title="${shieldStanding ? 'Protected by the Shield Wall — no sandworms may be summoned to Conflicts at Arrakeen, Spice Refinery or Imperial Basin' : 'Shield Wall breached — token removed and returned to the box; sandworms may be summoned to any Conflict'}">
+            <svg class="sw-zone-border" viewBox="0 0 400 280" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M22 2H336L398 46V236L372 278H24L2 246V46Z" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <span class="sw-zone-label">${SHIELD_ICON_SVG}<b>Shield Wall</b></span>
+            <div class="map-band map-band-city" aria-label="Protected Cities of Arrakis">${cityShield.map((s) => spaceHTML(s, ctx)).join('')}</div>
+            <div class="map-band map-band-desert map-band-shield" aria-label="Protected Deep Desert">
+              <span class="sw-token-slot" aria-hidden="true"></span>
+              ${desertShield.map((s) => spaceHTML(s, ctx)).join('')}
+            </div>
+          </div>
         </div>
         ${strengthTrackHTML(S)}
       </div>`;

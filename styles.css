@@ -2165,8 +2165,53 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* ============================================================
    SHIELD WALL — Uprising token, protected locations & detonation
    ============================================================ */
-/* Leave room between the two Arrakis bands for the token below Spice Refinery. */
-#game[data-variant="uprising"] .map-bands{gap:24px}
+/* Uprising Arrakis map: unprotected locations on the left and the three
+   Shield Wall locations grouped on the right, inside one printed-style border. */
+#game[data-variant="uprising"] .map-bands.sw-layout{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:14px;align-items:center;justify-content:stretch;
+  width:100%;max-width:none;flex:0 0 auto;
+}
+.map-bands.sw-layout .map-side{
+  display:flex;flex-direction:column;gap:16px;
+  width:100%;min-width:0;min-height:0;
+  padding:12px 12px 13px;
+}
+.map-bands.sw-layout .map-side .map-band{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;width:100%;min-width:0;flex:none;align-items:start;
+}
+.map-bands.sw-layout .map-side .map-band .space{
+  width:100%;max-width:none;min-width:0;flex:none;
+}
+.map-side-shield{position:relative;isolation:isolate}
+.sw-zone-border{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+.sw-zone-border path{
+  fill:rgba(19,76,71,.12);stroke:rgba(246,230,194,.8);stroke-width:1.5;
+  vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(126,230,214,.22));
+  transition:fill .2s,stroke .2s,filter .2s;
+}
+.map-side-shield.breached .sw-zone-border path{
+  fill:rgba(52,27,21,.16);stroke:rgba(190,158,136,.48);
+  stroke-dasharray:6 4;filter:none;
+}
+.map-side-shield .map-band{position:relative;z-index:1}
+.sw-zone-label{
+  position:absolute;z-index:5;top:-9px;left:16px;
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 7px 2px 5px;border:1px solid rgba(246,230,194,.82);border-radius:999px;
+  background:linear-gradient(180deg,#1d6a63,#0c3935);color:#effffb;
+  font-family:var(--font-display);font-size:7.5px;font-weight:700;
+  letter-spacing:.13em;text-transform:uppercase;line-height:1.2;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 10px rgba(92,218,201,.22);
+  pointer-events:none;
+}
+.sw-zone-label svg{width:11px;height:11px;flex:0 0 auto}
+.map-side-shield.breached .sw-zone-label{
+  border-color:rgba(190,158,136,.55);background:linear-gradient(180deg,#4b2b22,#24140f);
+  color:#e0b8ac;box-shadow:0 2px 5px rgba(0,0,0,.45);
+}
+.sw-token-slot{display:block;min-width:0;min-height:1px}
 /* The Spice Refinery tile hosts the token just under its bottom edge. */
 .space.has-sw-token{overflow:visible;z-index:6}
 .space.has-sw-token:hover{z-index:8}
@@ -2190,27 +2235,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .shield-wall-token.breached .swt-dot{fill:#c99589;opacity:.55}
 .shield-wall-token.breached .swt-text{fill:#d8aaa0;opacity:.68}
 .shield-wall-token.breached .swt-slash{display:block}
-
-/* Protected locations (Arrakeen, Spice Refinery, Imperial Basin). */
-.space.sw-loc.sw-protected{
-  border-color:rgba(124,232,216,.76);
-  box-shadow:0 0 0 1px rgba(124,232,216,.24),0 0 18px rgba(78,205,188,.2),0 5px 14px rgba(0,0,0,.42);
-}
-.space.sw-loc.sw-protected .sp-art::after{
-  background:
-    linear-gradient(180deg,rgba(28,112,103,.18) 0%,rgba(6,5,3,.02) 34%,rgba(6,5,3,.02) 72%,rgba(22,94,88,.22) 100%),
-    linear-gradient(90deg,rgba(6,5,3,.28) 0%,rgba(6,5,3,0) 20%,rgba(6,5,3,0) 72%,rgba(6,5,3,.28) 100%);
-}
-.space.sw-loc .sw-badge{
-  position:absolute;right:4px;bottom:4px;z-index:4;
-  display:inline-flex;align-items:center;justify-content:center;
-  width:19px;height:19px;border-radius:50%;pointer-events:none;
-  color:#c9fff5;
-  background:radial-gradient(circle at 38% 28%,rgba(45,143,132,.98),rgba(7,35,32,.96));
-  border:1px solid rgba(154,239,225,.8);
-  box-shadow:0 2px 7px rgba(0,0,0,.65),0 0 10px rgba(76,213,196,.28);
-}
-.space.sw-loc .sw-badge svg{width:12px;height:12px}
 
 /* Conflict card: protected-conflict / detonation affordance chips. */
 .cc-shieldrow{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
@@ -2246,7 +2270,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .sw-status.breached .sw-status-locs{color:rgba(230,190,178,.58)}
 
 @media(max-width:760px){
-  #game[data-variant="uprising"] .map-bands{gap:20px}
+  #game[data-variant="uprising"] .map-bands.sw-layout{gap:10px}
+  .map-bands.sw-layout .map-side{padding:9px 8px 10px;gap:12px}
+  .map-bands.sw-layout .map-side .map-band{gap:7px}
+  .sw-zone-label{top:-8px;left:9px;padding:1px 5px 1px 4px;font-size:6.2px;letter-spacing:.1em;gap:3px}
+  .sw-zone-label svg{width:9px;height:9px}
   .shield-wall-token{width:72px;transform:translate(-50%,-34%)}
   .cc-shield{font-size:7px;padding:1px 4px}
   .cc-shield b{letter-spacing:.04em}
@@ -2265,6 +2293,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   #game[data-variant="uprising"] .sw-status-token{width:22px}
   #game[data-variant="uprising"] .sw-status-copy{font-size:6.2px}
   #game[data-variant="uprising"] .sw-status-copy b{font-size:6.2px}
-  #game[data-variant="uprising"] .map-bands{gap:21px}
+  .map-bands.sw-layout{gap:10px}
+  .map-bands.sw-layout .map-side{padding:9px 8px 10px;gap:12px}
+  .map-bands.sw-layout .map-side .map-band{gap:7px}
+  .sw-zone-label{top:-8px;left:9px;font-size:6.2px;padding:1px 5px 1px 4px}
   .shield-wall-token{width:58px}
 }
