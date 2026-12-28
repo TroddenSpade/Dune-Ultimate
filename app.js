@@ -68,17 +68,7 @@
     return Object.prototype.hasOwnProperty.call(SW_SPACE_LOCATIONS, id);
   }
   function shieldTokenSVG() {
-    return `<svg class="swt-svg" viewBox="0 0 96 24" aria-hidden="true">
-      <path class="swt-banner" d="M3 1.5h90l-6.5 10.5 6.5 10.5H3l6.5-10.5z"/>
-      <g class="swt-mark" transform="translate(18 12)">
-        <path d="M-5.8 4.2a5.8 5.8 0 0 1 11.6 0"/>
-        <path d="M-8.5 4.2a8.5 8.5 0 0 1 17 0" opacity=".62"/>
-        <circle r="2.1"/>
-        <circle class="swt-dot" r=".8"/>
-      </g>
-      <text class="swt-text" x="30" y="14.6">SHIELD WALL</text>
-      <path class="swt-slash" d="M9 4 86 20"/>
-    </svg>`;
+    return `<img class="swt-img" src="assets/uprising/shield-wall-token.png" alt="" draggable="false" />`;
   }
   const SHIELD_ICON_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13 3v4.3c0 3.2-2 5.6-5 7-3-1.4-5-3.8-5-7V3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 8a2.6 2.6 0 0 1 5.2 0" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="8.1" cy="8" r="1.15" fill="currentColor"/></svg>';
   const DETONATE_ICON_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 13.4 5v6L8 14.6 2.6 11V5z" fill="#5a1a12" stroke="#e3b85a" stroke-width="1.1"/><path d="m8 3.4 1.1 2.6 2.2-.7-1.3 2.1 1.9 1.2-2.3.7.2 2.5L8 10.3l-1.8 1.5.2-2.5-2.3-.7 1.9-1.2L4.7 5.3l2.2.7z" fill="#f0c14b"/><path d="m8.4 5.6-1.2 2 1 .7-.9 1.9" fill="none" stroke="#a62c1c" stroke-width=".9" stroke-linejoin="round"/></svg>';
@@ -765,14 +755,10 @@
         </span>`
       : '';
     // Protected locations are grouped inside the Shield Wall border on the
-    // right of the Arrakis map. The token sits below Spice Refinery.
+    // right of the Arrakis map. The Shield Wall token itself sits in the
+    // marked slot at the lower-left of that cluster, below Spice Refinery.
     const swLoc = D.VARIANT === 'uprising' && shieldWallProtectedSpace(sp.id);
     if (swLoc) cls.push('sw-loc');
-    const swToken = D.VARIANT === 'uprising' && sp.id === 'spice-refinery';
-    if (swToken) cls.push('has-sw-token');
-    const swTokenHTML = swToken
-      ? `<span class="shield-wall-token ${S.shieldWall ? 'standing' : 'breached'}" role="img" aria-label="${S.shieldWall ? 'Shield Wall token standing — protects Arrakeen, Spice Refinery and Imperial Basin from sandworms' : 'Shield Wall breached — token removed and returned to the box'}" title="${S.shieldWall ? 'Shield Wall standing — protects Arrakeen, Spice Refinery and Imperial Basin' : 'Shield Wall breached — token returned to the box'}">${shieldTokenSVG()}</span>`
-      : '';
     return `<button class="${cls.join(' ')}" data-space="${esc(sp.id)}"${stAttr} aria-label="${esc(sp.name)} — ${esc(spaceEffectText(sp))}" title="${esc(sp.text || spaceEffectText(sp))}">
       <span class="sp-art" style="background-image:url('${spaceImage(sp.id)}')">
         <span class="sp-tl">
@@ -785,7 +771,6 @@
         ${occ ? `<span class="sp-tokens">${occ}</span>` : ''}
         ${flag}${bank}${seats}
       </span>
-      ${swTokenHTML}
     </button>`;
   }
 
@@ -1148,7 +1133,9 @@
             <span class="sw-zone-label">${SHIELD_ICON_SVG}<b>Shield Wall</b></span>
             <div class="map-band map-band-city" aria-label="Protected Cities of Arrakis">${cityShield.map((s) => spaceHTML(s, ctx)).join('')}</div>
             <div class="map-band map-band-desert map-band-shield" aria-label="Protected Deep Desert">
-              <span class="sw-token-slot" aria-hidden="true"></span>
+              <span class="sw-token-slot${shieldStanding ? ' standing' : ' breached'}" title="${shieldStanding ? 'Shield Wall token standing in its marked area below Spice Refinery — protects Arrakeen, Spice Refinery and Imperial Basin from sandworms. Detonation effects may remove it.' : 'Shield Wall breached — the token has been removed and returned to the box; sandworms may be summoned to any Conflict.'}">
+                <span class="shield-wall-token ${shieldStanding ? 'standing' : 'breached'}" role="img" aria-label="${shieldStanding ? 'Shield Wall token standing — protects Arrakeen, Spice Refinery and Imperial Basin from sandworms' : 'Shield Wall breached — token removed and returned to the box'}">${shieldTokenSVG()}</span>
+              </span>
               ${desertShield.map((s) => spaceHTML(s, ctx)).join('')}
             </div>
           </div>
