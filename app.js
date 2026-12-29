@@ -82,7 +82,7 @@
     return `assets/cards/${kind}/${def.id}.webp`;
   }
   function leaderImage(id) {
-    const l = (D.LEADERS || []).find((x) => x.id === id);
+    const l = (D.LEADERS || []).find((x) => x.id === id) || (D.REVEREND_MOTHER_JESSICA && D.REVEREND_MOTHER_JESSICA.id === id ? D.REVEREND_MOTHER_JESSICA : null);
     if (l && l.img) return upAsset(l.img);
     return `assets/cards/leader/${id}.webp`;
   }
@@ -97,8 +97,8 @@
   }
   function spaceImage(id) {
     const s = (D.SPACES || []).find((x) => x.id === id);
-    if (s && s.img) return upAsset(s.img) + '?v=59';
-    return `assets/spaces/${id}.webp?v=59`;
+    if (s && s.img) return upAsset(s.img) + '?v=60';
+    return `assets/spaces/${id}.webp?v=60`;
   }
   function imgTag(src, alt, cls) {
     return `<img class="${cls || ''}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" draggable="false">`;
@@ -157,7 +157,7 @@
       case 'if': return `If ${condText(e.arg)}: ${effList(e.then)}`;
       case 'or': return (e.or || []).map(effList).join(' / ');
       case 'pay': return `Pay ${costText(e.cost)}: ${effList(e.then)}`;
-      case 'oppgarrison': return 'An opponent loses a garrison troop';
+      case 'oppgarrison': return 'Each opponent loses a garrison troop';
       case 'oppdiscard': return `An opponent discards ${n}`;
       case 'oppchoose': return 'Test of Humanity';
       case 'smf': return `${n} Persuasion off each Spice Must Flow`;
@@ -183,8 +183,31 @@
       case 'acquire': return `Acquire a card costing ${n} or less`;
       case 'discard': return `Discard ${n} card${n > 1 ? 's' : ''}`;
       case 'ignoreinf': return 'Ignore Influence requirements this turn';
-      case 'deployall': return 'Deploy all garrison troops';
-      default: return e.kind || '';
+      case 'deployall': return 'Deploy troops recruited this turn';
+      case 'highcouncilvisit': return 'Take a High Council seat, or revisit for bonus';
+      case 'exchangeintrigue': return 'May exchange an Intrigue card';
+      case 'returnself': return 'Return this card to hand';
+      case 'recalledspy': return 'if you recalled a Spy';
+      case 'buysolari': return 'Acquire a card to hand with Solari';
+      case 'percontract': return '+1 Persuasion per completed contract';
+      case 'infchoose2': return 'Gain 1 Influence with two different Factions';
+      case 'infchoice': return 'Gain Influence with one of two Factions';
+      case 'calltoarms': return 'Recruit 1 troop whenever you acquire a card this Reveal';
+      case 'distraction': return 'When deploying 3+ units this turn, place a Spy';
+      case 'specialmission': return 'Place a City Spy OR recall a Spy to destroy Shield Wall + 2 spice';
+      case 'flipicon': return 'Flip a matching/wild Conflict or Objective for 1 VP';
+      case 'swordsemperors': return '+1 strength per Emperor card revealed';
+      case 'swordsperother': return '+1 strength per other revealed card providing swords';
+      case 'drawworms': return 'Draw 1 card per sandworm in the Conflict';
+      case 'inspect3': return 'Look at top 3: draw 1, discard 1, trash 1';
+      case 'manipulate': return 'Set aside a Row card (acquire later for 1 less)';
+      case 'destroywall': return 'Destroy the Shield Wall';
+      case 'retreatspy': return 'Retreat 1–2 troops to place a Spy';
+      case 'retreatcontract': return 'Retreat 1–2 troops to complete a contract';
+      case 'treacherous': return 'Trash this and an Emperor card to gain 2 Influence instead of 1';
+      case 'spaceinfbonus': return '+1 extra Influence with the space’s Faction';
+      case 'oppdiscardall': return 'Each opponent discards 1 card';
+      case 'default': return e.kind || '';
     }
   }
   function effList(list) { return (list || []).map(effText).filter(Boolean).join(', ') || '—'; }
@@ -201,7 +224,7 @@
   }
   function rewardText(rewards) {
     return (rewards || []).map((r) => {
-      switch (r.k) {
+      switch (r.k || r.kind) {
         case 'vp': return `+${r.n} VP`;
         case 'spice': return `+${r.n} Spice`;
         case 'solari': return `+${r.n} Solari`;
@@ -221,6 +244,7 @@
     }).join(', ');
   }
   function spaceEffectText(sp) {
+    if (sp.text) return sp.text;
     if (sp.maker) {
       const base = sp.id === 'imperial-basin' ? 1 : sp.id === 'hagga' ? 2 : 3;
       return `Harvest ${base} spice (+ bonus)`;
@@ -239,6 +263,16 @@
     const c = sp.cost || [];
     if (!c.length) return ''; // free spaces show no cost chip
     return `<span class="sp-cost">${c.map((x) => `<span class="sp-cost-i">${pip(x.kind)}${x.n}</span>`).join('')}</span>`;
+  }
+
+  function reqLabel(req) {
+    if (!req) return '';
+    if (req === 'fremen2') return '2 Fremen inf.';
+    if (req === 'noswordmaster') return 'Once / game';
+    if (req === 'nocouncil') return 'Once / game';
+    const m = String(req).match(/^inf:(\w+):(\d+)$/);
+    if (m) return `${m[2]} ${D.FACTIONS[m[1]] ? (D.FACTIONS[m[1]].short || D.FACTIONS[m[1]].name) : m[1]} inf.`;
+    return req;
   }
   const GAIN_LABEL = {
     draw: 'Draw', intrigue: 'Intrigue', vp: 'VP', contract: 'Contract', spy: 'Spy',
@@ -462,7 +496,7 @@
         ${sp.faction ? `<div><b>Influence:</b> +1 ${esc(D.FACTIONS[sp.faction].name)}</div>` : ''}
         ${sp.combat ? '<div><b>Combat:</b> you may deploy troops here.</div>' : ''}
         ${sp.maker ? `<div><b>Maker:</b> banked spice +${st.bonusSpice || 0}. Unoccupied makers accumulate +1 spice each round.</div>` : ''}
-        ${sp.req ? `<div><b>Requirement:</b> ${sp.req === 'fremen2' ? '2 Fremen influence' : 'Once per game'}</div>` : ''}
+        ${sp.req ? `<div><b>Requirement:</b> ${esc(reqLabel(sp.req))}</div>` : ''}
         ${D.CONTROL[spId] ? `<div><b>Control:</b> ${esc(D.CONTROL[spId].name)}</div>` : ''}
         ${spId === 'council' ? `<div class="zm-seats"><b>High Council seats:</b> <span class="sp-seats-inline">${S.players.map((p) => `<i class="seat${p.council ? ' on' : ''}" style="--pc:${p.color}" title="${esc(p.name)}${p.council ? ' — High Council' : ''}"></i>`).join('')}</span></div>` : ''}
       </div>
@@ -489,9 +523,10 @@
               <span class="cd-chip">Copies <b>${def.copies || 1}</b></span>
             </div>
             <div class="itext">
+              ${def.text ? `<div class="eff-line"><b>Text</b><span>${esc(def.text)}</span></div>` : `
               <div class="eff-line"><b>Agent</b><span>${def.agent && def.agent.length ? effList(def.agent) : '—'}</span></div>
               <div class="eff-line"><b>Reveal</b><span>${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</span></div>
-              ${def.acquire && def.acquire.length ? `<div class="eff-line"><b>Acquire</b><span>${effList(def.acquire)}</span></div>` : ''}
+              ${def.acquire && def.acquire.length ? `<div class="eff-line"><b>Acquire</b><span>${effList(def.acquire)}</span></div>` : ''}`}
             </div>
           </div>
         </div>`;
@@ -508,7 +543,7 @@
         </div>`;
       }
     } else if (data.type === 'leader') {
-      def = D.LEADERS.find((l) => l.id === data.id);
+      def = D.LEADERS.find((l) => l.id === data.id) || (D.REVEREND_MOTHER_JESSICA && D.REVEREND_MOTHER_JESSICA.id === data.id ? D.REVEREND_MOTHER_JESSICA : null);
       if (def) {
         html = `<div class="modal-card">
           ${imgTag(leaderImage(def.id), def.name, 'full')}
@@ -690,7 +725,9 @@
         <span class="st">Deck <b>${p.deck.length}</b></span>
         <span class="st">Hand <b>${p.hand.length}</b></span>
         <span class="st">Intrigue <b>${p.intrigue.length}</b></span>
+        ${D.VARIANT === 'uprising' ? `<span class="st">Spies <b>${p.spies}</b></span><span class="st">Contracts <b>${p.completedContracts || 0}</b></span>` : ''}
       </div>
+      ${D.VARIANT === 'uprising' && p.objective ? `<div class="pc-obj"><b>Objective:</b> ${esc(p.objective.name)}${p.objectiveFlipped ? ' (flipped)' : ''}${p.objective.firstPlayer ? ' ★ First' : ''}</div>` : ''}
       <div class="pc-infl">${playerInfluenceHTML(p)}</div>
       ${badges ? `<div class="pc-badges">${badges}</div>` : ''}
     </article>`;
@@ -742,7 +779,7 @@
       }
     }
     const bank = sp.maker && st.bonusSpice ? `<span class="sp-bank">✦ ${st.bonusSpice} banked</span>` : '';
-    const reqChip = sp.req ? `<span class="tagchip req">${sp.req === 'fremen2' ? '2 Fremen inf.' : 'once / game'}</span>` : '';
+    const reqChip = sp.req ? `<span class="tagchip req">${esc(reqLabel(sp.req))}</span>` : '';
     const makerChip = sp.maker ? '<span class="tagchip maker">✦ Maker</span>' : '';
     const facChip = sp.faction ? `<span class="tagchip fac-inf" style="color:${D.FACTIONS[sp.faction].color};border-color:${D.FACTIONS[sp.faction].color}66">+1 ${D.FACTIONS[sp.faction].short}</span>` : '';
     const stAttr = style ? ` style="${style}"` : '';
@@ -1065,10 +1102,11 @@
 
   function spyBoxHTML(S) {
     const rows = (D.POSTS || []).map((post) => {
-      const owner = S.posts ? S.posts[post.id] : null;
-      const who = owner === null || owner === undefined ? '—' : (S.players[owner] ? S.players[owner].name : '?');
+      const raw = S.posts ? S.posts[post.id] : null;
+      const owners = Array.isArray(raw) ? raw : (raw === null || raw === undefined ? [] : [raw]);
+      const who = owners.length ? owners.map((idx) => S.players[idx] ? S.players[idx].name : '?').join(', ') : '—';
       const names = post.spaces.map((id) => { const s = D.SPACES.find((x) => x.id === id); return s ? s.name : id; }).join(', ');
-      return `<div class="spyrow"><span class="spyname">${esc(names)}</span><span class="spyown ${owner === null || owner === undefined ? 'dim' : ''}">${esc(who)}</span></div>`;
+      return `<div class="spyrow"><span class="spyname">${esc(names)}</span><span class="spyown ${owners.length ? '' : 'dim'}">${esc(who)}</span></div>`;
     }).join('');
     const standing = !!S.shieldWall;
     const meta = D.VARIANT === 'uprising'
@@ -1081,6 +1119,42 @@
     return `<div class="spybox">${rows}${meta}</div>`;
   }
 
+
+  function contractDef(id) { return (D.CONTRACTS || []).find((c) => c.id === id); }
+  function objectiveBoxHTML(S) {
+    const h = humanPlayer();
+    if (!h || !h.objective) return '';
+    const o = h.objective;
+    const icon = o.battleIcon || 'wild';
+    return `<div class="objbox">
+      <div class="obj-card${h.objectiveFlipped ? ' flipped' : ''}">
+        <span class="obj-icon" title="${esc(icon)} battle icon">${esc(icon === 'desertmouse' ? 'Mouse' : icon === 'crysknife' ? 'Knife' : icon === 'ornithopter' ? 'Ornithopter' : icon)}</span>
+        <span class="obj-copy"><b>${esc(o.name)}</b><small>${h.objectiveFlipped ? 'Flipped face down (matched)' : esc(o.text || '')}</small></span>
+        ${o.firstPlayer ? '<span class="obj-first" title="First Player marker">★ First</span>' : ''}
+      </div>
+    </div>`;
+  }
+  function contractsBoxHTML(S) {
+    if (D.VARIANT !== 'uprising') return '';
+    const h = humanPlayer();
+    const disp = (S.contractDisplay || []).map((id) => {
+      const c = contractDef(id);
+      if (!c) return '';
+      return `<div class="ctr-row"><img src="assets/uprising/${esc(c.img || '')}" alt="" loading="lazy"><span class="ctr-copy"><b>${esc(c.name)}</b><small>${esc(c.text || '')}</small></span></div>`;
+    }).join('');
+    const mine = h ? (h.activeContracts || []).map((id) => {
+      const c = contractDef(id);
+      return c ? `<div class="ctr-mine-row"><b>${esc(c.name)}</b><small>${esc(c.text || '')}</small></div>` : '';
+    }).join('') : '';
+    const done = h ? (h.completedContracts || 0) : 0;
+    return `<div class="contractbox">
+      <div class="ctr-label">Face-up Contracts${(S.rules && S.rules.noChoam) ? ' (CHOAM off)' : ''}</div>
+      ${disp || '<div class="dim">No contracts remain — contract icons give 2 Solari.</div>'}
+      ${mine ? `<div class="ctr-label">Your Active Contracts</div>${mine}` : ''}
+      <div class="ctr-done">Completed: <b>${done}</b></div>
+    </div>`;
+  }
+
   function renderBoardUprising(S) {
     const h = humanPlayer();
     const yourTurn = isYourTurn();
@@ -1089,7 +1163,7 @@
     const ghostCtx = { ...ctx, yourTurn: false, selDef: null };
     const rail = FACTIONS.map((f) => factionPanel(f, ctx)).join('');
     const zone = (area, title, sub) => {
-      const off = area === 'choam' && !choamEnabled;
+      const off = area === 'choam' && !choamEnabled && D.VARIANT !== 'uprising';
       let sp = D.SPACES.filter((s) => s.area === area);
       // High Council closes the council row so its seat bench can extend to the right.
       if (area === 'landsraad') sp = sp.filter((s) => s.id !== 'high-council').concat(sp.filter((s) => s.id === 'high-council'));
@@ -1109,6 +1183,8 @@
     $('#victorycol').innerHTML = `
       <section class="zone zone-vp"><div class="zone-head vp-head"><h3>Victory</h3><span class="zh-sub">10 to win</span></div><div class="track">${vpTrack(S)}</div></section>
       <section class="zone zone-phase"><div class="zone-head"><h3>Round</h3></div><div class="phase-list">${phaseList(S)}</div></section>
+      <section class="zone zone-objective"><div class="zone-head"><h3>Objective</h3></div>${objectiveBoxHTML(S)}</section>
+      <section class="zone zone-contracts"><div class="zone-head"><h3>Contracts</h3><span class="zh-sub">CHOAM</span></div>${contractsBoxHTML(S)}</section>
       <section class="zone zone-spies"><div class="zone-head"><h3>Spies</h3></div>${spyBoxHTML(S)}</section>`;
     $('#tablemid').classList.add('has-side');
 
@@ -1331,7 +1407,7 @@
     const yourTurn = isYourTurn();
     let cards = h.hand.map((c) => {
       const def = cardDef(c);
-      const hasAgentOption = (def.icons && def.icons.length) || cardHasKwisatz(def);
+      const hasAgentOption = (def.icons && def.icons.length) || cardHasKwisatz(def) || h.anyIconThisTurn;
       const canPlay = yourTurn && hasAgentOption && (h.agentsAvail > 0 || cardHasKwisatz(def));
       return `<div class="hcard${selectedUid === c.uid ? ' sel' : ''}${canPlay ? '' : ' noplay'}" data-uid="${esc(c.uid)}" title="${esc(def.name)}" aria-label="${esc(def.name)}">
         ${imgTag(cardImage(def), def.name)}
@@ -1340,8 +1416,8 @@
     }).join('') || '<span class="dim">No cards in hand.</span>';
 
     const plotCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && c.type === 'plot');
-    const combatCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && (c.type === 'combat' || c.type === 'combo'));
-    const endCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && c.type === 'endgame');
+    const combatCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && (c.type === 'combat' || c.type === 'combo' || (c.combat && c.combat.length)));
+    const endCards = h.intrigue.map((id) => D.INTRIGUES.find((c) => c.id === id)).filter((c) => c && (c.type === 'endgame' || (c.endgame && c.endgame.length)));
 
     let actions = '';
     if (yourTurn) {
@@ -1359,6 +1435,14 @@
     else hint = "Select a card in your hand, then choose a space on the board. Playing the Signet Ring card activates your Leader's Signet ability.";
 
     const leaderSlot = $('#leaderSlot');
+    const upExtra = D.VARIANT === 'uprising' ? `<span class="leader-up" title="Spies in supply / on board · Maker Hooks · Completed contracts · Objective${h.leader && h.leader.id === 'feyd-rautha-harkonnen' ? ' · Feyd training position' : ''}${h.leader && h.leader.id === 'lady-jessica' ? ' · Memories' : ''}">
+        <span title="Spies: ${h.spies} in supply, ${Math.max(0, (h.spySupply||3)-(h.spies||0))} on the board">🕵 <b>${h.spies}</b>/${h.spySupply || 3}</span>
+        ${h.makerHooks ? '<span title="Maker Hooks">🪝</span>' : ''}
+        <span title="Contracts completed">📜 <b>${h.completedContracts || 0}</b></span>
+        ${h.leader && h.leader.id === 'feyd-rautha-harkonnen' ? `<span title="Feyd Training track position">🥊 <b>${h.feydPos || 0}</b>/4</span>` : ''}
+        ${(h.memories || 0) > 0 ? `<span title="Memories on the Bene Gesserit area">🧠 <b>${h.memories}</b></span>` : ''}
+      </span>` : '';
+    const prescience = (h.leader && h.leader.id === 'paul') ? `<span class="leader-up" title="Prescience: you may look at the top card of your deck at any time">👁 <b>${esc(h.deck && h.deck.length ? cardDef(h.deck[h.deck.length - 1]).name : 'Deck empty')}</b></span>` : '';
     if (leaderSlot) leaderSlot.innerHTML = `
       <button type="button" class="dossier-tab" id="dossierTab" title="${esc(h.leader ? h.leader.name : 'Your Leader')}" aria-label="Open your leader details">
         ${h.leader ? `<img class="dt-art" src="${leaderImage(h.leader.id)}" alt="${esc(h.leader.name)}">` : '<span class="dt-glyph">◈</span>'}
@@ -1366,6 +1450,7 @@
           <span class="lres"><img src="assets/tokens/solari.png?v=1" alt="Solari"><b>${h.solari}</b></span>
           <span class="lres"><img src="assets/tokens/spice.png?v=1" alt="Spice"><b>${h.spice}</b></span>
           <span class="lres"><img src="assets/tokens/water.png?v=1" alt="Water"><b>${h.water}</b></span>
+          ${upExtra}${prescience}
         </span>
       </button>`;
     $('#handbar').innerHTML = `
@@ -1455,9 +1540,10 @@
               ${def.kind && def.kind !== 'imperium' ? `<span class="cd-chip">${esc(def.kind)}</span>` : ''}
             </div>
             <div class="itext">
+              ${def.text ? `<div class="eff-line"><b>Text</b><span>${esc(def.text)}</span></div>` : `
               <div class="eff-line"><b>Agent</b><span>${def.agent && def.agent.length ? effList(def.agent) : '—'}</span></div>
               <div class="eff-line"><b>Reveal</b><span>${def.reveal && def.reveal.length ? effList(def.reveal) : '—'}</span></div>
-              ${def.acquire && def.acquire.length ? `<div class="eff-line"><b>Acquire</b><span>${effList(def.acquire)}</span></div>` : ''}
+              ${def.acquire && def.acquire.length ? `<div class="eff-line"><b>Acquire</b><span>${effList(def.acquire)}</span></div>` : ''}`}
             </div>
           </div>
         </div>`;
@@ -1474,7 +1560,7 @@
             ${sp.faction ? `<div><b>Influence:</b> +1 ${esc(D.FACTIONS[sp.faction].name)}</div>` : ''}
             ${sp.combat ? '<div><b>Combat space:</b> you may deploy troops here.</div>' : ''}
             ${sp.maker ? `<div><b>Maker:</b> banked spice +${st.bonusSpice}. Unoccupied makers accumulate +1 spice each round.</div>` : ''}
-            ${sp.req ? `<div><b>Requirement:</b> ${sp.req === 'fremen2' ? '2 Fremen influence' : 'Once per game'}</div>` : ''}
+            ${sp.req ? `<div><b>Requirement:</b> ${esc(reqLabel(sp.req))}</div>` : ''}
             ${sp.control ? `<div><b>Control:</b> ${esc(D.CONTROL[sp.id] ? D.CONTROL[sp.id].name : sp.control)}</div>` : ''}
           </div>`;
       }
@@ -1489,7 +1575,7 @@
           <div>Alliances: ${FACTIONS.filter((f) => p.alliance[f] === p.idx).map((f) => D.FACTIONS[f].name).join(', ') || 'none'}</div>
         </div>`;
     } else if (ins && ins.type === 'leader') {
-      const l = D.LEADERS.find((x) => x.id === ins.id);
+      const l = D.LEADERS.find((x) => x.id === ins.id) || (D.REVEREND_MOTHER_JESSICA && D.REVEREND_MOTHER_JESSICA.id === ins.id ? D.REVEREND_MOTHER_JESSICA : null);
       if (l) {
         html = `<div class="inspector-card leader-detail">
           ${imgTag(leaderImage(l.id), l.name, 'large')}
@@ -1572,7 +1658,7 @@
     else {
       const def = cardDef(card);
       const kw = cardHasKwisatz(def);
-      if ((!def.icons || !def.icons.length) && !kw) {
+      if ((!def.icons || !def.icons.length) && !kw && !h.anyIconThisTurn) {
         window.UI.toast('That card has no Agent icon, so it can only be used during your Reveal turn.');
         selectedUid = null;
       } else if (h.agentsAvail <= 0 && !kw) {
@@ -1747,7 +1833,7 @@
     if (sp.combat) tags.push('Combat');
     if (sp.maker) tags.push('Maker');
     if (sp.faction && D.FACTIONS[sp.faction]) tags.push('+1 ' + (D.FACTIONS[sp.faction].short || D.FACTIONS[sp.faction].name));
-    if (sp.req) tags.push(sp.req === 'fremen2' ? '2 Fremen influence' : 'Once per game');
+    if (sp.req) tags.push(reqLabel(sp.req));
     if (sp.control) tags.push('Control');
     tip.innerHTML = `
       <div class="zt-kicker">${esc(AREA_LABEL[sp.area] || sp.area)}</div>
@@ -1871,6 +1957,8 @@
     if (nextBtn) nextBtn.onclick = () => goStep(wizardStep + 1);
     const startBtn = $('#startBtn');
     if (startBtn) startBtn.onclick = startGame;
+    const optChoam = $('#optChoam');
+    if (optChoam) optChoam.addEventListener('change', () => { if (chosenVariant === 'uprising') renderLeaders(); });
 
     initZoneTips();
     initDrawer();
@@ -2054,6 +2142,12 @@
   function selectVariant(v) {
     chosenVariant = v;
     D = window.DATA_VARIANTS[v] || window.DATA;
+    const mod = document.querySelector('#moduleBlock .st-copy');
+    if (mod) {
+      mod.innerHTML = v === 'uprising'
+        ? '<b>CHOAM module</b><small>20 contracts, 4 Imperium cards, 4 Intrigues &amp; Shaddam</small>'
+        : '<b>CHOAM spaces</b><small>Include the CHOAM agent spaces (Sell Melange · Contract)</small>';
+    }
     const grid = $('#gameSelect');
     if (grid) grid.querySelectorAll('.game-tile').forEach((b) => {
       const on = b.dataset.variant === v;
@@ -2073,7 +2167,10 @@
   }
 
   function orderedLeaders() {
-    return [...D.LEADERS].sort((a, b) => (a.complexity || 0) - (b.complexity || 0));
+    const optChoam = $('#optChoam');
+    const choamOn = optChoam ? optChoam.checked : true;
+    const pool = (D.LEADERS || []).filter((l) => !(chosenVariant === 'uprising' && !choamOn && l.module === 'choam'));
+    return pool.slice().sort((a, b) => (a.complexity || 0) - (b.complexity || 0));
   }
 
   function renderLeaders() {
@@ -2086,7 +2183,7 @@
         <span class="lc-name">${esc(l.name)}<br><span class="lc-house">${esc(l.house)}</span></span>
       </button>`).join('');
     gallery.querySelectorAll('.leader-chip').forEach((b) => { b.onclick = () => selectLeader(b.dataset.id); });
-    if (!D.LEADERS.some((l) => l.id === chosenLeader)) chosenLeader = ordered[0] ? ordered[0].id : null;
+    if (!ordered.some((l) => l.id === chosenLeader)) chosenLeader = ordered[0] ? ordered[0].id : null;
     if (chosenLeader) selectLeader(chosenLeader);
   }
 

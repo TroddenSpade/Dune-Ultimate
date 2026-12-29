@@ -78,16 +78,25 @@ window.DATA_UPRISING = {
    ],
    "gain": [
     {
-     "kind": "recallagent"
+     "kind": "exchangeintrigue",
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "recallagent",
+     "n": 1,
+     "arg": "other"
     },
     {
      "kind": "draw",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
-   "text": "Requires 2 Emperor Influence. Pay 3 Solari: recall one of your other Agents and draw a card. You may discard an Intrigue card to draw an Intrigue card.",
+   "text": "Requires 2 Emperor Influence. Pay 3 Solari: you may discard an Intrigue card to draw an Intrigue card. Recall one of your other Agents and draw a card.",
    "faction": "",
-   "img": "uprising-location-imperial-privilege.webp"
+   "img": "uprising-location-imperial-privilege.webp",
+   "module": false
   },
   {
    "id": "assembly-hall",
@@ -103,13 +112,15 @@ window.DATA_UPRISING = {
    "revealBonus": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "text": "Draw an Intrigue card. During your Reveal turn, gain 1 Persuasion if you have an Agent here.",
    "cost": [],
    "faction": "",
-   "img": "uprising-location-assembly-hall.webp"
+   "img": "uprising-location-assembly-hall.webp",
+   "module": false
   },
   {
    "id": "high-council",
@@ -124,12 +135,15 @@ window.DATA_UPRISING = {
    ],
    "gain": [
     {
-     "kind": "council"
+     "kind": "highcouncilvisit",
+     "n": 1,
+     "arg": ""
     }
    ],
-   "text": "Pay 5 Solari: take a Council seat (+2 Persuasion each Reveal). If already seated: gain 2 spice, 1 Intrigue and 3 troops.",
+   "text": "Pay 5 Solari. First visit: take a Council seat (+2 Persuasion each Reveal). Each later visit: gain 2 spice, draw an Intrigue card and recruit 3 troops.",
    "faction": "",
-   "img": "uprising-location-hight-council.webp"
+   "img": "uprising-location-hight-council.webp",
+   "module": false
   },
   {
    "id": "swordmaster",
@@ -144,12 +158,15 @@ window.DATA_UPRISING = {
    ],
    "gain": [
     {
-     "kind": "swordmaster"
+     "kind": "swordmaster",
+     "n": 1,
+     "arg": ""
     }
    ],
-   "text": "Pay 8 Solari (6 once any player has theirs): gain your third Agent. Once per game.",
+   "text": "Pay 8 Solari (6 once any player has their Swordmaster): gain your third Agent. Once per game.",
    "faction": "",
-   "img": "uprising-location-swordmaster.webp"
+   "img": "uprising-location-swordmaster.webp",
+   "module": false
   },
   {
    "id": "gather-support",
@@ -158,31 +175,35 @@ window.DATA_UPRISING = {
    "icon": "landsraad",
    "options": [
     {
-     "label": "0 Solari: 2 troops",
+     "label": "0 Solari: recruit 2 troops",
      "cost": [],
      "gain": [
       {
        "kind": "troops",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     },
     {
-     "label": "2 Solari: 2 troops and 1 water",
+     "label": "2 Solari: recruit 2 troops and gain 1 water",
      "cost": [
       {
        "kind": "solari",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ],
      "gain": [
       {
        "kind": "troops",
-       "n": 2
+       "n": 2,
+       "arg": ""
       },
       {
        "kind": "water",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -191,7 +212,8 @@ window.DATA_UPRISING = {
    "gain": [],
    "cost": [],
    "faction": "",
-   "img": "uprising-location-gather-support.webp"
+   "img": "uprising-location-gather-support.webp",
+   "module": false
   },
   {
    "id": "accept-contract",
@@ -207,10 +229,11 @@ window.DATA_UPRISING = {
      "kind": "contract"
     }
    ],
-   "text": "Draw a card, then take a Contract (or gain 2 Solari).",
+   "text": "Draw a card. If playing with CHOAM, take a Contract (or gain 2 Solari if none remain); otherwise gain 2 Solari.",
    "cost": [],
    "faction": "",
-   "img": "uprising-location-accept-contract.webp"
+   "img": "uprising-location-accept-contract.webp",
+   "module": false
   },
   {
    "id": "sardaukar",
@@ -227,15 +250,18 @@ window.DATA_UPRISING = {
    "gain": [
     {
      "kind": "intrigue",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "troops",
-     "n": 4
+     "n": 4,
+     "arg": ""
     }
    ],
-   "text": "Pay 4 spice: gain 1 Emperor Influence, draw an Intrigue card, recruit 4 troops.",
-   "img": "uprising-location-sardaukar.webp"
+   "text": "Pay 4 spice: gain 1 Emperor Influence, draw an Intrigue card and recruit 4 troops. Not a Combat space.",
+   "img": "uprising-location-sardaukar.webp",
+   "module": false
   },
   {
    "id": "dutiful-service",
@@ -250,7 +276,8 @@ window.DATA_UPRISING = {
    ],
    "text": "Gain 1 Emperor Influence, then take a Contract (or gain 2 Solari).",
    "cost": [],
-   "img": "uprising-location-dutiful-service.webp"
+   "img": "uprising-location-dutiful-service.webp",
+   "module": false
   },
   {
    "id": "heighliner",
@@ -272,7 +299,8 @@ window.DATA_UPRISING = {
     }
    ],
    "text": "Pay 5 spice: gain 1 Guild Influence, recruit 5 troops.",
-   "img": "uprising-location-heighliner.webp"
+   "img": "uprising-location-heighliner.webp",
+   "module": false
   },
   {
    "id": "deliver-supplies",
@@ -288,7 +316,8 @@ window.DATA_UPRISING = {
    ],
    "text": "Gain 1 Guild Influence and 1 water.",
    "cost": [],
-   "img": "uprising-location-deliver-supplies.webp"
+   "img": "uprising-location-deliver-supplies.webp",
+   "module": false
   },
   {
    "id": "shipping",
@@ -314,7 +343,8 @@ window.DATA_UPRISING = {
    ],
    "text": "Requires 2 Guild Influence. Pay 3 spice: 5 Solari and 1 Influence with any Faction.",
    "faction": "",
-   "img": "uprising-location-shipping.webp"
+   "img": "uprising-location-shipping.webp",
+   "module": false
   },
   {
    "id": "espionage",
@@ -339,7 +369,8 @@ window.DATA_UPRISING = {
     }
    ],
    "text": "Pay 1 spice: gain 1 B.G. Influence, draw a card and place a Spy.",
-   "img": "uprising-location-espionage.webp"
+   "img": "uprising-location-espionage.webp",
+   "module": false
   },
   {
    "id": "secrets",
@@ -355,7 +386,8 @@ window.DATA_UPRISING = {
    ],
    "text": "Gain 1 B.G. Influence and draw an Intrigue card, then steal an Intrigue card from an opponent with 4 or more.",
    "cost": [],
-   "img": "uprising-location-secrets.webp"
+   "img": "uprising-location-secrets.webp",
+   "module": false
   },
   {
    "id": "research-station",
@@ -380,7 +412,8 @@ window.DATA_UPRISING = {
     }
    ],
    "text": "Pay 2 water: recruit 2 troops and draw 2 cards.",
-   "img": "uprising-location-research-station.webp"
+   "img": "uprising-location-research-station.webp",
+   "module": false
   },
   {
    "id": "arrakeen",
@@ -401,7 +434,8 @@ window.DATA_UPRISING = {
    ],
    "text": "Recruit a troop and draw a card. Controller gains 1 Solari.",
    "cost": [],
-   "img": "uprising-location-arakeen.webp"
+   "img": "uprising-location-arakeen.webp",
+   "module": false
   },
   {
    "id": "spice-refinery",
@@ -440,7 +474,8 @@ window.DATA_UPRISING = {
    "text": "Gain 2 Solari, or 4 Solari if you paid 1 spice. Controller gains 1 Solari.",
    "gain": [],
    "cost": [],
-   "img": "uprising-location-spice-refinery.webp"
+   "img": "uprising-location-spice-refinery.webp",
+   "module": false
   },
   {
    "id": "sietch-tabr",
@@ -451,41 +486,48 @@ window.DATA_UPRISING = {
    "req": "inf:fremen:2",
    "options": [
     {
-     "label": "Maker Hooks, 1 troop, 1 water",
+     "label": "Maker Hooks, 1 troop and 1 water",
      "cost": [],
      "gain": [
       {
-       "kind": "makerhook"
+       "kind": "makerhook",
+       "n": 1,
+       "arg": ""
       },
       {
        "kind": "troops",
-       "n": 1
+       "n": 1,
+       "arg": ""
       },
       {
        "kind": "water",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     },
     {
-     "label": "1 water and recall a Spy",
+     "label": "1 water and optionally remove Shield Wall",
      "cost": [],
      "gain": [
       {
        "kind": "water",
-       "n": 1
+       "n": 1,
+       "arg": ""
       },
       {
-       "kind": "recallspy",
-       "n": 1
+       "kind": "detonate",
+       "n": 1,
+       "arg": ""
       }
      ]
     }
    ],
-   "text": "Requires 2 Fremen Influence. Choose: Maker Hooks + 1 troop + 1 water, or 1 water and recall a Spy.",
+   "text": "Requires 2 Fremen Influence. Choose: take Maker Hooks (if you do not already have them), recruit 1 troop and gain 1 water — OR — gain 1 water and you may remove the Shield Wall token.",
    "gain": [],
    "cost": [],
-   "img": "uprising-location-sietch-tabr.webp"
+   "img": "uprising-location-sietch-tabr.webp",
+   "module": false
   },
   {
    "id": "imperial-basin",
@@ -504,7 +546,8 @@ window.DATA_UPRISING = {
    "text": "Gain 1 spice plus any bonus spice here. Controller gains 1 spice.",
    "cost": [],
    "faction": "",
-   "img": "uprising-location-imperial-basin.webp"
+   "img": "uprising-location-imperial-basin.webp",
+   "module": false
   },
   {
    "id": "deep-desert",
@@ -526,31 +569,29 @@ window.DATA_UPRISING = {
      "gain": [
       {
        "kind": "spice",
-       "n": 4
+       "n": 4,
+       "arg": ""
       }
      ]
     },
     {
-     "label": "If you have Maker Hooks: 2 sandworms",
+     "label": "With Maker Hooks: summon 2 sandworms",
      "cost": [],
      "gain": [
       {
-       "kind": "if",
-       "arg": "makerhook",
-       "then": [
-        {
-         "kind": "sandworm",
-         "n": 2
-        }
-       ]
+       "kind": "sandworm",
+       "n": 2,
+       "arg": ""
       }
-     ]
+     ],
+     "req": "makerhook"
     }
    ],
-   "text": "Cost 3 water. Gain bonus spice here, then either 4 spice or, with Maker Hooks, 2 sandworms.",
+   "text": "Cost 3 water. Gain any bonus spice here, then choose: gain 4 spice OR, with Maker Hooks, summon two sandworms (if allowed by the Shield Wall).",
    "gain": [],
    "faction": "",
-   "img": "uprising-location-deet-desert.webp"
+   "img": "uprising-location-deet-desert.webp",
+   "module": false
   },
   {
    "id": "hagga-basin",
@@ -572,31 +613,29 @@ window.DATA_UPRISING = {
      "gain": [
       {
        "kind": "spice",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     },
     {
-     "label": "If you have Maker Hooks: 1 sandworm",
+     "label": "With Maker Hooks: summon 1 sandworm",
      "cost": [],
      "gain": [
       {
-       "kind": "if",
-       "arg": "makerhook",
-       "then": [
-        {
-         "kind": "sandworm",
-         "n": 1
-        }
-       ]
+       "kind": "sandworm",
+       "n": 1,
+       "arg": ""
       }
-     ]
+     ],
+     "req": "makerhook"
     }
    ],
-   "text": "Cost 1 water. Gain bonus spice here, then either 2 spice or, with Maker Hooks, 1 sandworm.",
+   "text": "Cost 1 water. Gain any bonus spice here, then choose: gain 2 spice OR, with Maker Hooks, summon one sandworm (if allowed by the Shield Wall).",
    "gain": [],
    "faction": "",
-   "img": "uprising-location-hagga-basin.webp"
+   "img": "uprising-location-hagga-basin.webp",
+   "module": false
   },
   {
    "id": "desert-tactics",
@@ -621,7 +660,8 @@ window.DATA_UPRISING = {
     }
    ],
    "text": "Cost 1 water: gain 1 Fremen Influence, recruit a troop and trash a card.",
-   "img": "uprising-location-desert-tactics.webp"
+   "img": "uprising-location-desert-tactics.webp",
+   "module": false
   },
   {
    "id": "fremkit",
@@ -638,7 +678,8 @@ window.DATA_UPRISING = {
    ],
    "text": "Gain 1 Fremen Influence and draw a card.",
    "cost": [],
-   "img": "uprising-location-fremkit.webp"
+   "img": "uprising-location-fremkit.webp",
+   "module": false
   }
  ],
  "POSTS": [
@@ -751,7 +792,7 @@ window.DATA_UPRISING = {
    "bondFaction": "",
    "acquire": [],
    "kind": "starter",
-   "text": "",
+   "text": "Reveal: Gain 2 Persuasion.",
    "copies": 2,
    "module": "",
    "graft": false,
@@ -780,7 +821,7 @@ window.DATA_UPRISING = {
    "bondFaction": "",
    "acquire": [],
    "kind": "starter",
-   "text": "",
+   "text": "Reveal: Gain 1 sword.",
    "copies": 2,
    "module": "",
    "graft": false,
@@ -812,7 +853,7 @@ window.DATA_UPRISING = {
    "bondFaction": "",
    "acquire": [],
    "kind": "starter",
-   "text": "",
+   "text": "Reveal: Gain 1 Persuasion.",
    "copies": 1,
    "module": "",
    "graft": false,
@@ -841,7 +882,7 @@ window.DATA_UPRISING = {
    "bondFaction": "",
    "acquire": [],
    "kind": "starter",
-   "text": "",
+   "text": "Reveal: Gain 1 Persuasion.",
    "copies": 2,
    "module": "",
    "graft": false,
@@ -870,7 +911,7 @@ window.DATA_UPRISING = {
    "bondFaction": "",
    "acquire": [],
    "kind": "starter",
-   "text": "",
+   "text": "Reveal: Gain 1 Persuasion.",
    "copies": 1,
    "module": "",
    "graft": false,
@@ -902,7 +943,7 @@ window.DATA_UPRISING = {
    "bondFaction": "",
    "acquire": [],
    "kind": "starter",
-   "text": "",
+   "text": "Agent: Trash this card. (Provides all four Faction Agent icons; no Reveal effect.)",
    "copies": 1,
    "module": "",
    "graft": false,
@@ -939,7 +980,7 @@ window.DATA_UPRISING = {
    "bondFaction": "",
    "acquire": [],
    "kind": "starter",
-   "text": "",
+   "text": "Agent: Use your Leader's Signet Ring ability. Reveal: Gain 1 Persuasion.",
    "copies": 1,
    "module": "",
    "graft": false,
@@ -956,26 +997,35 @@ window.DATA_UPRISING = {
    "icons": [
     "bg"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "if",
-     "arg": "spies:1",
+     "n": 1,
+     "arg": "spies:2",
      "then": [
       {
        "kind": "persuasion",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: place a Spy. Reveal: 1 persuasion, plus 2 with at least two Spies on the board.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -994,23 +1044,30 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "ally:bg",
      "then": [
       {
        "kind": "pay",
+       "n": 1,
+       "arg": "",
        "cost": [
         {
-         "kind": "trashintrigue"
+         "kind": "trashintrigue",
+         "n": 1,
+         "arg": ""
         }
        ],
        "then": [
         {
          "kind": "intrigue",
-         "n": 1
+         "n": 1,
+         "arg": ""
         },
         {
          "kind": "spice",
-         "n": 2
+         "n": 2,
+         "arg": ""
         }
        ]
       }
@@ -1020,12 +1077,13 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "With the Bene Gesserit alliance, trash an Intrigue to gain an Intrigue and 2 spice. Reveal: 2 persuasion.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1043,18 +1101,47 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "trash"
+     "kind": "trashcard",
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "card:emperor",
+     "then": [
+      {
+       "kind": "pay",
+       "n": 1,
+       "arg": "",
+       "cost": [
+        {
+         "kind": "trashcard",
+         "n": 1,
+         "arg": "emperor"
+        }
+       ],
+       "then": [
+        {
+         "kind": "swords",
+         "n": 3,
+         "arg": ""
+        }
+       ]
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: trash one card. Reveal: 2 persuasion; trash another Emperor card in play for 3 strength.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -1073,20 +1160,25 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "discard",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "intrigue",
-       "n": 1
+       "n": 1,
+       "arg": ""
       },
       {
        "kind": "draw",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -1094,16 +1186,32 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
-     "kind": "infany",
-     "n": -1
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "loseinf",
+       "n": 1,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "infany",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Discard a card to draw an Intrigue and a card. Reveal: 1 persuasion; lose 1 influence with a faction to gain 1 with another.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1123,11 +1231,25 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
+     "n": 1,
      "arg": "contracts:2",
      "then": [
       {
        "kind": "draw",
-       "n": 1
+       "n": 1,
+       "arg": ""
+      }
+     ]
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "contracts:4",
+     "then": [
+      {
+       "kind": "draw",
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -1135,17 +1257,19 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Draw one card with at least two completed contracts, and another with at least four. Reveal: 1 persuasion.",
    "copies": 1,
    "faction2": "",
    "bond": false,
    "card_set": "uprising",
-   "img": "uprising-imperium-cargo-runner.webp"
+   "img": "uprising-imperium-cargo-runner.webp",
+   "module": "choam"
   },
   {
    "id": "chani-clever-tactician",
@@ -1160,24 +1284,53 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "units:3",
      "then": [
       {
        "kind": "intrigue",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
    ],
    "reveal": [
     {
-     "kind": "retreat",
-     "n": 4
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "retreat",
+       "n": 2,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "swords",
+       "n": 4,
+       "arg": ""
+      }
+     ]
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "bond:fremen",
+     "then": [
+      {
+       "kind": "persuasion",
+       "n": 2,
+       "arg": ""
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "With at least three units in the Conflict, draw an Intrigue. Reveal: retreat two troops for 4 strength; Fremen Bond adds 2 persuasion.",
    "copies": 1,
    "faction2": "",
    "bond": true,
@@ -1196,16 +1349,25 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
+       "kind": "discard",
+       "n": 2,
+       "arg": ""
+      },
+      {
        "kind": "solari",
-       "n": 5
+       "n": 5,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "vp",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -1213,23 +1375,35 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
         "kind": "solari",
-        "n": 5
+        "n": 5,
+        "arg": ""
        }
       ],
       [
        {
         "kind": "pay",
+        "n": 1,
+        "arg": "",
         "cost": [
          {
           "kind": "solari",
-          "n": 5
+          "n": 5,
+          "arg": ""
          }
         ],
-        "then": []
+        "then": [
+         {
+          "kind": "council",
+          "n": 1,
+          "arg": ""
+         }
+        ]
        }
       ]
      ]
@@ -1237,7 +1411,7 @@ window.DATA_UPRISING = {
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Discard two cards and pay 5 Solari for 1 victory point. Reveal: gain 5 Solari, or pay 5 for a High Council seat if you lack one.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1252,16 +1426,23 @@ window.DATA_UPRISING = {
    "icons": [
     "spy"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "oppdiscardall",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "reveal": [
     {
      "kind": "spy",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Each opponent discards one card. Reveal: place two Spies.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1280,18 +1461,30 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "infany",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "trashself",
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: gain 1 influence with any faction, then trash this card. Reveal: 1 persuasion and 1 strength.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1309,15 +1502,20 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "discard",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
-       "kind": "contract"
+       "kind": "contract",
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -1325,20 +1523,40 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
         "kind": "spice",
-        "n": 1
+        "n": 1,
+        "arg": ""
        }
       ],
       [
        {
         "kind": "if",
-        "arg": "contracts:1",
+        "n": 1,
+        "arg": "contracts:4",
         "then": [
          {
-          "kind": "trashself"
+          "kind": "pay",
+          "n": 1,
+          "arg": "",
+          "cost": [
+           {
+            "kind": "trashself",
+            "n": 1,
+            "arg": ""
+           }
+          ],
+          "then": [
+           {
+            "kind": "vp",
+            "n": 1,
+            "arg": ""
+           }
+          ]
          }
         ]
        }
@@ -1348,12 +1566,13 @@ window.DATA_UPRISING = {
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: Discard a card to take a Contract. Reveal: Gain 1 spice, or if you have completed four or more contracts, trash this card to gain 1 Victory Point.",
    "copies": 1,
    "faction2": "",
    "bond": false,
    "card_set": "uprising",
-   "img": "uprising-imperium-delivery-agreement.webp"
+   "img": "uprising-imperium-delivery-agreement.webp",
+   "module": "choam"
   },
   {
    "id": "desert-power",
@@ -1366,11 +1585,13 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "makerthis",
      "then": [
       {
        "kind": "spice",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     }
@@ -1378,21 +1599,40 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
         "kind": "persuasion",
-        "n": 2
+        "n": 2,
+        "arg": ""
        }
       ],
       [
        {
         "kind": "if",
-        "arg": "always",
+        "n": 1,
+        "arg": "makerhook",
         "then": [
          {
-          "kind": "water",
-          "n": 1
+          "kind": "pay",
+          "n": 1,
+          "arg": "",
+          "cost": [
+           {
+            "kind": "water",
+            "n": 1,
+            "arg": ""
+           }
+          ],
+          "then": [
+           {
+            "kind": "sandworm",
+            "n": 1,
+            "arg": ""
+           }
+          ]
          }
         ]
        }
@@ -1402,7 +1642,7 @@ window.DATA_UPRISING = {
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Gain 2 spice if you visited a Maker space this turn. Reveal: 2 persuasion, or with Maker Hooks pay 1 water to summon a sandworm.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1419,18 +1659,26 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "trash"
+     "kind": "trashcard",
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: trash one card. Reveal: 1 persuasion and 1 strength.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -1447,18 +1695,30 @@ window.DATA_UPRISING = {
     "city",
     "spice"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "spyhere",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Place a Spy watching the space visited, even on an observation post occupied by an opponent. Reveal: 1 persuasion and 1 strength.",
    "copies": 2,
-   "faction2": "",
+   "faction2": "guild",
    "bond": false,
    "card_set": "uprising",
    "img": "uprising-imperium-double-agent.webp"
@@ -1474,19 +1734,47 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "water",
-     "n": 2
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "water",
+       "n": 2,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "draw",
+       "n": 2,
+       "arg": ""
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "bond:fremen",
+     "then": [
+      {
+       "kind": "water",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Pay 2 water to draw two cards. Reveal: 1 persuasion; Fremen Bond adds 1 water.",
    "copies": 1,
    "faction2": "",
    "bond": true,
@@ -1504,19 +1792,27 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
-     "then": []
+     "n": 1,
+     "arg": "makerthis",
+     "then": [
+      {
+       "kind": "troops",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "water",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Recruit 1 troop if you sent an Agent to a Maker space this turn. Reveal: 1 water.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1537,18 +1833,34 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "discard",
-     "n": 1
+     "n": 1,
+     "arg": "",
+     "then": [
+      {
+       "kind": "if",
+       "n": 1,
+       "arg": "discarded:guild",
+       "then": [
+        {
+         "kind": "draw",
+         "n": 2,
+         "arg": ""
+        }
+       ]
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Discard one card; if it is a Spacing Guild card, draw two. Reveal: 1 persuasion.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1566,16 +1878,32 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "discard",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "draw",
-       "n": 1
+       "n": 1,
+       "arg": ""
+      },
+      {
+       "kind": "if",
+       "n": 1,
+       "arg": "discarded:guild",
+       "then": [
+        {
+         "kind": "intrigue",
+         "n": 1,
+         "arg": ""
+        }
+       ]
       }
      ]
     }
@@ -1583,16 +1911,19 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
-    },
-    {
-     "kind": "infany",
-     "n": 1
+     "n": 2,
+     "arg": ""
     }
    ],
-   "acquire": [],
+   "acquire": [
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: Place a Spy. Agent: Discard a card to draw 1 card; if it was a Spacing Guild card, draw 1 Intrigue. Reveal: Gain 2 Persuasion. If you acquire The Spice Must Flow this turn, gain 1 Influence with each Faction you are spying on.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1609,20 +1940,38 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "inf",
-     "arg": "bg",
-     "n": 2
+     "kind": "if",
+     "n": 1,
+     "arg": "inf:bg:2",
+     "then": [
+      {
+       "kind": "troops",
+       "n": 1,
+       "arg": ""
+      },
+      {
+       "kind": "draw",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: If you have 2 Bene Gesserit Influence, recruit 1 troop and draw 1 card. Reveal: Gain 1 Persuasion and 1 sword.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1641,11 +1990,13 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "spies:1",
+     "n": 1,
+     "arg": "recalledspy",
      "then": [
       {
        "kind": "intrigue",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -1653,12 +2004,18 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Draw one Intrigue if you recalled a Spy this turn. Reveal: 1 persuasion and 1 strength.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1677,11 +2034,18 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "card:bg",
      "then": [
       {
        "kind": "draw",
-       "n": 1
+       "n": 1,
+       "arg": ""
+      },
+      {
+       "kind": "spy",
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -1689,29 +2053,40 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     },
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "recallspy",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "persuasion",
-       "n": 3
+       "n": 3,
+       "arg": ""
       }
      ]
     }
    ],
-   "acquire": [],
+   "acquire": [
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: Place a Spy. Agent: If you have another Bene Gesserit card in play, draw 1 card and place a Spy. Reveal: Gain 2 Persuasion; pay Recall 2 Spies to gain 3 Persuasion.",
    "copies": 1,
-   "faction2": "",
+   "faction2": "bg",
    "bond": false,
    "card_set": "uprising",
    "img": "uprising-imperium-in-high-places.webp"
@@ -1729,27 +2104,32 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "infany",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
-     "kind": "persuasion",
-     "n": 1
+     "kind": "percontract",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [
     {
-     "kind": "contract"
+     "kind": "contract",
+     "n": 1,
+     "arg": ""
     }
    ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: Take a Contract. Agent: Gain 1 Influence with any Faction. Reveal: Gain 1 Persuasion for each contract you have completed.",
    "copies": 1,
    "faction2": "",
    "bond": false,
    "card_set": "uprising",
-   "img": "uprising-imperium-interstellar-trade.webp"
+   "img": "uprising-imperium-interstellar-trade.webp",
+   "module": "choam"
   },
   {
    "id": "junction-headquarters",
@@ -1764,10 +2144,32 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "ally:guild",
      "then": [
       {
-       "kind": "trashintrigue"
+       "kind": "pay",
+       "n": 1,
+       "arg": "",
+       "cost": [
+        {
+         "kind": "trashintrigue",
+         "n": 1,
+         "arg": ""
+        },
+        {
+         "kind": "spice",
+         "n": 2,
+         "arg": ""
+        }
+       ],
+       "then": [
+        {
+         "kind": "vp",
+         "n": 1,
+         "arg": ""
+        }
+       ]
       }
      ]
     }
@@ -1775,20 +2177,23 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "water",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "troops",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "With the Guild alliance, trash an Intrigue and pay 2 spice for 1 victory point. Reveal: 1 persuasion, 1 water and 1 troop.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1806,23 +2211,31 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "sandworm",
-     "n": 1
+     "kind": "drawworms",
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     },
     {
      "kind": "swords",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swordsperother",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Draw a card for each sandworm you have in the Conflict. Reveal: 2 persuasion and 1 strength, plus 1 strength for each other revealed card providing strength.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1838,16 +2251,35 @@ window.DATA_UPRISING = {
     "fremen",
     "city"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "deck:3",
+     "then": [
+      {
+       "kind": "inspect3",
+       "n": 1,
+       "arg": ""
+      }
+     ]
+    }
+   ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 3,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: If your deck has 3 or more cards, look at the top 3; draw one, discard one, and trash one. Reveal: Gain 2 Persuasion and 3 swords.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1864,20 +2296,40 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "inf",
-     "arg": "bg",
-     "n": 2
+     "kind": "if",
+     "n": 1,
+     "arg": "inf:bg:2",
+     "then": [
+      {
+       "kind": "water",
+       "n": 1,
+       "arg": ""
+      }
+     ]
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "inf:fremen:2",
+     "then": [
+      {
+       "kind": "spice",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Gain 1 water at 2 Bene Gesserit influence and 1 spice at 2 Fremen influence. Reveal: 2 persuasion.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -1896,18 +2348,25 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "draw",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: draw one card. Reveal: 1 persuasion and 1 strength.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -1925,18 +2384,32 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "water",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "bond:fremen",
+     "then": [
+      {
+       "kind": "spice",
+       "n": 2,
+       "arg": ""
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: gain 1 water. Reveal: 1 persuasion; Fremen Bond adds 2 spice.",
    "copies": 1,
    "faction2": "",
    "bond": true,
@@ -1954,15 +2427,28 @@ window.DATA_UPRISING = {
     "bg",
     "fremen"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "spaceinf",
+     "n": 2,
+     "arg": ""
+    }
+   ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 2,
+     "arg": ""
     },
     {
      "kind": "troops",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [
@@ -1972,7 +2458,7 @@ window.DATA_UPRISING = {
     }
    ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: an Intrigue; gain 2 faction influence instead of 1. Reveal: 2 persuasion, 2 strength and 1 troop.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -1990,24 +2476,39 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "solari",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "council",
      "then": [
       {
        "kind": "persuasion",
-       "n": 2
+       "n": 2,
+       "arg": ""
+      },
+      {
+       "kind": "if",
+       "n": 1,
+       "arg": "swordmaster",
+       "then": [
+        {
+         "kind": "persuasion",
+         "n": 1,
+         "arg": ""
+        }
+       ]
       }
      ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: 2 Solari. Reveal: 2 persuasion with a High Council seat, plus 1 if you also have a Swordmaster.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2023,27 +2524,36 @@ window.DATA_UPRISING = {
     "emperor",
     "bg"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "buysolari",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     },
     {
      "kind": "solari",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "acquire": [
     {
      "kind": "solari",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: 2 Solari. Buy a card directly to hand with Solari instead of persuasion; reveal: 2 persuasion and 2 Solari.",
    "copies": 1,
-   "faction2": "",
+   "faction2": "bg",
    "bond": false,
    "card_set": "uprising",
    "img": "uprising-imperium-price-is-no-object.webp"
@@ -2059,26 +2569,48 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "contract"
+     "kind": "contract",
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
         "kind": "spice",
-        "n": 2
+        "n": 2,
+        "arg": ""
        }
       ],
       [
        {
         "kind": "if",
-        "arg": "contracts:1",
+        "n": 1,
+        "arg": "contracts:4",
         "then": [
          {
-          "kind": "trashself"
+          "kind": "pay",
+          "n": 1,
+          "arg": "",
+          "cost": [
+           {
+            "kind": "trashself",
+            "n": 1,
+            "arg": ""
+           }
+          ],
+          "then": [
+           {
+            "kind": "vp",
+            "n": 1,
+            "arg": ""
+           }
+          ]
          }
         ]
        }
@@ -2088,12 +2620,13 @@ window.DATA_UPRISING = {
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: Take a Contract. Reveal: Gain 2 spice, or if you have completed four or more contracts, trash this card to gain 1 Victory Point.",
    "copies": 1,
    "faction2": "",
    "bond": false,
    "card_set": "uprising",
-   "img": "uprising-imperium-priority-contracts.webp"
+   "img": "uprising-imperium-priority-contracts.webp",
+   "module": "choam"
   },
   {
    "id": "public-spectacle",
@@ -2106,11 +2639,13 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "spies:1",
+     "n": 1,
+     "arg": "recalledspy",
      "then": [
       {
        "kind": "infany",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -2118,12 +2653,18 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Gain 1 influence with any faction if you recalled a Spy this turn. Reveal: 1 persuasion and a Spy.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -2141,11 +2682,13 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "spies:1",
+     "n": 1,
+     "arg": "recalledspy",
      "then": [
       {
        "kind": "troops",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     }
@@ -2153,12 +2696,18 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "spice",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Recruit 2 troops if you recalled a Spy this turn. Reveal: 1 spice and 1 strength.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -2170,21 +2719,31 @@ window.DATA_UPRISING = {
    "name": "Reliable Informant",
    "cost": 2,
    "faction": "guild",
-   "icons": [],
-   "agent": [],
+   "icons": [
+    "guild"
+   ],
+   "agent": [
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": "emperor,bg,fremen"
+    }
+   ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "solari",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Place a Spy on the Emperor, Bene Gesserit or Fremen. Reveal: 1 persuasion and 1 Solari.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2200,16 +2759,28 @@ window.DATA_UPRISING = {
     "emperor",
     "landsraad"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "deployall",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "reveal": [
     {
-     "kind": "swords",
-     "n": 1
+     "kind": "persuasion",
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "swordsemperors",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: You may deploy any troops you recruit this turn to the Conflict. Reveal: Gain 2 Persuasion and 1 sword for each Emperor card you revealed (including this one).",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -2224,26 +2795,34 @@ window.DATA_UPRISING = {
    "icons": [
     "city"
    ],
-   "agent": [
-    {
-     "kind": "intrigue",
-     "n": 1
-    }
-   ],
+   "agent": [],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Reveal for 1 persuasion and 1 strength. When trashed, draw one Intrigue card.",
    "copies": 1,
    "faction2": "",
    "bond": false,
    "card_set": "uprising",
-   "img": "uprising-imperium-sardaukar-soldier.webp"
+   "img": "uprising-imperium-sardaukar-soldier.webp",
+   "trashFx": [
+    {
+     "kind": "intrigue",
+     "n": 1,
+     "arg": ""
+    }
+   ]
   },
   {
    "id": "shishakli",
@@ -2257,23 +2836,46 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
-       "kind": "trashcard"
+       "kind": "trashcard",
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "draw",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
    ],
-   "reveal": [],
+   "reveal": [
+    {
+     "kind": "swords",
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "bond:fremen",
+     "then": [
+      {
+       "kind": "inf",
+       "n": 1,
+       "arg": "fremen"
+      }
+     ]
+    }
+   ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Trash one card to draw one. Reveal: 2 strength; Fremen Bond adds 1 Fremen influence.",
    "copies": 1,
    "faction2": "",
    "bond": true,
@@ -2291,19 +2893,27 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
-     "then": []
+     "n": 1,
+     "arg": "makerthis",
+     "then": [
+      {
+       "kind": "spice",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Gain 1 spice if you sent an Agent to a Maker space this turn. Reveal: 1 persuasion.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -2321,29 +2931,47 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "spice",
-     "n": 4
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "spice",
+       "n": 4,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "vp",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "spymaker",
      "then": [
       {
        "kind": "spice",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Pay 4 spice for 1 victory point. Reveal: 1 persuasion, plus 2 spice if spying on a Maker space.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2362,11 +2990,13 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "card:bg",
      "then": [
       {
        "kind": "troops",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     }
@@ -2374,14 +3004,27 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "water",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "bond:fremen",
+     "then": [
+      {
+       "kind": "persuasion",
+       "n": 2,
+       "arg": ""
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Recruit 2 troops with another Bene Gesserit card in play. Reveal: 1 water; Fremen Bond adds 2 persuasion.",
    "copies": 1,
-   "faction2": "",
+   "faction2": "fremen",
    "bond": true,
    "card_set": "uprising",
    "img": "uprising-imperium-southern-elders.webp"
@@ -2397,16 +3040,32 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "discard",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "draw",
-       "n": 1
+       "n": 1,
+       "arg": ""
+      },
+      {
+       "kind": "if",
+       "n": 1,
+       "arg": "discarded:guild",
+       "then": [
+        {
+         "kind": "draw",
+         "n": 1,
+         "arg": ""
+        }
+       ]
       }
      ]
     }
@@ -2414,12 +3073,13 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: Discard a card to draw 1 card, and draw 1 more if it was a Spacing Guild card. Reveal: Gain 1 Persuasion.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2438,27 +3098,51 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "draw",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     },
     {
-     "kind": "infany",
-     "n": 1
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "spice",
+       "n": 3,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "infany",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: draw one; when discarded, gain 2 spice. Reveal: 2 persuasion; pay 3 spice for 1 influence with any faction.",
    "copies": 2,
    "faction2": "",
    "bond": false,
    "card_set": "uprising",
-   "img": "uprising-imperium-spacing-guild-s-favor.webp"
+   "img": "uprising-imperium-spacing-guild-s-favor.webp",
+   "discardFx": [
+    {
+     "kind": "spice",
+     "n": 2,
+     "arg": ""
+    }
+   ]
   },
   {
    "id": "spy-network",
@@ -2470,24 +3154,52 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "if",
-     "arg": "spies:1",
+     "n": 1,
+     "arg": "spies:2",
      "then": [
       {
-       "kind": "intrigue",
-       "n": 1
+       "kind": "pay",
+       "n": 1,
+       "arg": "",
+       "cost": [
+        {
+         "kind": "recallspy",
+         "n": 1,
+         "arg": ""
+        }
+       ],
+       "then": [
+        {
+         "kind": "intrigue",
+         "n": 1,
+         "arg": ""
+        }
+       ]
       }
      ]
     }
    ],
-   "acquire": [],
+   "acquire": [
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: place a Spy. Reveal: 2 persuasion and 1 strength; with at least two Spies on the board, recall one to draw one Intrigue.",
    "copies": 1,
-   "faction2": "",
+   "faction2": "guild",
    "bond": false,
    "card_set": "uprising",
    "img": "uprising-imperium-spy-network.webp"
@@ -2506,31 +3218,36 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "draw",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
-     "kind": "recallagent"
+     "kind": "recallagent",
+     "n": 1,
+     "arg": "other"
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     },
     {
      "kind": "spice",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "acquire": [
     {
      "kind": "inf",
-     "arg": "guild",
-     "n": 1
+     "n": 1,
+     "arg": "guild"
     }
    ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: Gain 1 Guild Influence. Agent: Draw 1 card and recall a different Agent (not the one just sent). Reveal: Gain 2 Persuasion and 2 spice.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2550,22 +3267,20 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "troops",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "reveal": [
     {
-     "kind": "persuasion",
-     "n": 2
-    },
-    {
-     "kind": "persuasion",
-     "n": 2
+     "kind": "perfaction",
+     "n": 2,
+     "arg": "fremen"
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: recruit 2 troops. Reveal: 2 persuasion per Fremen card in play, including this one.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2583,11 +3298,13 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "spies:1",
+     "n": 1,
+     "arg": "recalledspy",
      "then": [
       {
        "kind": "troops",
-       "n": 3
+       "n": 3,
+       "arg": ""
       }
      ]
     }
@@ -2595,12 +3312,24 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 3,
+     "arg": ""
     }
    ],
-   "acquire": [],
+   "acquire": [
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: a Spy; recruit 3 troops if you recalled a Spy this turn. Reveal: 1 persuasion and 3 strength.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2617,18 +3346,39 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "trashself"
+     "kind": "if",
+     "n": 1,
+     "arg": "spacefaction",
+     "then": [
+      {
+       "kind": "spaceinfbonus",
+       "n": 1,
+       "arg": ""
+      },
+      {
+       "kind": "trashself",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
-   "acquire": [],
+   "acquire": [
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "kind": "imperium",
-   "text": "",
+   "text": "Acquire: a Spy. Visiting a faction space grants 2 influence instead of 1, then trashes this card; reveal: 1 persuasion.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2648,22 +3398,26 @@ window.DATA_UPRISING = {
    ],
    "agent": [
     {
-     "kind": "trashself"
+     "kind": "treacherous",
+     "n": 1,
+     "arg": ""
     }
    ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "intrigue",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Trash this and an Emperor card from hand to gain 2 influence instead of 1. Reveal: 1 persuasion and an Intrigue.",
    "copies": 1,
    "faction2": "",
    "bond": false,
@@ -2683,14 +3437,27 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "card:bg",
      "then": [
       {
-       "kind": "trash"
-      },
-      {
-       "kind": "draw",
-       "n": 1
+       "kind": "pay",
+       "n": 1,
+       "arg": "",
+       "cost": [
+        {
+         "kind": "trashcard",
+         "n": 1,
+         "arg": ""
+        }
+       ],
+       "then": [
+        {
+         "kind": "draw",
+         "n": 1,
+         "arg": ""
+        }
+       ]
       }
      ]
     }
@@ -2698,12 +3465,18 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "With another Bene Gesserit card in play, trash a card and draw a card. Reveal: 2 persuasion and 1 strength.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -2725,12 +3498,13 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Provides all four faction Agent icons. Reveal: 1 persuasion.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -2748,13 +3522,41 @@ window.DATA_UPRISING = {
     "spice",
     "spy"
    ],
-   "agent": [],
-   "reveal": [],
+   "agent": [
+    {
+     "kind": "ignoreinf",
+     "n": 1,
+     "arg": ""
+    }
+   ],
+   "reveal": [
+    {
+     "kind": "or",
+     "n": 1,
+     "arg": "",
+     "or": [
+      [
+       {
+        "kind": "spy",
+        "n": 1,
+        "arg": ""
+       }
+      ],
+      [
+       {
+        "kind": "swords",
+        "n": 2,
+        "arg": ""
+       }
+      ]
+     ]
+    }
+   ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Ignore influence requirements on the space visited this turn. Reveal: place a Spy or gain 2 strength.",
    "copies": 1,
-   "faction2": "",
+   "faction2": "guild",
    "bond": false,
    "card_set": "uprising",
    "img": "uprising-imperium-undercover-asset.webp"
@@ -2769,16 +3571,46 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
      "kind": "troops",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "bond:fremen",
+     "then": [
+      {
+       "kind": "or",
+       "n": 1,
+       "arg": "",
+       "or": [
+        [
+         {
+          "kind": "deployx",
+          "n": 1,
+          "arg": ""
+         }
+        ],
+        [
+         {
+          "kind": "retreat",
+          "n": 1,
+          "arg": ""
+         }
+        ]
+       ]
+      }
+     ]
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Reveal: Gain 1 Persuasion and 1 troop. Fremen Bond: You may deploy or retreat 1 of your troops.",
    "copies": 2,
    "faction2": "",
    "bond": true,
@@ -2794,16 +3626,35 @@ window.DATA_UPRISING = {
     "city",
     "spice"
    ],
-   "agent": [],
+   "agent": [
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "card:bg",
+     "then": [
+      {
+       "kind": "returnself",
+       "n": 1,
+       "arg": ""
+      }
+     ]
+    }
+   ],
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "With another Bene Gesserit card in play, return this card to your hand. Reveal: 1 persuasion and 1 strength.",
    "copies": 2,
    "faction2": "",
    "bond": false,
@@ -2821,11 +3672,25 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "inf:emperor:2",
      "then": [
       {
        "kind": "solari",
-       "n": 2
+       "n": 2,
+       "arg": ""
+      }
+     ]
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "inf:guild:2",
+     "then": [
+      {
+       "kind": "spice",
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -2833,14 +3698,20 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "imperium",
-   "text": "",
+   "text": "Agent: If you have 2 Emperor Influence, gain 2 Solari. If you have 2 Guild Influence, gain 1 spice. Reveal: Gain 1 Persuasion and place a Spy.",
    "copies": 1,
-   "faction2": "",
+   "faction2": "guild",
    "bond": false,
    "card_set": "uprising",
    "img": "uprising-imperium-wheels-within-wheels.webp"
@@ -2857,11 +3728,13 @@ window.DATA_UPRISING = {
    "agent": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "inf:bg:2",
      "then": [
       {
        "kind": "draw",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -2869,12 +3742,13 @@ window.DATA_UPRISING = {
    "reveal": [
     {
      "kind": "persuasion",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "acquire": [],
    "kind": "reserve",
-   "text": "",
+   "text": "Agent: If you have 2 Bene Gesserit Influence, draw 1 card. Reveal: Gain 2 Persuasion.",
    "copies": 8,
    "card_set": "uprising",
    "img": "uprising-other-prepare-the-way.webp"
@@ -2899,7 +3773,7 @@ window.DATA_UPRISING = {
     }
    ],
    "kind": "reserve",
-   "text": "",
+   "text": "Reveal: Gain 1 spice. Acquire: Gain 1 Victory Point.",
    "copies": 10,
    "card_set": "uprising",
    "img": "uprising-other-the-spice-must-flow.webp"
@@ -2911,16 +3785,17 @@ window.DATA_UPRISING = {
    "name": "Muad'Dib",
    "house": "Atreides",
    "complexity": 1,
-   "ability": "Unpredictable Foe: Reveal Turn: If you have one or more sandworms in the Conflict: +1 Intrigue",
-   "signet": "Lead the Way: +1 Draw",
+   "ability": "Unpredictable Foe: Reveal Turn: If you have one or more sandworms in the Conflict, draw 1 Intrigue.",
+   "signet": "Lead the Way: Draw 1 card.",
    "signetCost": [],
-   "abilityFx": [
+   "abilityFx": [],
+   "signetFx": [
     {
-     "kind": "sandworm",
-     "n": 1
+     "kind": "draw",
+     "n": 1,
+     "arg": ""
     }
    ],
-   "signetFx": [],
    "card_set": "uprising",
    "img": "uprising-leader-muad-dib.webp"
   },
@@ -2929,11 +3804,17 @@ window.DATA_UPRISING = {
    "name": "Gurney Halleck",
    "house": "Atreides",
    "complexity": 1,
-   "ability": "Always Smiling: If you have 6 or more strength in the Conflict (10 in a six-player game): +1 Persuasion",
-   "signet": "Warmaster: +1 Troop",
+   "ability": "Always Smiling: Reveal Turn: If you have 6 or more strength in the Conflict (10 in a six-player game), gain 1 Persuasion.",
+   "signet": "Warmaster: Recruit 1 troop.",
    "signetCost": [],
    "abilityFx": [],
-   "signetFx": [],
+   "signetFx": [
+    {
+     "kind": "troops",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "card_set": "uprising",
    "img": "uprising-leader-gurney-halleck.webp"
   },
@@ -2942,16 +3823,17 @@ window.DATA_UPRISING = {
    "name": "Lady Jessica",
    "house": "Atreides",
    "complexity": 2,
-   "ability": "Other Memories: When you send an Agent to a Bene Gesserit board space, you may return all your memories to your supply, drawing a card for each one. Then flip this Leader over.",
-   "signet": "Spice Agony: Trade 1 Spice for 1 Intrigue card and move a troop from your supply to the Bene Gesserit area of the board. It is now a memory.",
-   "signetCost": [],
-   "abilityFx": [],
-   "signetFx": [
+   "ability": "Other Memories: When you send an Agent to a Bene Gesserit board space, you may return all your memories to your supply, drawing a card for each. Then flip this Leader to Reverend Mother Jessica.",
+   "signet": "Spice Agony: Pay 1 spice to draw 1 Intrigue and place 1 troop from your supply as a memory on the Bene Gesserit area of the board.",
+   "signetCost": [
     {
      "kind": "spice",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
+   "abilityFx": [],
+   "signetFx": [],
    "card_set": "uprising",
    "img": "uprising-leader-lady-jessica.webp"
   },
@@ -2961,58 +3843,24 @@ window.DATA_UPRISING = {
    "house": "Corrino",
    "complexity": 2,
    "ability": "Sardaukar Commander: Set aside both Sardaukar contracts. Only you can acquire them during the game.",
-   "signet": "Emperor of the Known Universe: Units can't be deployed to the Conflict this turn. +1 Solari and +1 Troop OR trade 3 Solari for +1 Influence",
+   "signet": "Emperor of the Known Universe: Units cannot be deployed to the Conflict this turn. Gain 1 Solari and recruit 1 troop OR pay 3 Solari to gain 1 Influence.",
    "signetCost": [],
-   "abilityFx": [
-    {
-     "kind": "contract"
-    }
-   ],
-   "signetFx": [
-    {
-     "kind": "or",
-     "or": [
-      [
-       {
-        "kind": "troops",
-        "n": 1
-       }
-      ],
-      []
-     ]
-    }
-   ],
+   "abilityFx": [],
+   "signetFx": [],
    "card_set": "uprising",
-   "img": "uprising-leader-shaddam-corrino-iv.webp"
+   "img": "uprising-leader-shaddam-corrino-iv.webp",
+   "module": "choam"
   },
   {
    "id": "princess-irulan",
    "name": "Princess Irulan",
    "house": "Corrino",
    "complexity": 2,
-   "ability": "Imperial Birthright: When you reach 2 Influence with the Emperor: +1 Intrigue",
-   "signet": "Chronicler's Insight: You may choose: Acquire a card that costs 1 Persuasion OR trash a card from your hand. If it has a cost of 1+ Persuasion: +2 Spice",
+   "ability": "Imperial Birthright: When you reach 2 Influence with the Emperor, draw 1 Intrigue.",
+   "signet": "Chronicler's Insight: Acquire a card costing 1 Persuasion or less to your hand OR trash a card from your hand. If that card costs 1 or more Persuasion, gain 2 Spice.",
    "signetCost": [],
-   "abilityFx": [
-    {
-     "kind": "inf",
-     "arg": "emperor",
-     "n": 2
-    }
-   ],
-   "signetFx": [
-    {
-     "kind": "or",
-     "or": [
-      [],
-      [
-       {
-        "kind": "trash"
-       }
-      ]
-     ]
-    }
-   ],
+   "abilityFx": [],
+   "signetFx": [],
    "card_set": "uprising",
    "img": "uprising-leader-princess-irulan.webp"
   },
@@ -3021,19 +3869,10 @@ window.DATA_UPRISING = {
    "name": "Lady Margot Fenring",
    "house": "Fenring",
    "complexity": 1,
-   "ability": "Loyalty: When you reach 2 Influence with the the Bene Gesserit, +2 Spice.",
-   "signet": "Arrakis Informant: +1 Spy on any purple space.",
+   "ability": "Loyalty: When you reach 2 Influence with the Bene Gesserit, gain 2 Spice.",
+   "signet": "Arrakis Informant: Place 1 Spy on an unoccupied observation post connected to a City space.",
    "signetCost": [],
-   "abilityFx": [
-    {
-     "kind": "infany",
-     "n": 2
-    },
-    {
-     "kind": "spice",
-     "n": 2
-    }
-   ],
+   "abilityFx": [],
    "signetFx": [],
    "card_set": "uprising",
    "img": "uprising-leader-lady-margot-fenring.webp"
@@ -3043,8 +3882,8 @@ window.DATA_UPRISING = {
    "name": "Feyd-Rautha Harkonnen",
    "house": "Harkonnen",
    "complexity": 1,
-   "ability": "Devious Strength: Reveal Turn: Recall a Spy for 2 Strength.",
-   "signet": "Personal Training: Move your Feyd token one space to the right on your Training track, earning the reward on the new space.",
+   "ability": "Devious Strength: Reveal Turn: You may recall 1 Spy to gain 2 strength.",
+   "signet": "Personal Training: Advance your Feyd token one space on your Training track and take its reward.",
    "signetCost": [],
    "abilityFx": [],
    "signetFx": [],
@@ -3056,15 +3895,10 @@ window.DATA_UPRISING = {
    "name": "Lady Amber Metulli",
    "house": "Metulli",
    "complexity": 1,
-   "ability": "Desert Scouts: Reveal Turn: You may retreat one of your troops.",
-   "signet": "Fill Coffers: +1 Solari and if you have an Alliance: +1 Spice",
+   "ability": "Desert Scouts: Reveal Turn: You may retreat 1 of your troops.",
+   "signet": "Fill Coffers: Gain 1 Solari, plus 1 Spice if you hold an Alliance.",
    "signetCost": [],
-   "abilityFx": [
-    {
-     "kind": "retreat",
-     "n": 1
-    }
-   ],
+   "abilityFx": [],
    "signetFx": [],
    "card_set": "uprising",
    "img": "uprising-leader-lady-amber-metulli.webp"
@@ -3074,16 +3908,11 @@ window.DATA_UPRISING = {
    "name": "Staban Tuek",
    "house": "—",
    "complexity": 3,
-   "ability": "Smuggle Spice: Whenever another player sends an Agent to a Maker board space you are spying on: +1 Spice.",
-   "signet": "Unseen Network: +1 Spy. If placed on green, you may trade 1 Spice for 3 Solari. If placed on a Faction space, you may trade 2 Solari for 1 Intrigue card.",
+   "ability": "Smuggle Spice: Whenever another player sends an Agent to a Maker board space you are spying on, gain 1 Spice. You start without Diplomacy.",
+   "signet": "Unseen Network: Place 1 Spy. If placed on a Landsraad post, you may pay 1 spice for 3 Solari. If placed on a Faction post, you may pay 2 Solari for 1 Intrigue.",
    "signetCost": [],
    "abilityFx": [],
-   "signetFx": [
-    {
-     "kind": "intrigue",
-     "n": 1
-    }
-   ],
+   "signetFx": [],
    "card_set": "uprising",
    "img": "uprising-leader-staban-tuek.webp"
   }
@@ -3096,17 +3925,31 @@ window.DATA_UPRISING = {
    "rewards": [
     [
      {
+      "kind": "vp",
+      "n": 1,
+      "arg": ""
+     },
+     {
+      "kind": "control",
+      "n": 1,
+      "arg": "arrakeen"
+     },
+     {
       "kind": "pay",
+      "n": 1,
+      "arg": "",
       "cost": [
        {
         "kind": "recallspy",
-        "n": 2
+        "n": 2,
+        "arg": ""
        }
       ],
       "then": [
        {
         "kind": "vp",
-        "n": 1
+        "n": 1,
+        "arg": ""
        }
       ]
      }
@@ -3114,25 +3957,30 @@ window.DATA_UPRISING = {
     [
      {
       "kind": "intrigue",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "spice",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "solari",
-      "n": 3
+      "n": 3,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "spice",
-      "n": 2
+      "n": 2,
+      "arg": ""
      },
      {
       "kind": "solari",
-      "n": 2
+      "n": 2,
+      "arg": ""
      }
     ]
    ],
@@ -3148,17 +3996,31 @@ window.DATA_UPRISING = {
    "rewards": [
     [
      {
+      "kind": "vp",
+      "n": 1,
+      "arg": ""
+     },
+     {
+      "kind": "control",
+      "n": 1,
+      "arg": "imperial-basin"
+     },
+     {
       "kind": "pay",
+      "n": 1,
+      "arg": "",
       "cost": [
        {
         "kind": "spice",
-        "n": 4
+        "n": 4,
+        "arg": ""
        }
       ],
       "then": [
        {
         "kind": "vp",
-        "n": 1
+        "n": 1,
+        "arg": ""
        }
       ]
      }
@@ -3166,13 +4028,15 @@ window.DATA_UPRISING = {
     [
      {
       "kind": "spice",
-      "n": 5
+      "n": 5,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "spice",
-      "n": 3
+      "n": 3,
+      "arg": ""
      }
     ]
    ],
@@ -3188,17 +4052,31 @@ window.DATA_UPRISING = {
    "rewards": [
     [
      {
+      "kind": "vp",
+      "n": 1,
+      "arg": ""
+     },
+     {
+      "kind": "control",
+      "n": 1,
+      "arg": "spice-refinery"
+     },
+     {
       "kind": "pay",
+      "n": 1,
+      "arg": "",
       "cost": [
        {
         "kind": "solari",
-        "n": 6
+        "n": 6,
+        "arg": ""
        }
       ],
       "then": [
        {
         "kind": "vp",
-        "n": 1
+        "n": 1,
+        "arg": ""
        }
       ]
      }
@@ -3206,17 +4084,20 @@ window.DATA_UPRISING = {
     [
      {
       "kind": "intrigue",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "spice",
-      "n": 3
+      "n": 3,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "spice",
-      "n": 3
+      "n": 3,
+      "arg": ""
      }
     ]
    ],
@@ -3233,39 +4114,47 @@ window.DATA_UPRISING = {
     [
      {
       "kind": "inf",
-      "arg": "guild",
-      "n": 1
+      "n": 1,
+      "arg": "guild"
      },
      {
-      "kind": "detonate"
+      "kind": "contract",
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 1
+      "n": 1,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "water",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "solari",
-      "n": 2
+      "n": 2,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 2
+      "n": 2,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "intrigue",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 1
+      "n": 1,
+      "arg": ""
      }
     ]
    ],
@@ -3279,21 +4168,30 @@ window.DATA_UPRISING = {
    "name": "Propaganda",
    "level": 3,
    "rewards": [
-    [],
+    [
+     {
+      "kind": "infchoose2",
+      "n": 1,
+      "arg": ""
+     }
+    ],
     [
      {
       "kind": "intrigue",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "spice",
-      "n": 3
+      "n": 3,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "spice",
-      "n": 3
+      "n": 3,
+      "arg": ""
      }
     ]
    ],
@@ -3396,32 +4294,43 @@ window.DATA_UPRISING = {
    "rewards": [
     [
      {
-      "kind": "spice",
-      "n": 1
+      "kind": "control",
+      "n": 1,
+      "arg": "spice-refinery"
+     },
+     {
+      "kind": "spy",
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "spice",
-      "n": 2
+      "n": 2,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "intrigue",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "spice",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 1
+      "n": 1,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "spice",
-      "n": 2
+      "n": 2,
+      "arg": ""
      }
     ]
    ],
@@ -3623,17 +4532,26 @@ window.DATA_UPRISING = {
    "rewards": [
     [
      {
+      "kind": "infany",
+      "n": 1,
+      "arg": ""
+     },
+     {
       "kind": "pay",
+      "n": 1,
+      "arg": "",
       "cost": [
        {
         "kind": "spice",
-        "n": 3
+        "n": 3,
+        "arg": ""
        }
       ],
       "then": [
        {
         "kind": "vp",
-        "n": 1
+        "n": 1,
+        "arg": ""
        }
       ]
      }
@@ -3641,25 +4559,30 @@ window.DATA_UPRISING = {
     [
      {
       "kind": "water",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "spice",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 1
+      "n": 1,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "spice",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 1
+      "n": 1,
+      "arg": ""
      }
     ]
    ],
@@ -3676,28 +4599,37 @@ window.DATA_UPRISING = {
     [
      {
       "kind": "inf",
-      "arg": "emperor",
-      "n": 1
+      "n": 1,
+      "arg": "emperor"
+     },
+     {
+      "kind": "spy",
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "solari",
-      "n": 2
+      "n": 2,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "solari",
-      "n": 4
+      "n": 4,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 1
+      "n": 1,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "solari",
-      "n": 3
+      "n": 3,
+      "arg": ""
      }
     ]
    ],
@@ -3713,37 +4645,48 @@ window.DATA_UPRISING = {
    "rewards": [
     [
      {
-      "kind": "detonate"
+      "kind": "contract",
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "water",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
-      "kind": "trash"
+      "kind": "trashcard",
+      "n": 1,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "water",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "spice",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
-      "kind": "trash"
+      "kind": "trashcard",
+      "n": 1,
+      "arg": ""
      }
     ],
     [
      {
       "kind": "water",
-      "n": 1
+      "n": 1,
+      "arg": ""
      },
      {
       "kind": "troops",
-      "n": 1
+      "n": 1,
+      "arg": ""
      }
     ]
    ],
@@ -3757,59 +4700,73 @@ window.DATA_UPRISING = {
   {
    "id": "backed-by-choam",
    "name": "Backed by CHOAM",
-   "type": "combat",
+   "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: lose 1 influence for 4 Solari. Combat: gain 4 strength with at least two completed contracts.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "loseinf",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "solari",
-       "n": 4
+       "n": 4,
+       "arg": ""
       }
      ]
     }
    ],
    "combat": [
     {
-     "kind": "contract"
-    },
-    {
-     "kind": "swords",
-     "n": 4
+     "kind": "if",
+     "n": 1,
+     "arg": "contracts:2",
+     "then": [
+      {
+       "kind": "swords",
+       "n": 4,
+       "arg": ""
+      }
+     ]
     }
    ],
    "endgame": [],
-   "img": "uprising-intrigue-backed-by-choam.webp"
+   "img": "uprising-intrigue-backed-by-choam.webp",
+   "module": "choam"
   },
   {
    "id": "buy-access",
    "name": "Buy Access",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: pay 5 Solari; choose two different Factions to gain 1 Influence with each.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "solari",
-       "n": 5
+       "n": 5,
+       "arg": ""
       }
      ],
      "then": [
       {
-       "kind": "infany",
-       "n": 1
+       "kind": "infchoose2",
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -3823,9 +4780,15 @@ window.DATA_UPRISING = {
    "name": "Call to Arms",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: during your Reveal turn this round, recruit 1 troop whenever you acquire a card.",
    "card_set": "uprising",
-   "plot": [],
+   "plot": [
+    {
+     "kind": "calltoarms",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "combat": [],
    "endgame": [],
    "img": "uprising-intrigue-call-to-arms.webp"
@@ -3835,12 +4798,46 @@ window.DATA_UPRISING = {
    "name": "Change Allegiences",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: lose 1 Faction influence to gain 1 Influence; you may also pay 3 spice to gain 1 more.",
    "card_set": "uprising",
    "plot": [
     {
-     "kind": "loseinf",
-     "n": 1
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "loseinf",
+       "n": 1,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "infany",
+       "n": 1,
+       "arg": ""
+      },
+      {
+       "kind": "pay",
+       "n": 1,
+       "arg": "",
+       "cost": [
+        {
+         "kind": "spice",
+         "n": 3,
+         "arg": ""
+        }
+       ],
+       "then": [
+        {
+         "kind": "infany",
+         "n": 1,
+         "arg": ""
+        }
+       ]
+      }
+     ]
     }
    ],
    "combat": [],
@@ -3852,41 +4849,46 @@ window.DATA_UPRISING = {
    "name": "CHOAM Profits",
    "type": "endgame",
    "copies": 1,
-   "text": "",
+   "text": "Endgame: gain 1 VP with at least four completed contracts.",
    "card_set": "uprising",
    "plot": [],
    "combat": [],
    "endgame": [
     {
      "kind": "if",
-     "arg": "contracts:1",
+     "n": 1,
+     "arg": "contracts:4",
      "then": [
       {
        "kind": "vp",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
    ],
-   "img": "uprising-intrigue-choam-profits.webp"
+   "img": "uprising-intrigue-choam-profits.webp",
+   "module": "choam"
   },
   {
    "id": "contingency-plan",
    "name": "Contingency Plan",
-   "type": "combat",
+   "type": "combo",
    "copies": 3,
    "text": "",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "solari",
-     "n": 2
+     "n": 2,
+     "arg": ""
     }
    ],
    "combat": [
     {
      "kind": "swords",
-     "n": 3
+     "n": 3,
+     "arg": ""
     }
    ],
    "endgame": [],
@@ -3897,16 +4899,18 @@ window.DATA_UPRISING = {
    "name": "Councilor's Ambition",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: gain 2 water if you have a High Council seat.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "council",
      "then": [
       {
        "kind": "water",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     }
@@ -3920,16 +4924,23 @@ window.DATA_UPRISING = {
    "name": "Crysknife",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: gain 1 spice. Endgame: flip one face-up Crysknife or wild Conflict/Objective card for 1 VP.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "spice",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "combat": [],
-   "endgame": [],
+   "endgame": [
+    {
+     "kind": "flipicon",
+     "n": 1,
+     "arg": "crysknife"
+    }
+   ],
    "img": "uprising-intrigue-crysknife.webp"
   },
   {
@@ -3937,34 +4948,43 @@ window.DATA_UPRISING = {
    "name": "Cunning",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: draw 1 card, or pay 1 spice to draw 1 and trash 1.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
         "kind": "draw",
-        "n": 1
+        "n": 1,
+        "arg": ""
        }
       ],
       [
        {
         "kind": "pay",
+        "n": 1,
+        "arg": "",
         "cost": [
          {
           "kind": "spice",
-          "n": 1
+          "n": 1,
+          "arg": ""
          }
         ],
         "then": [
          {
           "kind": "draw",
-          "n": 1
+          "n": 1,
+          "arg": ""
          },
          {
-          "kind": "trash"
+          "kind": "trashcard",
+          "n": 1,
+          "arg": ""
          }
         ]
        }
@@ -3981,30 +5001,37 @@ window.DATA_UPRISING = {
    "name": "Depart for Arrakis",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: pay 2 spice to recruit 3 troops; at 3 Guild influence also draw a card.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "spice",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "troops",
-       "n": 3
+       "n": 3,
+       "arg": ""
       },
       {
-       "kind": "inf",
-       "arg": "guild",
-       "n": 3
-      },
-      {
-       "kind": "draw",
-       "n": 1
+       "kind": "if",
+       "n": 1,
+       "arg": "inf:guild:3",
+       "then": [
+        {
+         "kind": "draw",
+         "n": 1,
+         "arg": ""
+        }
+       ]
       }
      ]
     }
@@ -4018,16 +5045,23 @@ window.DATA_UPRISING = {
    "name": "Desert Mouse",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: gain 1 spice. Endgame: flip one face-up Desert Mouse or wild Conflict/Objective card for 1 VP.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "spice",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "combat": [],
-   "endgame": [],
+   "endgame": [
+    {
+     "kind": "flipicon",
+     "n": 1,
+     "arg": "desertmouse"
+    }
+   ],
    "img": "uprising-intrigue-desert-mouse.webp"
   },
   {
@@ -4035,21 +5069,26 @@ window.DATA_UPRISING = {
    "name": "Detonation",
    "type": "plot",
    "copies": 2,
-   "text": "",
+   "text": "Plot: destroy the Shield Wall OR deploy up to 4 troops from your garrison.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
-        "kind": "detonate"
+        "kind": "detonate",
+        "n": 1,
+        "arg": ""
        }
       ],
       [
        {
         "kind": "deployx",
-        "n": 4
+        "n": 4,
+        "arg": ""
        }
       ]
      ]
@@ -4064,20 +5103,31 @@ window.DATA_UPRISING = {
    "name": "Devour",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: gain 2 strength; with a sandworm in the Conflict gain 2 more strength and trash a card.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
      "kind": "swords",
-     "n": 2
+     "n": 2,
+     "arg": ""
     },
     {
-     "kind": "sandworm",
-     "n": 1
-    },
-    {
-     "kind": "trash"
+     "kind": "if",
+     "n": 1,
+     "arg": "worm",
+     "then": [
+      {
+       "kind": "swords",
+       "n": 2,
+       "arg": ""
+      },
+      {
+       "kind": "trashcard",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "endgame": [],
@@ -4088,9 +5138,15 @@ window.DATA_UPRISING = {
    "name": "Distraction",
    "type": "plot",
    "copies": 2,
-   "text": "",
+   "text": "Plot: when deploying at least three units in one turn this round, place a Spy, even on an opponent’s observation post.",
    "card_set": "uprising",
-   "plot": [],
+   "plot": [
+    {
+     "kind": "distraction",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "combat": [],
    "endgame": [],
    "img": "uprising-intrigue-distraction.webp"
@@ -4100,13 +5156,33 @@ window.DATA_UPRISING = {
    "name": "Find Weakness",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: gain 2 strength; recall a Spy for 3 additional strength.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
      "kind": "swords",
-     "n": 2
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "recallspy",
+       "n": 1,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "swords",
+       "n": 3,
+       "arg": ""
+      }
+     ]
     }
    ],
    "endgame": [],
@@ -4117,13 +5193,14 @@ window.DATA_UPRISING = {
    "name": "Go to Ground",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: retreat one or two troops to place a Spy.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
-     "kind": "retreat",
-     "n": 1
+     "kind": "retreatspy",
+     "n": 1,
+     "arg": ""
     }
    ],
    "endgame": [],
@@ -4134,21 +5211,25 @@ window.DATA_UPRISING = {
    "name": "Imperium Politics",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: pay 1 Solari to gain 1 Emperor or Guild influence.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "solari",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
-       "kind": "infany",
-       "n": 1
+       "kind": "infchoice",
+       "n": 1,
+       "arg": "emperor,guild"
       }
      ]
     }
@@ -4162,13 +5243,20 @@ window.DATA_UPRISING = {
    "name": "Impress",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: gain 2 strength and acquire a card costing 3 or less.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
      "kind": "swords",
-     "n": 2
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "acquire",
+     "n": 3,
+     "arg": "",
+     "mandatory": true
     }
    ],
    "endgame": [],
@@ -4179,12 +5267,13 @@ window.DATA_UPRISING = {
    "name": "Inspire Awe",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: acquire a card costing 3 or less; with a sandworm in the Conflict, put it into your hand.",
    "card_set": "uprising",
    "plot": [
     {
-     "kind": "sandworm",
-     "n": 1
+     "kind": "acquire3worm",
+     "n": 1,
+     "arg": ""
     }
    ],
    "combat": [],
@@ -4196,12 +5285,25 @@ window.DATA_UPRISING = {
    "name": "Intelligence Report",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: draw a card, plus another if you have at least two Spies on the board.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "draw",
-     "n": 1
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "spies:2",
+     "then": [
+      {
+       "kind": "draw",
+       "n": 1,
+       "arg": ""
+      }
+     ]
     }
    ],
    "combat": [],
@@ -4213,35 +5315,46 @@ window.DATA_UPRISING = {
    "name": "Leverage",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: If you gained spice this turn, take a Contract and gain 1 Solari.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "if",
-     "arg": "always",
+     "n": 1,
+     "arg": "gainedspice",
      "then": [
       {
-       "kind": "contract"
+       "kind": "contract",
+       "n": 1,
+       "arg": ""
       },
       {
        "kind": "solari",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
    ],
    "combat": [],
    "endgame": [],
-   "img": "uprising-intrigue-leverage.webp"
+   "img": "uprising-intrigue-leverage.webp",
+   "module": "choam"
   },
   {
    "id": "manipulate",
    "name": "Manipulate",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: remove and replace an Imperium Row card; during your Reveal turn this round you may acquire it for 1 less persuasion.",
    "card_set": "uprising",
-   "plot": [],
+   "plot": [
+    {
+     "kind": "manipulate",
+     "n": 1,
+     "arg": ""
+    }
+   ],
    "combat": [],
    "endgame": [],
    "img": "uprising-intrigue-manipulate.webp"
@@ -4251,25 +5364,31 @@ window.DATA_UPRISING = {
    "name": "Market Opportunity",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: pay 2 spice for 5 Solari, or pay 5 Solari for 5 spice.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
         "kind": "pay",
+        "n": 1,
+        "arg": "",
         "cost": [
          {
-          "kind": "solari",
-          "n": 2
+          "kind": "spice",
+          "n": 2,
+          "arg": ""
          }
         ],
         "then": [
          {
           "kind": "solari",
-          "n": 5
+          "n": 5,
+          "arg": ""
          }
         ]
        }
@@ -4277,16 +5396,20 @@ window.DATA_UPRISING = {
       [
        {
         "kind": "pay",
+        "n": 1,
+        "arg": "",
         "cost": [
          {
           "kind": "solari",
-          "n": 5
+          "n": 5,
+          "arg": ""
          }
         ],
         "then": [
          {
           "kind": "spice",
-          "n": 5
+          "n": 5,
+          "arg": ""
          }
         ]
        }
@@ -4303,25 +5426,30 @@ window.DATA_UPRISING = {
    "name": "Mercenaries",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: pay 3 Solari to draw an Intrigue and recruit 2 troops.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "solari",
-       "n": 3
+       "n": 3,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "intrigue",
-       "n": 1
+       "n": 1,
+       "arg": ""
       },
       {
        "kind": "troops",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ]
     }
@@ -4335,21 +5463,30 @@ window.DATA_UPRISING = {
    "name": "Opportunism",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: lose 2 Faction influence and pay 2 Solari to gain 1 VP.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
+       "kind": "loseinf",
+       "n": 2,
+       "arg": ""
+      },
+      {
        "kind": "solari",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "vp",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -4363,16 +5500,23 @@ window.DATA_UPRISING = {
    "name": "Ornithopter",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: gain 1 spice. Endgame: flip one face-up Ornithopter or wild Conflict/Objective card for 1 VP.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "spice",
-     "n": 1
+     "n": 1,
+     "arg": ""
     }
    ],
    "combat": [],
-   "endgame": [],
+   "endgame": [
+    {
+     "kind": "flipicon",
+     "n": 1,
+     "arg": "ornithopter"
+    }
+   ],
    "img": "uprising-intrigue-ornitopter.webp"
   },
   {
@@ -4380,22 +5524,31 @@ window.DATA_UPRISING = {
    "name": "Questionable Methods",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: gain 1 strength; lose 1 Faction influence for 4 additional strength.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
+     "kind": "swords",
+     "n": 1,
+     "arg": ""
+    },
+    {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "loseinf",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "swords",
-       "n": 4
+       "n": 4,
+       "arg": ""
       }
      ]
     }
@@ -4408,35 +5561,46 @@ window.DATA_UPRISING = {
    "name": "Reach Agreement",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: retreat one or two troops to complete a contract.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
-     "kind": "retreat",
-     "n": 1
+     "kind": "retreatcontract",
+     "n": 1,
+     "arg": ""
     }
    ],
    "endgame": [],
-   "img": "uprising-intrigue-reach-agreement.webp"
+   "img": "uprising-intrigue-reach-agreement.webp",
+   "module": "choam"
   },
   {
    "id": "secure-spice-trade",
    "name": "Secure Spice Trade",
    "type": "endgame",
    "copies": 1,
-   "text": "",
+   "text": "Endgame: with at least two The Spice Must Flow cards, gain 1 VP and 2 spice.",
    "card_set": "uprising",
    "plot": [],
    "combat": [],
    "endgame": [
     {
-     "kind": "vp",
-     "n": 1
-    },
-    {
-     "kind": "spice",
-     "n": 2
+     "kind": "if",
+     "n": 1,
+     "arg": "smf:2",
+     "then": [
+      {
+       "kind": "vp",
+       "n": 1,
+       "arg": ""
+      },
+      {
+       "kind": "spice",
+       "n": 2,
+       "arg": ""
+      }
+     ]
     }
    ],
    "img": "uprising-intrigue-secure-spice-trade.webp"
@@ -4446,17 +5610,25 @@ window.DATA_UPRISING = {
    "name": "Shaddam's Favor",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: recruit 1 troop; at 3 Emperor influence also gain 3 Solari.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "troops",
-     "n": 1
+     "n": 1,
+     "arg": ""
     },
     {
-     "kind": "inf",
-     "arg": "emperor",
-     "n": 3
+     "kind": "if",
+     "n": 1,
+     "arg": "inf:emperor:3",
+     "then": [
+      {
+       "kind": "solari",
+       "n": 3,
+       "arg": ""
+      }
+     ]
     }
    ],
    "combat": [],
@@ -4468,18 +5640,20 @@ window.DATA_UPRISING = {
    "name": "Shadow Alliance",
    "type": "endgame",
    "copies": 1,
-   "text": "",
+   "text": "Endgame: gain 1 VP if you have at least 4 influence with a Faction whose alliance an opponent holds.",
    "card_set": "uprising",
    "plot": [],
    "combat": [],
    "endgame": [
     {
      "kind": "if",
-     "arg": "ally:",
+     "n": 1,
+     "arg": "shadowalliance",
      "then": [
       {
        "kind": "vp",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ]
     }
@@ -4491,21 +5665,25 @@ window.DATA_UPRISING = {
    "name": "Sietch Ritual",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: discard a card to gain 1 Bene Gesserit or Fremen influence.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "discard",
-       "n": 1
+       "n": 1,
+       "arg": ""
       }
      ],
      "then": [
       {
-       "kind": "infany",
-       "n": 1
+       "kind": "infchoice",
+       "n": 1,
+       "arg": "bg,fremen"
       }
      ]
     }
@@ -4519,20 +5697,13 @@ window.DATA_UPRISING = {
    "name": "Special Mission",
    "type": "plot",
    "copies": 2,
-   "text": "",
+   "text": "Plot: place a Spy on a City observation post, OR recall a Spy to destroy the Shield Wall and gain 2 spice.",
    "card_set": "uprising",
    "plot": [
     {
-     "kind": "or",
-     "or": [
-      [],
-      [
-       {
-        "kind": "spice",
-        "n": 2
-       }
-      ]
-     ]
+     "kind": "specialmission",
+     "n": 1,
+     "arg": ""
     }
    ],
    "combat": [],
@@ -4544,32 +5715,53 @@ window.DATA_UPRISING = {
    "name": "Spice is Power",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: retreat 3 troops for 3 spice, or pay 3 spice for 6 strength.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
-        "kind": "retreat",
-        "n": 3
+        "kind": "pay",
+        "n": 1,
+        "arg": "",
+        "cost": [
+         {
+          "kind": "retreat",
+          "n": 3,
+          "arg": ""
+         }
+        ],
+        "then": [
+         {
+          "kind": "spice",
+          "n": 3,
+          "arg": ""
+         }
+        ]
        }
       ],
       [
        {
         "kind": "pay",
+        "n": 1,
+        "arg": "",
         "cost": [
          {
           "kind": "spice",
-          "n": 3
+          "n": 3,
+          "arg": ""
          }
         ],
         "then": [
          {
           "kind": "swords",
-          "n": 6
+          "n": 6,
+          "arg": ""
          }
         ]
        }
@@ -4585,22 +5777,26 @@ window.DATA_UPRISING = {
    "name": "Spring the Trap",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: recall two Spies to gain 7 strength.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "recallspy",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ],
      "then": [
       {
        "kind": "swords",
-       "n": 7
+       "n": 7,
+       "arg": ""
       }
      ]
     }
@@ -4613,13 +5809,53 @@ window.DATA_UPRISING = {
    "name": "Strategic Stockpiling",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: pay 5 spice for 1 VP; at 3 Fremen influence you may also pay 3 water for 1 VP.",
    "card_set": "uprising",
    "plot": [
     {
-     "kind": "inf",
-     "arg": "fremen",
-     "n": 3
+     "kind": "pay",
+     "n": 1,
+     "arg": "",
+     "cost": [
+      {
+       "kind": "spice",
+       "n": 5,
+       "arg": ""
+      }
+     ],
+     "then": [
+      {
+       "kind": "vp",
+       "n": 1,
+       "arg": ""
+      }
+     ]
+    },
+    {
+     "kind": "if",
+     "n": 1,
+     "arg": "inf:fremen:3",
+     "then": [
+      {
+       "kind": "pay",
+       "n": 1,
+       "arg": "",
+       "cost": [
+        {
+         "kind": "water",
+         "n": 3,
+         "arg": ""
+        }
+       ],
+       "then": [
+        {
+         "kind": "vp",
+         "n": 1,
+         "arg": ""
+        }
+       ]
+      }
+     ]
     }
    ],
    "combat": [],
@@ -4631,23 +5867,27 @@ window.DATA_UPRISING = {
    "name": "Tactical Option",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: gain 2 strength OR retreat any number of your troops.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
      "kind": "or",
+     "n": 1,
+     "arg": "",
      "or": [
       [
        {
         "kind": "swords",
-        "n": 2
+        "n": 2,
+        "arg": ""
        }
       ],
       [
        {
-        "kind": "retreat",
-        "n": 1
+        "kind": "retreatany",
+        "n": 1,
+        "arg": ""
        }
       ]
      ]
@@ -4661,21 +5901,31 @@ window.DATA_UPRISING = {
    "name": "Unexpected Allies",
    "type": "plot",
    "copies": 1,
-   "text": "",
+   "text": "Plot: pay 2 water to destroy the Shield Wall and summon a sandworm.",
    "card_set": "uprising",
    "plot": [
     {
      "kind": "pay",
+     "n": 1,
+     "arg": "",
      "cost": [
       {
        "kind": "water",
-       "n": 2
+       "n": 2,
+       "arg": ""
       }
      ],
      "then": [
       {
+       "kind": "destroywall",
+       "n": 1,
+       "arg": ""
+      },
+      {
        "kind": "sandworm",
-       "n": 1
+       "n": 1,
+       "arg": "",
+       "nohooks": true
       }
      ]
     }
@@ -4689,22 +5939,26 @@ window.DATA_UPRISING = {
    "name": "Weirding Combat",
    "type": "combat",
    "copies": 1,
-   "text": "",
+   "text": "Combat: gain 3 strength, plus 2 at 3 Bene Gesserit influence.",
    "card_set": "uprising",
    "plot": [],
    "combat": [
     {
      "kind": "swords",
-     "n": 3
+     "n": 3,
+     "arg": ""
     },
     {
-     "kind": "inf",
-     "arg": "bg",
-     "n": 3
-    },
-    {
-     "kind": "swords",
-     "n": 2
+     "kind": "if",
+     "n": 1,
+     "arg": "inf:bg:3",
+     "then": [
+      {
+       "kind": "swords",
+       "n": 2,
+       "arg": ""
+      }
+     ]
     }
    ],
    "endgame": [],
@@ -4713,206 +5967,465 @@ window.DATA_UPRISING = {
  ],
  "OBJECTIVES": [
   {
-   "id": "obj-spice",
-   "name": "Spice Baron",
-   "battleIcon": "",
-   "text": "Gain 1 VP if you have the most spice at the end."
+   "id": "obj-knife",
+   "name": "Crysknife Objective",
+   "battleIcon": "crysknife",
+   "counts": "all",
+   "firstPlayer": false,
+   "text": "Counts as a Crysknife Conflict card you have already won. Pair it with a matching battle icon for 1 Victory Point."
   },
   {
-   "id": "obj-solari",
-   "name": "Imperial Wealth",
-   "battleIcon": "",
-   "text": "Gain 1 VP if you have the most Solari at the end."
+   "id": "obj-mouse-first",
+   "name": "Desert Mouse / First Player Objective",
+   "battleIcon": "desertmouse",
+   "counts": "all",
+   "firstPlayer": true,
+   "text": "Counts as a Desert Mouse Conflict card you have already won. Pair it with a matching battle icon for 1 Victory Point. Shows the First Player marker."
   },
   {
-   "id": "obj-water",
-   "name": "Water Steward",
-   "battleIcon": "",
-   "text": "Gain 1 VP if you have the most water at the end."
+   "id": "obj-ornithopter",
+   "name": "Ornithopter Objective",
+   "battleIcon": "ornithopter",
+   "counts": "1-3",
+   "firstPlayer": false,
+   "text": "Counts as an Ornithopter Conflict card you have already won. Pair it with a matching battle icon for 1 Victory Point."
   },
   {
-   "id": "obj-troops",
-   "name": "Warlord",
-   "battleIcon": "",
-   "text": "Gain 1 VP if you have the most troops at the end."
+   "id": "obj-knife-46",
+   "name": "Crysknife Objective (4/6P)",
+   "battleIcon": "crysknife",
+   "counts": "4-6",
+   "firstPlayer": false,
+   "text": "Counts as a Crysknife Conflict card you have already won. Pair it with a matching battle icon for 1 Victory Point."
   },
   {
-   "id": "obj-first",
-   "name": "First Player",
-   "battleIcon": "",
-   "text": "This Objective marks the First Player."
+   "id": "obj-mouse-46",
+   "name": "Desert Mouse Objective (4/6P)",
+   "battleIcon": "desertmouse",
+   "counts": "4-6",
+   "firstPlayer": false,
+   "text": "Counts as a Desert Mouse Conflict card you have already won. Pair it with a matching battle icon for 1 Victory Point."
   }
  ],
  "CONTRACTS": [
   {
-   "id": "acquire-the-spice-must-flow",
+   "id": "immediate",
+   "name": "Immediate",
+   "condition": {
+    "type": "immediate"
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 2,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-immediate.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Complete immediately when taken; gain 2 Solari."
+  },
+  {
+   "id": "sardaukar-ii",
+   "name": "Sardaukar II",
+   "condition": {
+    "type": "space",
+    "spaceId": "sardaukar"
+   },
+   "reward": [
+    {
+     "kind": "recallagent",
+     "n": 1,
+     "arg": "other"
+    }
+   ],
+   "img": "uprising-contract-sardaukar-ii.webp",
+   "count": 1,
+   "module": "choam",
+   "shaddam": true,
+   "text": "Visit Sardaukar to complete; recall another of your Agents."
+  },
+  {
+   "id": "sardaukar-i",
+   "name": "Sardaukar I",
+   "condition": {
+    "type": "space",
+    "spaceId": "sardaukar"
+   },
+   "reward": [
+    {
+     "kind": "draw",
+     "n": 2,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-sardaukar-i.webp",
+   "count": 1,
+   "module": "choam",
+   "shaddam": true,
+   "text": "Visit Sardaukar to complete; draw two cards."
+  },
+  {
+   "id": "heighliner-ii",
+   "name": "Heighliner II",
+   "condition": {
+    "type": "space",
+    "spaceId": "heighliner"
+   },
+   "reward": [
+    {
+     "kind": "troops",
+     "n": 2,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-heighliner-ii.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Heighliner to complete; recruit 2 troops."
+  },
+  {
+   "id": "heighliner-i",
+   "name": "Heighliner I",
+   "condition": {
+    "type": "space",
+    "spaceId": "heighliner"
+   },
+   "reward": [
+    {
+     "kind": "water",
+     "n": 2,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-heighliner-i.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Heighliner to complete; gain 2 water."
+  },
+  {
+   "id": "espionage-i",
+   "name": "Espionage I",
+   "condition": {
+    "type": "space",
+    "spaceId": "espionage"
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 3,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-espionage-i.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Espionage to complete; gain 3 Solari."
+  },
+  {
+   "id": "harvest-4",
+   "name": "Harvest 4+",
+   "condition": {
+    "type": "harvest",
+    "n": 4
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 4,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-harvest-4.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit a Maker space and gain at least 4 spice that turn; gain 4 Solari."
+  },
+  {
+   "id": "harvest-3",
+   "name": "Harvest 3+",
+   "condition": {
+    "type": "harvest",
+    "n": 3
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 3,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-harvest-3.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit a Maker space and gain at least 3 spice that turn; gain 3 Solari."
+  },
+  {
+   "id": "research-station-ii",
+   "name": "Research Station II",
+   "condition": {
+    "type": "space",
+    "spaceId": "research-station"
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 3,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-research-station-ii.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Research Station to complete; gain 3 Solari."
+  },
+  {
+   "id": "research-station-i",
+   "name": "Research Station I",
+   "condition": {
+    "type": "space",
+    "spaceId": "research-station"
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 2,
+     "arg": ""
+    },
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-research-station-i.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Research Station to complete; gain 2 Solari and place a Spy."
+  },
+  {
+   "id": "arrakeen-ii",
+   "name": "Arrakeen II",
+   "condition": {
+    "type": "space",
+    "spaceId": "arrakeen"
+   },
+   "reward": [
+    {
+     "kind": "troops",
+     "n": 1,
+     "arg": ""
+    },
+    {
+     "kind": "spy",
+     "n": 1,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-arrakeen-ii.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Arrakeen to complete; recruit 1 troop and place a Spy."
+  },
+  {
+   "id": "arrakeen-i",
+   "name": "Arrakeen I",
+   "condition": {
+    "type": "space",
+    "spaceId": "arrakeen"
+   },
+   "reward": [
+    {
+     "kind": "water",
+     "n": 1,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-arrakeen-i.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Arrakeen to complete; gain 1 water."
+  },
+  {
+   "id": "spice-refinery-i",
+   "name": "Spice Refinery I",
+   "condition": {
+    "type": "space",
+    "spaceId": "spice-refinery"
+   },
+   "reward": [
+    {
+     "kind": "draw",
+     "n": 2,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-spice-refinery-ii.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Spice Refinery to complete; draw two cards."
+  },
+  {
+   "id": "spice-refinery-ii",
+   "name": "Spice Refinery II",
+   "condition": {
+    "type": "space",
+    "spaceId": "spice-refinery"
+   },
+   "reward": [
+    {
+     "kind": "water",
+     "n": 1,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-spice-refinery-ii.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Spice Refinery to complete; gain 1 water."
+  },
+  {
+   "id": "high-council-ii",
+   "name": "High Council II",
+   "condition": {
+    "type": "space",
+    "spaceId": "high-council"
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 3,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-high-council-ii.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit High Council to complete; gain 3 Solari."
+  },
+  {
+   "id": "high-council-i",
+   "name": "High Council I",
+   "condition": {
+    "type": "space",
+    "spaceId": "high-council"
+   },
+   "reward": [
+    {
+     "kind": "inf",
+     "n": 1,
+     "arg": "bg"
+    }
+   ],
+   "img": "uprising-contract-high-council-i.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit High Council to complete; gain 1 Bene Gesserit influence."
+  },
+  {
+   "id": "acquire-smf",
    "name": "Acquire The Spice Must Flow",
-   "reward": "+1 Influence with Spacing Guild, +3 Solari",
-   "count": 1
-  },
-  {
-   "id": "arrakeen",
-   "name": "Arrakeen",
-   "reward": "+1 Troop, +1 Spy",
-   "count": 1
-  },
-  {
-   "id": "arrakeen",
-   "name": "Arrakeen",
-   "reward": "+1 Water",
-   "count": 1
+   "condition": {
+    "type": "acquireSmf"
+   },
+   "reward": [
+    {
+     "kind": "inf",
+     "n": 1,
+     "arg": "guild"
+    },
+    {
+     "kind": "solari",
+     "n": 3,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-acquire.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Complete when you next acquire The Spice Must Flow; gain 1 Guild influence and 3 Solari."
   },
   {
    "id": "deliver-supplies",
    "name": "Deliver Supplies",
-   "reward": "+3 Solari",
-   "count": 1
-  },
-  {
-   "id": "dreadnought",
-   "name": "Dreadnought",
-   "reward": "+1 Ixian Ambassador, +1 Contract",
-   "count": 1
-  },
-  {
-   "id": "espionage",
-   "name": "Espionage",
-   "reward": "+1 Solari, +1 Contract",
-   "count": 1
-  },
-  {
-   "id": "espionage",
-   "name": "Espionage",
-   "reward": "+3 Solari",
-   "count": 2
-  },
-  {
-   "id": "harvest-3-spice",
-   "name": "Harvest 3+ Spice",
-   "reward": "+1 Contract",
-   "count": 1
-  },
-  {
-   "id": "harvest-3-spice",
-   "name": "Harvest 3+ Spice",
-   "reward": "+3 Solari ",
-   "count": 2
-  },
-  {
-   "id": "harvest-4-spice",
-   "name": "Harvest 4+ Spice",
-   "reward": "+2 Solari, +1 Contract",
-   "count": 1
-  },
-  {
-   "id": "harvest-4-spice",
-   "name": "Harvest 4+ Spice",
-   "reward": "+4 Solari",
-   "count": 1
-  },
-  {
-   "id": "heighliner",
-   "name": "Heighliner",
-   "reward": "+3 Solari, +1 Contract",
-   "count": 1
-  },
-  {
-   "id": "heighliner",
-   "name": "Heighliner",
-   "reward": "+2 Water",
-   "count": 1
-  },
-  {
-   "id": "heighliner",
-   "name": "Heighliner",
-   "reward": "+2 Troops",
-   "count": 1
-  },
-  {
-   "id": "high-council",
-   "name": "High Council",
-   "reward": "+3 Solari",
-   "count": 1
-  },
-  {
-   "id": "high-council",
-   "name": "High Council",
-   "reward": "+1 Ixian Ambassador, +1 Contract",
-   "count": 1
-  },
-  {
-   "id": "high-council",
-   "name": "High Council",
-   "reward": "+1 Influence with Bene Gesserit",
-   "count": 1
-  },
-  {
-   "id": "immediate",
-   "name": "Immediate",
-   "reward": "+2 Solari",
-   "count": 1
-  },
-  {
-   "id": "interstellar-shipping",
-   "name": "Interstellar Shipping",
-   "reward": "+1 Ixian Ambassador, +1 Contract",
-   "count": 1
-  },
-  {
-   "id": "research-station",
-   "name": "Research Station",
-   "reward": "+3 Solari",
-   "count": 1
-  },
-  {
-   "id": "research-station",
-   "name": "Research Station",
-   "reward": "+2 Solari, +1 Spy",
-   "count": 1
-  },
-  {
-   "id": "sardaukar",
-   "name": "Sardaukar",
-   "reward": "Draw 2 cards",
-   "count": 1
-  },
-  {
-   "id": "sardaukar",
-   "name": "Sardaukar",
-   "reward": "Recall an Agent",
-   "count": 1
+   "condition": {
+    "type": "space",
+    "spaceId": "deliver-supplies"
+   },
+   "reward": [
+    {
+     "kind": "solari",
+     "n": 3,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-deliver-supplies.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Deliver Supplies to complete; gain 3 Solari."
   },
   {
    "id": "secrets",
    "name": "Secrets",
-   "reward": "+1 Contract",
-   "count": 1
+   "condition": {
+    "type": "space",
+    "spaceId": "secrets"
+   },
+   "reward": [
+    {
+     "kind": "contract",
+     "n": 1,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-secrets.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit Secrets to complete; take a Contract."
   },
   {
    "id": "smuggling",
    "name": "Smuggling",
-   "reward": "+1 Contract",
-   "count": 1
-  },
-  {
-   "id": "spice-refinery",
-   "name": "Spice Refinery",
-   "reward": "Draw 2 cards",
-   "count": 1
-  },
-  {
-   "id": "spice-refinery",
-   "name": "Spice Refinery",
-   "reward": "+1 Water",
-   "count": 1
-  },
-  {
-   "id": "tech-negotiation",
-   "name": "Tech Negotiation",
-   "reward": "+1 Contract",
-   "count": 1
+   "condition": {
+    "type": "area",
+    "area": "spice"
+   },
+   "reward": [
+    {
+     "kind": "contract",
+     "n": 1,
+     "arg": ""
+    }
+   ],
+   "img": "uprising-contract-smuggling.webp",
+   "count": 1,
+   "module": "choam",
+   "text": "Visit a Spice Trade space to complete; take a Contract."
   }
- ]
+ ],
+ "REVEREND_MOTHER_JESSICA": {
+  "id": "reverend-mother-jessica",
+  "name": "Reverend Mother Jessica",
+  "house": "Atreides",
+  "complexity": 2,
+  "ability": "Once per turn at a Bene Gesserit or Fremen board space, you may spend 1 water to repeat the printed space effects (not the Influence for sending an Agent).",
+  "signet": "Spice Agony: Pay 1 spice to gain 1 water.",
+  "signetCost": [
+   {
+    "kind": "spice",
+    "n": 1
+   }
+  ],
+  "signetFx": [
+   {
+    "kind": "water",
+    "n": 1,
+    "arg": ""
+   }
+  ],
+  "img": "uprising-leader-reverend-mother-jessica.webp"
+ }
 };
 window.DATA_VARIANTS = window.DATA_VARIANTS || {};
 window.DATA_VARIANTS[window.DATA_UPRISING.VARIANT] = window.DATA_UPRISING;

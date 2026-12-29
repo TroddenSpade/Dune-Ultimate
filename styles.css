@@ -2286,3 +2286,34 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .map-bands.sw-layout .map-side .map-band{gap:7px}
   .sw-zone-label{top:-8px;left:9px;font-size:6.2px;padding:1px 5px 1px 4px}
 }
+
+/* Uprising: contracts, objectives and leader trackers */
+#game[data-variant="uprising"] #victorycol{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(227,184,90,.35) transparent}
+#game[data-variant="uprising"] .zone-objective,
+#game[data-variant="uprising"] .zone-contracts{flex:0 0 auto}
+.objbox,.contractbox{padding:6px 8px;font-size:9px;line-height:1.3;color:var(--muted)}
+.obj-card{display:flex;align-items:flex-start;gap:6px;padding:5px 6px;border:1px solid rgba(227,184,90,.18);border-radius:8px;background:linear-gradient(180deg,rgba(28,21,12,.72),rgba(10,8,5,.86))}
+.obj-card.flipped{opacity:.55}
+.obj-icon{flex:0 0 auto;font-family:var(--font-display);font-size:7px;letter-spacing:.06em;text-transform:uppercase;color:#1c1406;background:linear-gradient(180deg,#f7d98f,#b5812f);border-radius:5px;padding:3px 4px;text-align:center;max-width:44px;line-height:1.1}
+.obj-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.obj-copy b{color:var(--gold2);font-size:9.5px;line-height:1.15}
+.obj-copy small{font-size:8px;color:var(--muted);line-height:1.25}
+.obj-first{margin-left:auto;flex:0 0 auto;font-size:7px;color:var(--gold);white-space:nowrap}
+.ctr-label{font-family:var(--font-display);font-size:7.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin:4px 0 3px}
+.ctr-label:first-child{margin-top:0}
+.ctr-row,.ctr-mine-row{display:flex;gap:6px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed rgba(227,184,90,.12)}
+.ctr-row img{width:30px;height:30px;object-fit:cover;border-radius:5px;border:1px solid rgba(227,184,90,.25);flex:0 0 auto;background:#0b0905}
+.ctr-copy,.ctr-mine-row{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ctr-row b,.ctr-mine-row b{color:var(--sand);font-size:9px;line-height:1.15}
+.ctr-row small,.ctr-mine-row small{font-size:8px;line-height:1.25;color:var(--muted)}
+.ctr-done{margin-top:4px;font-size:8.5px;color:var(--muted)}
+.ctr-done b{color:var(--gold2)}
+.leader-up{display:flex;align-items:center;gap:5px;margin-left:5px;padding-left:6px;border-left:1px solid rgba(227,184,90,.22);font-size:9px;color:var(--sand);white-space:nowrap}
+.leader-up b{color:var(--gold2)}
+.pc-obj{margin-top:4px;font-size:9px;color:var(--muted);line-height:1.3}
+.pc-obj b{color:var(--gold)}
+@media(max-width:720px){
+  .leader-up{display:none}
+  .objbox,.contractbox{font-size:8px}
+  #game[data-variant="uprising"] #victorycol{overflow:visible}
+}

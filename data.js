@@ -30,7 +30,7 @@ DATA.SPACES = [
     "arg": ""
    }
   ],
-  "combat": true,
+  "combat": false,
   "faction": "emperor",
   "req": "",
   "maker": false,
@@ -126,14 +126,23 @@ DATA.SPACES = [
   ],
   "gain": [
    {
-    "kind": "draw",
-    "n": 2,
-    "arg": ""
-   },
-   {
-    "kind": "trash",
+    "kind": "pay",
     "n": 1,
-    "arg": ""
+    "arg": "",
+    "cost": [
+     {
+      "kind": "trashcard",
+      "n": 1,
+      "arg": ""
+     }
+    ],
+    "then": [
+     {
+      "kind": "draw",
+      "n": 2,
+      "arg": ""
+     }
+    ]
    }
   ],
   "combat": false,
@@ -141,7 +150,7 @@ DATA.SPACES = [
   "req": "",
   "maker": false,
   "control": "",
-  "text": "Pay 2 spice: draw 2 cards, then trash a card.",
+  "text": "Gain one B.G. Influence. Pay 2 spice: you may trash 1 card to draw 2 cards; if you do not trash, do not draw.",
   "module": ""
  },
  {
@@ -229,104 +238,48 @@ DATA.SPACES = [
     "kind": "troops",
     "n": 1,
     "arg": ""
-   },
-   {
-    "kind": "persuasion",
-    "n": 1,
-    "arg": ""
    }
   ],
-  "combat": true,
+  "combat": false,
   "faction": "",
   "req": "",
   "maker": false,
   "control": "",
-  "text": "1 troop and 1 persuasion this round.",
-  "module": ""
+  "text": "Recruit 1 troop. During your Reveal turn, gain 1 Persuasion if you have an Agent here.",
+  "module": "",
+  "revealBonus": [
+   {
+    "kind": "persuasion",
+    "n": 1
+   }
+  ]
  },
  {
   "id": "swordmaster",
   "name": "Swordmaster",
   "area": "landsraad",
   "icon": "landsraad",
-  "cost": [],
-  "gain": [],
+  "cost": [
+   {
+    "kind": "solari",
+    "n": 8,
+    "arg": ""
+   }
+  ],
+  "gain": [
+   {
+    "kind": "swordmaster",
+    "n": 1,
+    "arg": ""
+   }
+  ],
   "combat": false,
   "faction": "",
   "req": "noswordmaster",
   "maker": false,
   "control": "",
-  "options": [
-   {
-    "label": "8 Solari",
-    "cost": [
-     {
-      "kind": "solari",
-      "n": 8,
-      "arg": ""
-     }
-    ],
-    "gain": [
-     {
-      "kind": "swordmaster",
-      "n": 1,
-      "arg": ""
-     }
-    ]
-   },
-   {
-    "label": "6 spice",
-    "cost": [
-     {
-      "kind": "spice",
-      "n": 6,
-      "arg": ""
-     }
-    ],
-    "gain": [
-     {
-      "kind": "swordmaster",
-      "n": 1,
-      "arg": ""
-     }
-    ]
-   },
-   {
-    "label": "4 water",
-    "cost": [
-     {
-      "kind": "water",
-      "n": 4,
-      "arg": ""
-     }
-    ],
-    "gain": [
-     {
-      "kind": "swordmaster",
-      "n": 1,
-      "arg": ""
-     }
-    ]
-   },
-   {
-    "label": "1 victory point",
-    "cost": [
-     {
-      "kind": "vp",
-      "n": 1,
-      "arg": ""
-     }
-    ],
-    "gain": [
-     {
-      "kind": "swordmaster",
-      "n": 1,
-      "arg": ""
-     }
-    ]
-   }
-  ],
-  "text": "Pay 8 Solari, 6 spice, 4 water or 1 victory point: your third agent, from now on.",
+  "options": [],
+  "text": "Pay 8 Solari: gain your third Agent (Swordmaster) for the rest of the game.",
   "module": ""
  },
  {
@@ -380,7 +333,7 @@ DATA.SPACES = [
     "arg": ""
    }
   ],
-  "combat": true,
+  "combat": false,
   "faction": "",
   "req": "",
   "maker": false,
@@ -1419,7 +1372,7 @@ DATA.CARDS = [
    },
    {
     "kind": "swords",
-    "n": 2,
+    "n": 3,
     "arg": ""
    }
   ],
@@ -1971,13 +1924,7 @@ DATA.CARDS = [
     "arg": ""
    }
   ],
-  "reveal": [
-   {
-    "kind": "persuasion",
-    "n": 1,
-    "arg": ""
-   }
-  ],
+  "reveal": [],
   "bond": [],
   "bondFaction": "",
   "acquire": [],
@@ -2281,13 +2228,7 @@ DATA.CARDS = [
     "arg": ""
    }
   ],
-  "reveal": [
-   {
-    "kind": "persuasion",
-    "n": 1,
-    "arg": ""
-   }
-  ],
+  "reveal": [],
   "bond": [],
   "bondFaction": "",
   "acquire": [],
@@ -2316,7 +2257,7 @@ DATA.CARDS = [
     "arg": "card:bg",
     "then": [
      {
-      "kind": "oppdiscard",
+      "kind": "oppdiscardall",
       "n": 2,
       "arg": ""
      }
@@ -3685,7 +3626,7 @@ DATA.LEADERS = [
   "house": "House Richese",
   "complexity": 2,
   "ability": "Eyes Everywhere: Enemy Agents don't block your Agents at Landsraad or City board spaces.",
-  "signet": "Manipulate: Remove and replace a card in the Imperium Row. During your Reveal turn this round, you may acquire the removed card for 1 Persuasion less.",
+  "signet": "Manipulate: Remove and replace a card in the Imperium Row. During your Reveal turn this round, you may acquire the removed card for 1 Persuasion less. If you do not acquire it, remove it from the game.",
   "signetCost": {}
  },
  {
@@ -3744,7 +3685,7 @@ DATA.INTRIGUES = [
   "name": "Allied Armada",
   "type": "combat",
   "copies": 1,
-  "text": "If you have a Faction Alliance: Spend 2 spice for +8 strength.",
+  "text": "If you have a Faction Alliance: Spend 2 spice for +7 strength.",
   "special": "alliedArmada"
  },
  {
@@ -3766,7 +3707,7 @@ DATA.INTRIGUES = [
   "name": "Demand Respect",
   "type": "combat",
   "copies": 1,
-  "text": "When you win a Conflict: Gain 1 Influence with any Faction.",
+  "text": "When you win a Conflict: Gain 1 Influence with any Faction, or pay 2 spice to gain 2 Influence with one Faction.",
   "special": "demandRespect"
  },
  {
@@ -3796,7 +3737,7 @@ DATA.INTRIGUES = [
   "name": "Dispatch an Envoy",
   "type": "plot",
   "copies": 2,
-  "text": "The card you play this turn has all Faction icons.",
+  "text": "The card you play this turn has all four Faction Agent icons. You must still play a card and pay the space cost.",
   "special": "dispatchEnvoy"
  },
  {
@@ -3874,7 +3815,7 @@ DATA.INTRIGUES = [
   "name": "Charisma",
   "type": "plot",
   "copies": 1,
-  "text": "Gain 2 water during your Reveal turn this round.",
+  "text": "Gain 2 extra Persuasion during your Reveal turn this round.",
   "special": "charisma"
  },
  {
@@ -3906,7 +3847,7 @@ DATA.INTRIGUES = [
   "name": "Recruitment Mission",
   "type": "plot",
   "copies": 1,
-  "text": "Gain 1 water during your Reveal turn this round. You may put cards you acquire on top of your deck.",
+  "text": "Gain 1 extra Persuasion during your Reveal turn this round. For each card you acquire during that Reveal, choose whether it goes on top of your deck or into your discard pile.",
   "special": "recruitmentMission"
  },
  {

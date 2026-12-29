@@ -284,14 +284,17 @@ function createGame(body) {
   const seed = body.seed;
   const rng = seed === undefined || seed === null ? Math.random : mulberry32(hashSeed(seed));
 
+  const noChoam = !!(body.rules && body.rules.noChoam);
+  const allowedLeaders = cat.DATA.LEADERS.filter((l) => !(noChoam && l.module === 'choam'));
+  const allowedLeaderIds = new Set(allowedLeaders.map((l) => l.id));
   const used = new Set();
   const seats = [];
   for (let i = 0; i < playerCount; i++) {
     const raw = rawSeats[i] || {};
     const type = raw.type === 'ai' || raw.type === 'AI' ? 'ai' : 'external';
     let leaderId = raw.leader || rawLeaders[i] || null;
-    if (!leaderId || !cat.LEADER_BY_ID.has(leaderId) || used.has(leaderId)) {
-      const pool = cat.DATA.LEADERS.filter((l) => !used.has(l.id));
+    if (!leaderId || !allowedLeaderIds.has(leaderId) || used.has(leaderId)) {
+      const pool = allowedLeaders.filter((l) => !used.has(l.id));
       leaderId = pool[Math.floor(rng() * pool.length)].id;
     }
     used.add(leaderId);
@@ -461,8 +464,17 @@ function sanitizePlayer(p, seat) {
     spies: p.spies,
     spySupply: p.spySupply,
     makerHooks: !!p.makerHooks,
-    objective: p.objective ? { id: p.objective.id, name: p.objective.name, text: p.objective.text } : null,
+    objective: p.objective ? { id: p.objective.id, name: p.objective.name, text: p.objective.text, battleIcon: p.objective.battleIcon, firstPlayer: !!p.objective.firstPlayer } : null,
+    objectiveFlipped: !!p.objectiveFlipped,
     completedContracts: p.completedContracts || 0,
+    activeContracts: (p.activeContracts || []).slice(),
+    completedContractIds: (p.completedContractIds || []).slice(),
+    setAsideContracts: (p.setAsideContracts || []).slice(),
+    feydPos: p.feydPos || 0,
+    memories: p.memories || 0,
+    rmJessica: !!p.rmJessica,
+    wonCards: (p.wonCards || []).map((c) => ({ id: c.id, name: c.name, battleIcon: c.battleIcon || c.icon, faceUp: c.faceUp !== false })),
+    spiesOnBoard: Math.max(0, (p.spySupply || 3) - (p.spies || 0)),
     strength: p.strength,
     revealWater: p.revealWater,
     acquiredTop: p.acquiredTop,
@@ -546,6 +558,10 @@ function sanitizeState(S, seat) {
     control: Object.assign({}, S.control),
     posts: Object.assign({}, S.posts),
     shieldWall: S.shieldWall,
+    contractsDeckCount: (S.contractsDeck || []).length,
+    contractDisplay: (S.contractDisplay || []).slice(),
+    variant: S.variant || (S.cfg && S.cfg.variant) || 'imperium',
+    rules: S.rules || null,
     mentatOnBoard: S.mentatOnBoard,
     lastRewards: S.lastRewards,
     bg: sanitizeBg(S.bg, seat),
@@ -568,9 +584,10 @@ function pendingView(game, seat) {
   }
   if (dec.type === 'chooseFaction') {
     return Object.assign(base, {
-      options: (dec.options || []).map((f, i) => ({
-        index: i, value: f, name: DATA.FACTIONS[f] ? DATA.FACTIONS[f].name : f,
-      })),
+      options: (dec.options || []).map((f, i) => {
+        const facs = (game.catalog && game.catalog.DATA && game.catalog.DATA.FACTIONS) || DATA.FACTIONS;
+        return { index: i, value: f, name: facs[f] ? facs[f].name : f };
+      }),
     });
   }
   if (dec.type === 'chooseNumber') {
@@ -628,6 +645,7 @@ function legalActions(game, seat) {
     const def = cat.CARD_BY_ID.get(c.id);
     if (!def) continue;
     for (const sp of cat.DATA.SPACES) {
+      if (!S.spaces || !S.spaces[sp.id]) continue;
       if (game.engine.canPlace(p, def, sp.id)) {
         actions.push({
           type: 'playAgent', cardUid: c.uid, cardId: c.id, spaceId: sp.id,
@@ -639,7 +657,10 @@ function legalActions(game, seat) {
   if (!(ult && p.bgRevealed)) actions.push({ type: 'takeReveal' });
   for (const id of p.intrigue) {
     const def = cat.INTRIGUE_BY_ID.get(id);
-    if (def && (def.type === 'plot' || (def.plot && def.plot.length))) actions.push({ type: 'playIntrigue', cardId: id });
+    if (def && (def.type === 'plot' || (def.plot && def.plot.length))) {
+      if (def.special === 'binduSuspension' && ((p.turnActions || 0) > 0 || S.current !== seat || p.done)) continue;
+      actions.push({ type: 'playIntrigue', cardId: id });
+    }
   }
   if (ult && typeof game.engine.bgLegalActions === 'function') {
     for (const a of game.engine.bgLegalActions(seat) || []) {
@@ -1047,6 +1068,9 @@ function catalogPayload(variant) {
     leaders: dat.LEADERS,
     intrigues: dat.INTRIGUES,
     conflicts: dat.CONFLICTS,
+    posts: dat.POSTS || [],
+    objectives: dat.OBJECTIVES || [],
+    contracts: dat.CONTRACTS || [],
     startingDeck: STARTING_DECK,
     variants: Object.keys(CATALOGS),
     notes: {
