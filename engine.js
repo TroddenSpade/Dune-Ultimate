@@ -1,7 +1,9 @@
 /* Dune: Imperium — base game engine (browser) */
-(function(){
+(function(root){
 'use strict';
-let D = window.DATA;
+function createDuneEngine(win){
+win = win || root;
+let D = win.DATA;
 let CARD_BY_ID = {}, INTRIGUE_BY_ID = {}, SPACE_BY_ID = {};
 function indexData(){
   CARD_BY_ID={}; D.CARDS.forEach(c=>CARD_BY_ID[c.id]=c);
@@ -9,7 +11,7 @@ function indexData(){
   SPACE_BY_ID={}; D.SPACES.forEach(s=>SPACE_BY_ID[s.id]=s);
 }
 indexData();
-function useVariant(name){ const reg=window.DATA_VARIANTS||{}; D=(name&&reg[name])?reg[name]:window.DATA; indexData(); }
+function useVariant(name){ const reg=win.DATA_VARIANTS||{}; D=(name&&reg[name])?reg[name]:win.DATA; indexData(); }
 function variant(){ return D.VARIANT||'imperium'; }
 
 const FACTIONS=['emperor','guild','bg','fremen'];
@@ -22,7 +24,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let state=null;
-const G = window.Game = {};
+const G = win.Game = {};
 // Extension hooks. The base game leaves these empty; optional overlay modules
 // (for example engine-ultimate.js) install handlers to add phases and actions.
 G.hooks = G.hooks || {};
@@ -33,8 +35,8 @@ G.cardById=id=>CARD_BY_ID[id];
 G.spaceById=id=>SPACE_BY_ID[id];
 G.intrigueById=id=>INTRIGUE_BY_ID[id];
 
-function log(msg,cls){ state.log.push({msg,cls:cls||''}); if(state.log.length>1200)state.log.shift(); UI.log(msg,cls); }
-function render(){ UI.render(); }
+function log(msg,cls){ state.log.push({msg,cls:cls||''}); if(state.log.length>1200)state.log.shift(); win.UI.log(msg,cls); }
+function render(){ win.UI.render(); }
 
 /* ---------- card helpers ---------- */
 function inst(id){ return {uid:uid(), id}; }
@@ -113,7 +115,7 @@ async function discardFromHand(q,n,ctx){
     } else if(q.hand.length===1){
       cu=q.hand[0];
     } else {
-      const pick=await UI.choose({title:`Discard a card${q.idx!==state.current?` (${q.name})`:''}`,options:q.hand.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},q.idx);
+      const pick=await win.UI.choose({title:`Discard a card${q.idx!==state.current?` (${q.name})`:''}`,options:q.hand.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},q.idx);
       cu=q.hand.find(c=>c.uid===pick)||q.hand[0];
     }
     if(!cu) break;
@@ -141,7 +143,7 @@ async function trashFromHandOrPlay(q,n,ctx,arg,mandatory){
     let cu;
     if(q.isAI){ cu=pool[0]; }
     else {
-      const pick=await UI.choose({title:mandatory?'Trash a card (cost)':'Trash a card',optional:!mandatory,options:pool.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},q.idx);
+      const pick=await win.UI.choose({title:mandatory?'Trash a card (cost)':'Trash a card',optional:!mandatory,options:pool.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},q.idx);
       if(pick===null||pick===undefined) break; cu=pool.find(c=>c.uid===pick);
     }
     if(!cu) break;
@@ -195,11 +197,10 @@ function startingDeck(){
 }
 
 /* ---------- setup ---------- */
-G.start=async function(cfg){
-  uidCounter=1;
-  useVariant(cfg.variant||'imperium');
+function setupData(variantName, rules){
+  useVariant(variantName||'imperium');
   const isUp=variant()==='uprising';
-  const noChoam=!!(cfg.rules&&cfg.rules.noChoam);
+  const noChoam=!!(rules&&rules.noChoam);
   if(noChoam){
     // Optional module: remove CHOAM-only cards/intrigues/leaders. Base game also closes its CHOAM spaces.
     const filterMod=arr=>arr.filter(x=>x.module!=='choam');
@@ -212,6 +213,12 @@ G.start=async function(cfg){
     });
     indexData();
   }
+}
+G.start=async function(cfg){
+  uidCounter=1;
+  setupData(cfg.variant||'imperium', cfg.rules);
+  const isUp=variant()==='uprising';
+  const noChoam=!!(cfg.rules&&cfg.rules.noChoam);
   const reserve=(function(){
     const r={};
     if(isUp){
@@ -321,7 +328,7 @@ async function nextRound(){
     if(ctrl){
       for(const p of state.players){
         if(state.control[ctrl]===p.idx){
-          let doIt = p.isAI ? true : await UI.confirm(`You control ${D.CONTROL[ctrl].name}. Deploy 1 troop from your supply to the Conflict?`, p.idx);
+          let doIt = p.isAI ? true : await win.UI.confirm(`You control ${D.CONTROL[ctrl].name}. Deploy 1 troop from your supply to the Conflict?`, p.idx);
           if(doIt && p.supplyTroops>0){ p.supplyTroops--; p.troopsInConflict++; log(`${p.name} deploys a defensive troop (controls ${D.CONTROL[ctrl].name}).`); }
         }
       }
@@ -400,7 +407,7 @@ async function beginTurn(){
   render();
   if(hookActive('beginTurn')){ await G.hooks.beginTurn(p); return; }
   if(p.isAI){ await sleep(420); render(); await aiTurn(p); }
-  else UI.setPrompt(`${p.name}: choose a card and a board space, or take your Reveal turn.`, p.idx);
+  else win.UI.setPrompt(`${p.name}: choose a card and a board space, or take your Reveal turn.`, p.idx);
 }
 function advancePlayer(){
   // next player in seat order who is not done
@@ -498,7 +505,7 @@ G.playAgent=async function(cardUid,spaceId){
   if(p.done) return;
   const ci=p.hand.findIndex(c=>c.uid===cardUid); if(ci<0) return;
   const card=p.hand[ci]; const def=CARD_BY_ID[card.id];
-  if(!G.canPlace(p,def,spaceId)){ UI.toast('You cannot place there.'); return; }
+  if(!G.canPlace(p,def,spaceId)){ win.UI.toast('You cannot place there.'); return; }
   const sp=SPACE_BY_ID[spaceId], st=state.spaces[spaceId];
   const kw=hasKwisatz(def);
   state.actionCounter=(state.actionCounter||0)+1;
@@ -521,7 +528,7 @@ G.playAgent=async function(cardUid,spaceId){
     let from;
     if(p.isAI) from=canSupply?'__supply__':spots[0];
     else if(sources.length===1) from=sources[0].value;
-    else from=await UI.choose({title:'Kwisatz Haderach: send which of your Agents?',options:sources},p.idx);
+    else from=await win.UI.choose({title:'Kwisatz Haderach: send which of your Agents?',options:sources},p.idx);
     if(from==='__supply__'&&canSupply){ kwUseSupply=true; }
     else if(from&&from!=='__supply__'&&state.spaces[from]){
       const old=state.spaces[from]; const idx=old.agents.indexOf(p.idx);
@@ -546,7 +553,7 @@ G.playAgent=async function(cardUid,spaceId){
     if(conn.length){
       let post=conn[0];
       if(!p.isAI && conn.length>1){
-        const pick=await UI.choose({title:`Infiltrate ${sp.name}: recall which Spy?`,options:conn.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
+        const pick=await win.UI.choose({title:`Infiltrate ${sp.name}: recall which Spy?`,options:conn.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
         if(pick) post=conn.find(x=>x.id===pick)||post;
       }
       await recallSpyFromPost(p,post.id,'Infiltrate');
@@ -558,11 +565,11 @@ G.playAgent=async function(cardUid,spaceId){
   if(gatherConn.length){
     let doGather;
     if(p.isAI) doGather=true;
-    else doGather=await UI.confirm(`Gather Intelligence at ${sp.name}? Recall a connected Spy to draw 1 card.`,p.idx);
+    else doGather=await win.UI.confirm(`Gather Intelligence at ${sp.name}? Recall a connected Spy to draw 1 card.`,p.idx);
     if(doGather){
       let post=gatherConn[0];
       if(!p.isAI && gatherConn.length>1){
-        const pick=await UI.choose({title:'Gather Intelligence: recall which Spy?',options:gatherConn.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
+        const pick=await win.UI.choose({title:'Gather Intelligence: recall which Spy?',options:gatherConn.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
         if(pick) post=gatherConn.find(x=>x.id===pick)||post;
       }
       await recallSpyFromPost(p,post.id,'Gather Intelligence');
@@ -582,7 +589,7 @@ G.playAgent=async function(cardUid,spaceId){
   // Lady Jessica: Other Memories when sending to a Bene Gesserit board space.
   if(variant()==='uprising' && p.leader&&p.leader.id==='lady-jessica' && sp.area==='bg'){
     let flip=p.isAI;
-    if(!p.isAI) flip=await UI.confirm('Other Memories: return all memories to your supply, draw a card for each, and flip to Reverend Mother Jessica?',p.idx);
+    if(!p.isAI) flip=await win.UI.confirm('Other Memories: return all memories to your supply, draw a card for each, and flip to Reverend Mother Jessica?',p.idx);
     if(flip){
       const mem=p.memories||0;
       p.supplyTroops+=mem; p.memories=0;
@@ -605,7 +612,7 @@ G.playAgent=async function(cardUid,spaceId){
   if(variant()==='uprising' && p.leader&&p.leader.id==='reverend-mother-jessica' && (sp.area==='bg'||sp.area==='fremen') && !p.rmRepeatUsedThisTurn){
     let rep;
     if(p.isAI) rep=p.water>0;
-    else rep=await UI.confirm(`Reverend Mother Jessica: spend 1 water to repeat ${sp.name}'s printed space effects (not Influence)?`,p.idx);
+    else rep=await win.UI.confirm(`Reverend Mother Jessica: spend 1 water to repeat ${sp.name}'s printed space effects (not Influence)?`,p.idx);
     if(rep && p.water>0){
       p.water--; p.rmRepeatUsedThisTurn=true;
       log(`${p.name} spends 1 water to repeat ${sp.name}'s effects.`);
@@ -684,7 +691,7 @@ async function placeSpy(p,n,arg,opts){
       if(mine.length){
         let post=mine[0];
         if(!p.isAI && mine.length>1){
-          const pick=await UI.choose({title:'No Spies in supply: recall which Spy to make room?',options:mine.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
+          const pick=await win.UI.choose({title:'No Spies in supply: recall which Spy to make room?',options:mine.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
           if(pick) post=mine.find(x=>x.id===pick)||post;
         }
         await recallSpyFromPost(p,post.id,'make room');
@@ -709,7 +716,7 @@ async function placeSpy(p,n,arg,opts){
     } else {
       const options=eligible.map(pt=>({label:postLabel(pt),value:pt.id}));
       if(!opts.mandatory) options.push({label:'Do not place a Spy',value:null});
-      const pick=await UI.choose({title:arg?`Place a Spy (${arg})`:'Place a Spy on an observation post',options,optional:!opts.mandatory},p.idx);
+      const pick=await win.UI.choose({title:arg?`Place a Spy (${arg})`:'Place a Spy on an observation post',options,optional:!opts.mandatory},p.idx);
       if(pick===null||pick===undefined) break;
       post=eligible.find(x=>x.id===pick)||eligible[0];
     }
@@ -728,7 +735,7 @@ async function recallOwnOne(p){
   const mine=ownedPosts(p); if(!mine.length)return false;
   let post=mine[0];
   if(!p.isAI && mine.length>1){
-    const pick=await UI.choose({title:'Recall which Spy?',options:mine.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
+    const pick=await win.UI.choose({title:'Recall which Spy?',options:mine.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
     if(pick) post=mine.find(x=>x.id===pick)||post;
   }
   return recallSpyFromPost(p,post.id,'');
@@ -741,7 +748,7 @@ async function recallSpy(p,n,title,filterFn){
     if(!mine.length) break;
     let post=mine[0];
     if(!p.isAI && mine.length>1){
-      const pick=await UI.choose({title:title||'Recall a Spy',options:mine.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
+      const pick=await win.UI.choose({title:title||'Recall a Spy',options:mine.map(pt=>({label:postLabel(pt),value:pt.id}))},p.idx);
       if(pick===null||pick===undefined) break;
       post=mine.find(x=>x.id===pick)||post;
     }
@@ -846,7 +853,7 @@ async function takeContract(p){
     }
     pick=best;
   } else {
-    const idx=await UI.choose({title:'Take a Contract',options:choices.map((c,i)=>{const d=contractDef(c.id); return {label:`${d?d.name:c.id} — ${d?d.text:''}`,value:i};})},p.idx);
+    const idx=await win.UI.choose({title:'Take a Contract',options:choices.map((c,i)=>{const d=contractDef(c.id); return {label:`${d?d.name:c.id} — ${d?d.text:''}`,value:i};})},p.idx);
     if(idx===null||idx===undefined) return;
     pick=choices[idx]||choices[0];
   }
@@ -870,7 +877,7 @@ async function recallAgent(p,preferOther,excludeSpaceId){
   if(!placed.length) return false;
   let sid=placed[0];
   if(!p.isAI && placed.length>1){
-    const pick=await UI.choose({title:'Recall which Agent?',options:placed.map(s=>({label:SPACE_BY_ID[s].name,value:s}))},p.idx);
+    const pick=await win.UI.choose({title:'Recall which Agent?',options:placed.map(s=>({label:SPACE_BY_ID[s].name,value:s}))},p.idx);
     if(pick) sid=pick;
   }
   const st=state.spaces[sid]; const i=st.agents.indexOf(p.idx);
@@ -888,7 +895,7 @@ async function acquireFree(p,maxCost,opts){
     idx=options.slice().sort((a,b)=>(CARD_BY_ID[state.imperiumRow[b.value].id].cost||0)-(CARD_BY_ID[state.imperiumRow[a.value].id].cost||0))[0].value;
   } else {
     const choices=opts.mandatory?options:[...options,{label:'Cancel',value:null}];
-    idx=await UI.choose({title:`Acquire a card costing ${maxCost} or less${opts.toHand?' to your hand':''}`,options:choices},p.idx);
+    idx=await win.UI.choose({title:`Acquire a card costing ${maxCost} or less${opts.toHand?' to your hand':''}`,options:choices},p.idx);
   }
   if(idx===null||idx===undefined) return null;
   if(typeof idx==='object'&&idx&&idx.value!==undefined) idx=idx.value;
@@ -917,7 +924,7 @@ async function buyWithSolari(p){
   if(p.isAI){
     choice=affordable.slice().sort((a,b)=>b.value.cost-a.value.cost)[0];
   } else {
-    const pick=await UI.choose({title:'Price is No Object: acquire a card to your hand using Solari',options:[...affordable.map(o=>({label:o.label,value:o.label})),{label:'Cancel',value:null}]},p.idx);
+    const pick=await win.UI.choose({title:'Price is No Object: acquire a card to your hand using Solari',options:[...affordable.map(o=>({label:o.label,value:o.label})),{label:'Cancel',value:null}]},p.idx);
     if(pick===null||pick===undefined) return;
     choice=affordable.find(o=>o.label===pick)||null;
   }
@@ -955,7 +962,7 @@ async function loseInfluence(p,n){
     if(!options.length) break;
     let f;
     if(p.isAI) f=aiPickFaction(p);
-    else f=await UI.chooseFaction(left>1?`Lose 1 Influence (${left} remaining) with which Faction?`:'Lose 1 Influence with which Faction?',options,p.idx);
+    else f=await win.UI.chooseFaction(left>1?`Lose 1 Influence (${left} remaining) with which Faction?`:'Lose 1 Influence with which Faction?',options,p.idx);
     if(!f) break;
     await gainInfluence(p,f,-1);
     left--;
@@ -970,7 +977,7 @@ async function deployPrompt(p, recruited, recruitedOnly){
   if(maxFromGarrison<=0){ return 0; }
   let n;
   if(p.isAI){ n=maxFromGarrison; }
-  else n=await UI.chooseNumber(`Deploy troops to the Conflict (0–${maxFromGarrison})`,0,maxFromGarrison,Math.min(maxFromGarrison, p.garrison), p.idx);
+  else n=await win.UI.chooseNumber(`Deploy troops to the Conflict (0–${maxFromGarrison})`,0,maxFromGarrison,Math.min(maxFromGarrison, p.garrison), p.idx);
   n=n||0;
   if(n>0){
     p.garrison-=n; p.troopsInConflict+=n; p.lastDeploy+=n;
@@ -987,7 +994,7 @@ async function deployGarrison(p,n,promptText,opts){
   n=Math.min(n,p.garrison);
   if(n<=0)return 0;
   let k=n;
-  if(!p.isAI && promptText){ k=await UI.chooseNumber(promptText,0,n,n, p.idx); }
+  if(!p.isAI && promptText){ k=await win.UI.chooseNumber(promptText,0,n,n, p.idx); }
   k=k||0;
   if(k>0){
     p.garrison-=k;p.troopsInConflict+=k;p.lastDeploy+=k;
@@ -1040,8 +1047,8 @@ async function applySpace(p,sp,ctx){
       }
       if(!opt && affordable.length) opt=affordable[0];
     }
-    else if(!affordable.length){ UI.toast('You cannot afford any option here.'); }
-    else opt=await UI.choose({title:`${sp.name}: choose an option`,options:affordable.map(o=>({label:o.label,value:o.label}))}, p.idx);
+    else if(!affordable.length){ win.UI.toast('You cannot afford any option here.'); }
+    else opt=await win.UI.choose({title:`${sp.name}: choose an option`,options:affordable.map(o=>({label:o.label,value:o.label}))}, p.idx);
     if(typeof opt==='string') opt=affordable.find(o=>o.label===opt)||null;
     if(opt){ if(!ctx||!ctx.repeat) await payBoardCost(p,optionCost(p,sp,opt),ctx); await applyEffects(p,opt.gain||[],ctx); }
   }
@@ -1110,7 +1117,7 @@ async function payCosts(p,cost,ctx){
         let id;
         if(p.isAI) id=p.intrigue[p.intrigue.length-1];
         else {
-          const pick=await UI.choose({title:'Trash an Intrigue card (cost)',options:p.intrigue.map((cid,j)=>({label:INTRIGUE_BY_ID[cid]?INTRIGUE_BY_ID[cid].name:cid,value:j}))},p.idx);
+          const pick=await win.UI.choose({title:'Trash an Intrigue card (cost)',options:p.intrigue.map((cid,j)=>({label:INTRIGUE_BY_ID[cid]?INTRIGUE_BY_ID[cid].name:cid,value:j}))},p.idx);
           if(pick===null||pick===undefined) break; id=p.intrigue[pick];
         }
         const idx=p.intrigue.indexOf(id); if(idx>=0){p.intrigue.splice(idx,1);log(`${p.name} trashes ${INTRIGUE_BY_ID[id]?INTRIGUE_BY_ID[id].name:id}.`);}
@@ -1215,7 +1222,7 @@ async function applyEffect(p,e,ctx){
     case 'infany': {
       let f;
       if(p.isAI){ f=aiPickFaction(p); }
-      else f=await UI.chooseFaction('Gain '+n+' Influence with which Faction?',FACTIONS, p.idx);
+      else f=await win.UI.chooseFaction('Gain '+n+' Influence with which Faction?',FACTIONS, p.idx);
       if(f) await gainInfluence(p,f,n);
       break;
     }
@@ -1224,7 +1231,7 @@ async function applyEffect(p,e,ctx){
       if(!list.length)break;
       let f;
       if(p.isAI) f=list.slice().sort((a,b)=>p.influence[b]-p.influence[a])[0];
-      else f=await UI.chooseFaction('Gain '+n+' Influence with which Faction?',list,p.idx);
+      else f=await win.UI.chooseFaction('Gain '+n+' Influence with which Faction?',list,p.idx);
       if(f) await gainInfluence(p,f,n);
       break;
     }
@@ -1235,7 +1242,7 @@ async function applyEffect(p,e,ctx){
         if(!avail.length)break;
         let f;
         if(p.isAI) f=avail.slice().sort((a,b)=>p.influence[b]-p.influence[a])[0];
-        else f=await UI.chooseFaction(i===0?'Gain Influence with Faction 1 of 2':`Gain Influence with Faction 2 of 2 (not ${D.FACTIONS[picked[0]]?D.FACTIONS[picked[0]].name:picked[0]})`,avail,p.idx);
+        else f=await win.UI.chooseFaction(i===0?'Gain Influence with Faction 1 of 2':`Gain Influence with Faction 2 of 2 (not ${D.FACTIONS[picked[0]]?D.FACTIONS[picked[0]].name:picked[0]})`,avail,p.idx);
         if(f){ picked.push(f); await gainInfluence(p,f,n||1); }
       }
       break;
@@ -1249,7 +1256,7 @@ async function applyEffect(p,e,ctx){
     case 'retreat': {
       let k=Math.min(n,p.troopsInConflict||0);
       if(k>0){
-        if(!p.isAI) k=await UI.chooseNumber(n>=99?`Retreat up to ${k} troops`:'Retreat up to '+k+' troops',0,k,n>=99?0:k,p.idx)||0;
+        if(!p.isAI) k=await win.UI.chooseNumber(n>=99?`Retreat up to ${k} troops`:'Retreat up to '+k+' troops',0,k,n>=99?0:k,p.idx)||0;
         if(k>0){ p.troopsInConflict-=k; p.garrison+=k; adjustStrength(p); log(`${p.name} retreats ${k} troop(s).`); }
       }
       break;
@@ -1258,7 +1265,7 @@ async function applyEffect(p,e,ctx){
       const max=p.troopsInConflict||0;
       if(max<=0)break;
       let k=max;
-      if(!p.isAI) k=await UI.chooseNumber(`Retreat up to ${max} troops`,0,max,0,p.idx)||0;
+      if(!p.isAI) k=await win.UI.chooseNumber(`Retreat up to ${max} troops`,0,max,0,p.idx)||0;
       if(k>0){ p.troopsInConflict-=k; p.garrison+=k; adjustStrength(p); log(`${p.name} retreats ${k} troop(s).`); }
       break;
     }
@@ -1268,12 +1275,12 @@ async function applyEffect(p,e,ctx){
       if(p.isAI) cid=p.activeContracts[0];
       else {
         const opts=p.activeContracts.map(id=>{const d=contractDef(id); return {label:d?d.name:id,value:id};});
-        cid=await UI.choose({title:'Retreat one or two troops to complete which contract?',options:opts},p.idx);
+        cid=await win.UI.choose({title:'Retreat one or two troops to complete which contract?',options:opts},p.idx);
       }
       if(!cid) break;
       let k=1;
       if(!p.isAI && (p.troopsInConflict||0)>=2){
-        k=await UI.chooseNumber('Retreat 1 or 2 troops',1,2,1,p.idx)||1;
+        k=await win.UI.chooseNumber('Retreat 1 or 2 troops',1,2,1,p.idx)||1;
       }
       k=Math.min(k,p.troopsInConflict||0);
       p.troopsInConflict-=k; p.garrison+=k; adjustStrength(p); log(`${p.name} retreats ${k} troop(s).`);
@@ -1284,7 +1291,7 @@ async function applyEffect(p,e,ctx){
       if((p.troopsInConflict||0)<1) break;
       let k=1;
       if(!p.isAI && (p.troopsInConflict||0)>=2){
-        k=await UI.chooseNumber('Retreat 1 or 2 troops to place a Spy',1,2,1,p.idx)||1;
+        k=await win.UI.chooseNumber('Retreat 1 or 2 troops to place a Spy',1,2,1,p.idx)||1;
       }
       k=Math.min(k,p.troopsInConflict||0);
       p.troopsInConflict-=k; p.garrison+=k; adjustStrength(p); log(`${p.name} retreats ${k} troop(s).`);
@@ -1318,13 +1325,13 @@ async function applyEffect(p,e,ctx){
       if(!branches.length)break;
       let idx;
       if(p.isAI) idx=aiPickBranch(p,branches,ctx);
-      else idx=await UI.choose({title:'Choose one',options:branches.map((b,i)=>({label:summaryEffects(b),value:i}))}, p.idx);
+      else idx=await win.UI.choose({title:'Choose one',options:branches.map((b,i)=>({label:summaryEffects(b),value:i}))}, p.idx);
       if(idx!==undefined&&idx!==null) await applyEffects(p,branches[idx],ctx);
       break;
     }
     case 'pay': {
       if(!canPay(p,e.cost)) break;
-      let doIt=p.isAI?aiWantsPay(p,e):await UI.confirm('Pay '+costText(e.cost)+' to '+summaryEffects(e.then)+'?', p.idx);
+      let doIt=p.isAI?aiWantsPay(p,e):await win.UI.confirm('Pay '+costText(e.cost)+' to '+summaryEffects(e.then)+'?', p.idx);
       if(doIt){ await payCosts(p,e.cost,ctx); await applyEffects(p,e.then||[],ctx); }
       break;
     }
@@ -1354,11 +1361,11 @@ async function applyEffect(p,e,ctx){
     case 'oppchoose': await testOfHumanity(p); break;
     case 'bgdiscard': {
       const picks=p.discard.filter(c=>{const d=CARD_BY_ID[c.id];return d&&isFactionCard(d,'bg');});
-      if(!picks.length){ UI.toast('No Bene Gesserit card in your discard pile.'); break; }
+      if(!picks.length){ win.UI.toast('No Bene Gesserit card in your discard pile.'); break; }
       let cu;
       if(p.isAI) cu=picks[picks.length-1];
       else {
-        const pick=await UI.choose({title:'Draw a Bene Gesserit card from your discard pile',options:picks.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))}, p.idx);
+        const pick=await win.UI.choose({title:'Draw a Bene Gesserit card from your discard pile',options:picks.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))}, p.idx);
         if(!pick) break; cu=picks.find(c=>c.uid===pick);
       }
       if(cu){ p.discard.splice(p.discard.indexOf(cu),1); p.hand.push(cu); log(`${p.name} returns ${CARD_BY_ID[cu.id].name} from the discard pile to hand.`); }
@@ -1380,7 +1387,7 @@ async function applyEffect(p,e,ctx){
     case 'spaceinf': {
       const sp=ctx&&ctx.spaceId?SPACE_BY_ID[ctx.spaceId]:null;
       if(sp&&sp.faction) await gainInfluence(p, sp.faction, n);
-      else { let f; if(p.isAI)f=aiPickFaction(p); else f=await UI.chooseFaction('Gain '+n+' Influence with which Faction?',FACTIONS,p.idx); if(f) await gainInfluence(p,f,n); }
+      else { let f; if(p.isAI)f=aiPickFaction(p); else f=await win.UI.chooseFaction('Gain '+n+' Influence with which Faction?',FACTIONS,p.idx); if(f) await gainInfluence(p,f,n); }
       break;
     }
     case 'spaceinfbonus': {
@@ -1400,7 +1407,7 @@ async function applyEffect(p,e,ctx){
     case 'detonate': {
       if(state.shieldWall){
         const doIt=p.isAI ? shieldWallBusy(p)
-          : await UI.confirm('Detonate the Shield Wall? Remove the Shield Wall token from the board (sandworms may then be summoned to any Conflict).', p.idx);
+          : await win.UI.confirm('Detonate the Shield Wall? Remove the Shield Wall token from the board (sandworms may then be summoned to any Conflict).', p.idx);
         if(doIt){ state.shieldWall=false; log(`${p.name} detonates the Shield Wall — the token is removed and returned to the box.`,'hl'); }
         else log(`${p.name} leaves the Shield Wall standing.`);
       }
@@ -1419,7 +1426,7 @@ async function applyEffect(p,e,ctx){
         let j;
         if(p.isAI) j=p.intrigue.length-1;
         else {
-          const pick=await UI.choose({title:'Trash an Intrigue card',optional:true,options:p.intrigue.map((cid,k)=>({label:INTRIGUE_BY_ID[cid]?INTRIGUE_BY_ID[cid].name:cid,value:k}))},p.idx);
+          const pick=await win.UI.choose({title:'Trash an Intrigue card',optional:true,options:p.intrigue.map((cid,k)=>({label:INTRIGUE_BY_ID[cid]?INTRIGUE_BY_ID[cid].name:cid,value:k}))},p.idx);
           if(pick===null||pick===undefined) break; j=pick;
         }
         const id=p.intrigue[j]; if(id!==undefined){ p.intrigue.splice(j,1); log(`${p.name} trashes ${INTRIGUE_BY_ID[id]?INTRIGUE_BY_ID[id].name:id}.`); }
@@ -1433,11 +1440,11 @@ async function applyEffect(p,e,ctx){
       if(!p.intrigue.length)break;
       let doIt;
       if(p.isAI) doIt=false;
-      else doIt=await UI.confirm('Imperial Privilege: discard an Intrigue card to draw an Intrigue card?',p.idx);
+      else doIt=await win.UI.confirm('Imperial Privilege: discard an Intrigue card to draw an Intrigue card?',p.idx);
       if(doIt){
         let idx=0;
         if(!p.isAI && p.intrigue.length>1){
-          const pick=await UI.choose({title:'Discard which Intrigue card?',options:p.intrigue.map((cid,k)=>({label:INTRIGUE_BY_ID[cid]?INTRIGUE_BY_ID[cid].name:cid,value:k}))},p.idx);
+          const pick=await win.UI.choose({title:'Discard which Intrigue card?',options:p.intrigue.map((cid,k)=>({label:INTRIGUE_BY_ID[cid]?INTRIGUE_BY_ID[cid].name:cid,value:k}))},p.idx);
           if(pick===null||pick===undefined)break; idx=pick;
         }
         const id=p.intrigue.splice(idx,1)[0];
@@ -1488,13 +1495,13 @@ async function applyEffect(p,e,ctx){
       if(!sp||!sp.faction) break;
       const empCards=p.hand.filter(c=>{const d=CARD_BY_ID[c.id];return d&&isFactionCard(d,'emperor');});
       if(!empCards.length) break;
-      let doIt=p.isAI?true:await UI.confirm('Treacherous Maneuver: trash this card and an Emperor card from your hand to gain two Influence instead of one?',p.idx);
+      let doIt=p.isAI?true:await win.UI.confirm('Treacherous Maneuver: trash this card and an Emperor card from your hand to gain two Influence instead of one?',p.idx);
       if(!doIt) break;
       let cu=null;
       if(p.isAI) cu=empCards.sort((a,b)=>(CARD_BY_ID[a.id].cost||0)-(CARD_BY_ID[b.id].cost||0))[0];
       else if(empCards.length===1) cu=empCards[0];
       else {
-        const pick=await UI.choose({title:'Trash which Emperor card from your hand?',options:empCards.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},p.idx);
+        const pick=await win.UI.choose({title:'Trash which Emperor card from your hand?',options:empCards.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},p.idx);
         cu=empCards.find(c=>c.uid===pick)||empCards[0];
       }
       if(cu) await trashCardEverywhere(p,cu);
@@ -1516,10 +1523,10 @@ async function applyEffect(p,e,ctx){
       let drawIdx=0,discardIdx=1,trashIdx=2;
       if(!p.isAI){
         const opts=top.map((c,i)=>({label:CARD_BY_ID[c.id].name,value:i}));
-        const d=await UI.choose({title:'Long Live the Fighters: draw one of the top three',options:opts},p.idx);
+        const d=await win.UI.choose({title:'Long Live the Fighters: draw one of the top three',options:opts},p.idx);
         if(d===null||d===undefined)break; drawIdx=d;
         const rest=top.map((c,i)=>({label:CARD_BY_ID[c.id].name,value:i})).filter(o=>o.value!==drawIdx);
-        const di=await UI.choose({title:'Discard one of the remaining cards',options:rest},p.idx);
+        const di=await win.UI.choose({title:'Discard one of the remaining cards',options:rest},p.idx);
         if(di===null||di===undefined)break; discardIdx=di;
         trashIdx=top.findIndex((_,i)=>i!==drawIdx&&i!==discardIdx);
       } else {
@@ -1539,7 +1546,7 @@ async function applyEffect(p,e,ctx){
       if(!state.imperiumRow.length)break;
       let idx=0;
       if(!p.isAI){
-        const pick=await UI.choose({title:'Manipulate: remove which Imperium Row card?',options:state.imperiumRow.map((c,i)=>({label:CARD_BY_ID[c.id].name,value:i}))},p.idx);
+        const pick=await win.UI.choose({title:'Manipulate: remove which Imperium Row card?',options:state.imperiumRow.map((c,i)=>({label:CARD_BY_ID[c.id].name,value:i}))},p.idx);
         if(pick===null||pick===undefined)break; idx=pick;
       } else {
         // remove the most expensive card for AI
@@ -1558,7 +1565,7 @@ async function applyEffect(p,e,ctx){
       if(!opts.length) break;
       let pick;
       if(p.isAI) pick=opts[0].value;
-      else pick=await UI.choose({title:'Special Mission',options:opts},p.idx);
+      else pick=await win.UI.choose({title:'Special Mission',options:opts},p.idx);
       if(!pick) break;
       if(pick==='city'){ await placeSpy(p,1,'city',{mandatory:true}); }
       else if(pick==='wall'){
@@ -1666,7 +1673,7 @@ async function trashPrompt(p){
   let cu;
   if(p.isAI){ cu=pool[0]; }
   else {
-    const pick=await UI.choose({title:'Trash a card (optional)',optional:true,options:pool.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))}, p.idx);
+    const pick=await win.UI.choose({title:'Trash a card (optional)',optional:true,options:pool.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))}, p.idx);
     if(!pick){return;} cu=pool.find(c=>c.uid===pick);
   }
   if(cu&&await trashCardEverywhere(p,cu)) log(`${p.name} trashes ${CARD_BY_ID[cu.id].name}.`);
@@ -1682,7 +1689,7 @@ async function testOfHumanity(p){
     let choice;
     if(q.isAI){ choice=canDiscard?'discard':'lose'; }
     else if(!canDiscard||!canLose){ choice=canDiscard?'discard':'lose'; }
-    else choice=await UI.choose({title:`Test of Humanity: ${q.name}, discard a card or lose a deployed troop?`,options:[{label:'Discard a card',value:'discard'},{label:'Lose a troop',value:'lose'}]}, q.idx);
+    else choice=await win.UI.choose({title:`Test of Humanity: ${q.name}, discard a card or lose a deployed troop?`,options:[{label:'Discard a card',value:'discard'},{label:'Lose a troop',value:'lose'}]}, q.idx);
     if(choice==='discard'){ await discardFromHand(q,1,{}); }
     else if((q.troopsInConflict||0)>0){ q.troopsInConflict--; q.supplyTroops++; adjustStrength(q); log(`${q.name} loses a troop in the Conflict.`); }
   }
@@ -1697,7 +1704,7 @@ async function voiceEffect(p){
   if(!opts.length)return;
   let sid;
   if(p.isAI){ sid=opts.filter(s=>!state.spaces[s.id].agents.length)[0]?.id||opts[0].id; }
-  else sid=await UI.choose({title:'The Voice: choose a space to bar',options:opts.map(s=>({label:s.name,value:s.id}))}, p.idx);
+  else sid=await win.UI.choose({title:'The Voice: choose a space to bar',options:opts.map(s=>({label:s.name,value:s.id}))}, p.idx);
   if(sid){ state.spaces[sid].voiceBlock=p.idx; log(`${p.name} uses The Voice to bar ${SPACE_BY_ID[sid].name}.`); }
 }
 
@@ -1720,7 +1727,7 @@ async function reachTwoTrigger(p,f){
   }
 }
 async function gainInfluence(p,f,n){
-  if(f==='?'){ let ff; if(p.isAI)ff=aiPickFaction(p); else ff=await UI.chooseFaction('Gain Influence with which Faction?',FACTIONS, p.idx); if(ff) return gainInfluence(p,ff,n); return; }
+  if(f==='?'){ let ff; if(p.isAI)ff=aiPickFaction(p); else ff=await win.UI.chooseFaction('Gain Influence with which Faction?',FACTIONS, p.idx); if(ff) return gainInfluence(p,ff,n); return; }
   if(!FACTIONS.includes(f))return;
   const old=p.influence[f];
   if(n>0 && hookActive('influenceCap')){
@@ -1771,13 +1778,13 @@ G.playIntrigue=async function(cardId){
   if(!def)return;
   if(def.special==='binduSuspension'){
     if(state.phase!=='playerTurns' || p.done || state.current!==p.idx || (p.turnActions||0)>0){
-      UI.toast('Bindu Suspension must be played at the start of your turn before doing anything else.'); return;
+      win.UI.toast('Bindu Suspension must be played at the start of your turn before doing anything else.'); return;
     }
   }
   const canPlot = def.type==='plot' || (def.plot&&def.plot.length);
   const canCombat = def.type==='combat'||def.type==='combo'||(def.combat&&def.combat.length);
   const allowed = (canPlot && state.phase==='playerTurns' && !p.done) || (canCombat && state.phase==='combat');
-  if(!allowed){ UI.toast('That Intrigue cannot be played now.'); return; }
+  if(!allowed){ win.UI.toast('That Intrigue cannot be played now.'); return; }
   p.intrigue.splice(i,1);
   if(def.special!=='binduSuspension') p.turnActions=(p.turnActions||0)+1;
   log(`${p.name} plays Intrigue: ${def.name}.`,'intr');
@@ -1796,14 +1803,14 @@ async function resolveIntrigue(p,def,ctx){
   if(def.effect){ await applyEffects(p,def.effect.map(e=>({...e,kind:e.kind||e.k})),ctx); return; }
   switch(def.special){
     case 'bribery': {
-      if(p.solari<2){UI.toast('Need 2 Solari.');break;}
-      if((p.isAI ? true : await UI.confirm('Pay 2 Solari for 1 Influence with any Faction?', p.idx))){ p.solari-=2; await gainInfluence(p,'?',1);} break;
+      if(p.solari<2){win.UI.toast('Need 2 Solari.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Pay 2 Solari for 1 Influence with any Faction?', p.idx))){ p.solari-=2; await gainInfluence(p,'?',1);} break;
     }
     case 'refocus': p.deck=shuffle(p.deck.concat(p.discard)); p.discard=[]; drawCards(p,1); break;
     case 'alliedArmada': {
-      if(!hasAlliance(p)){UI.toast('Requires a Faction Alliance.');break;}
-      if(p.spice<2){UI.toast('Need 2 spice.');break;}
-      if((p.isAI ? true : await UI.confirm('Spend 2 spice for +7 strength?', p.idx))){p.spice-=2;p.combatSwords+=7;adjustStrength(p);log('+7 strength.');}
+      if(!hasAlliance(p)){win.UI.toast('Requires a Faction Alliance.');break;}
+      if(p.spice<2){win.UI.toast('Need 2 spice.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Spend 2 spice for +7 strength?', p.idx))){p.spice-=2;p.combatSwords+=7;adjustStrength(p);log('+7 strength.');}
       break;
     }
     case 'demandRespect': {
@@ -1814,16 +1821,16 @@ async function resolveIntrigue(p,def,ctx){
       } else {
         const opts=[{label:'Gain 1 Influence with any Faction',value:'one'}];
         if(p.spice>=2) opts.push({label:'Pay 2 spice to gain 2 Influence with one Faction',value:'two'});
-        const choice=await UI.choose({title:'Demand Respect',options:opts},p.idx);
+        const choice=await win.UI.choose({title:'Demand Respect',options:opts},p.idx);
         if(choice==='two'&&p.spice>=2){ p.spice-=2; await gainInfluence(p,'?',2); }
         else await gainInfluence(p,'?',1);
       }
       break;
     }
     case 'poisonSnooper': {
-      if(!p.deck.length){UI.toast('Deck empty.');break;}
+      if(!p.deck.length){win.UI.toast('Deck empty.');break;}
       const card=p.deck[p.deck.length-1];
-      const take=(p.isAI ? true : await UI.confirm('Top card: '+CARD_BY_ID[card.id].name+'. Draw it? (Cancel = trash it)', p.idx));
+      const take=(p.isAI ? true : await win.UI.confirm('Top card: '+CARD_BY_ID[card.id].name+'. Draw it? (Cancel = trash it)', p.idx));
       p.deck.pop();
       if(take){
         if(p.inReveal){
@@ -1846,44 +1853,44 @@ async function resolveIntrigue(p,def,ctx){
     case 'dispatchEnvoy': p.anyIconThisTurn=true; log('Your card this turn has all Faction icons.'); break;
     case 'infiltrate': p.ignoreBlocking=true; break;
     case 'masterTactician': {
-      const c=(p.isAI ? 's' : await UI.choose({title:'Master Tactician',options:[{label:'+3 strength',value:'s'},{label:'Retreat up to 3 troops',value:'r'}]}, p.idx));
-      if(c==='s'){p.combatSwords+=3;adjustStrength(p);} else {const max=Math.min(3,p.troopsInConflict||0); if(max>0){const k=await UI.chooseNumber('Retreat up to '+max+' troops',0,max,max,p.idx)||0; if(k>0){p.troopsInConflict-=k;p.garrison+=k;adjustStrength(p);log('Retreated '+k+' troops.');}}}
+      const c=(p.isAI ? 's' : await win.UI.choose({title:'Master Tactician',options:[{label:'+3 strength',value:'s'},{label:'Retreat up to 3 troops',value:'r'}]}, p.idx));
+      if(c==='s'){p.combatSwords+=3;adjustStrength(p);} else {const max=Math.min(3,p.troopsInConflict||0); if(max>0){const k=await win.UI.chooseNumber('Retreat up to '+max+' troops',0,max,max,p.idx)||0; if(k>0){p.troopsInConflict-=k;p.garrison+=k;adjustStrength(p);log('Retreated '+k+' troops.');}}}
       break;
     }
     case 'plansWithinPlans': break; // handled at endgame
     case 'privateArmy': {
-      if(p.spice<2){UI.toast('Need 2 spice.');break;}
-      if((p.isAI ? true : await UI.confirm('Spend 2 spice for +5 strength?', p.idx))){p.spice-=2;p.combatSwords+=5;adjustStrength(p);}
+      if(p.spice<2){win.UI.toast('Need 2 spice.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Spend 2 spice for +5 strength?', p.idx))){p.spice-=2;p.combatSwords+=5;adjustStrength(p);}
       break;
     }
     case 'doubleCross': {
-      if(p.solari<1){UI.toast('Need 1 Solari.');break;}
-      if((p.supplyTroops||0)<1){UI.toast('Need a troop in supply to deploy.');break;}
+      if(p.solari<1){win.UI.toast('Need 1 Solari.');break;}
+      if((p.supplyTroops||0)<1){win.UI.toast('Need a troop in supply to deploy.');break;}
       const cands=state.players.filter(x=>x.idx!==p.idx&&x.troopsInConflict>0);
-      if(!cands.length){UI.toast('No opponent has a troop in the Conflict.');break;}
+      if(!cands.length){win.UI.toast('No opponent has a troop in the Conflict.');break;}
       let q;
       if(p.isAI) q=cands[0].idx;
-      else q=await UI.choose({title:'Choose an opponent',options:cands.map(x=>({label:x.name,value:x.idx}))}, p.idx);
+      else q=await win.UI.choose({title:'Choose an opponent',options:cands.map(x=>({label:x.name,value:x.idx}))}, p.idx);
       if(q!==null&&q!==undefined){ const opp=state.players[q]; p.solari-=1; if(opp.troopsInConflict>0){opp.troopsInConflict--;opp.supplyTroops++;adjustStrength(opp);} p.troopsInConflict++; p.supplyTroops--; adjustStrength(p); log(`${p.name} turns ${opp.name}'s troop and deploys one.`); }
       break;
     }
-    case 'councilor': if(p.council){await addSpice(p,2,{});} else UI.toast('You need a High Council seat.'); break;
+    case 'councilor': if(p.council){await addSpice(p,2,{});} else win.UI.toast('You need a High Council seat.'); break;
     case 'cornerMarket': break;
     case 'charisma': p.revealPersuasion=(p.revealPersuasion||0)+2; log('+2 Persuasion during your Reveal turn.'); break;
     case 'calculatedHire': {
-      if(!state.mentatOnBoard){UI.toast('The Mentat is not on the board.');break;}
-      if(p.spice<1){UI.toast('Need 1 spice.');break;}
-      if((p.isAI ? true : await UI.confirm('Spend 1 spice to take the Mentat?', p.idx))){p.spice-=1;state.mentatOnBoard=false;p.hasMentat=true;p.agentsAvail++;log(`${p.name} takes the Mentat.`);} break;
+      if(!state.mentatOnBoard){win.UI.toast('The Mentat is not on the board.');break;}
+      if(p.spice<1){win.UI.toast('Need 1 spice.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Spend 1 spice to take the Mentat?', p.idx))){p.spice-=1;state.mentatOnBoard=false;p.hasMentat=true;p.agentsAvail++;log(`${p.name} takes the Mentat.`);} break;
     }
     case 'choamShares': {
-      if(p.solari<7){UI.toast('Need 7 Solari.');break;}
-      if((p.isAI ? true : await UI.confirm('Spend 7 Solari for 1 Victory Point?', p.idx))){p.solari-=7;p.vp+=1;log(`${p.name} gains 1 VP.`);} break;
+      if(p.solari<7){win.UI.toast('Need 7 Solari.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Spend 7 Solari for 1 Victory Point?', p.idx))){p.solari-=7;p.vp+=1;log(`${p.name} gains 1 VP.`);} break;
     }
     case 'bypassProtocol': await bypassProtocol(p); break;
     case 'recruitmentMission': p.revealPersuasion=(p.revealPersuasion||0)+1; p.acquiredTop=true; log('+1 Persuasion during your Reveal turn; acquired cards may be put on top of your deck.'); break;
     case 'reinforcements': {
-      if(p.solari<3){UI.toast('Need 3 Solari.');break;}
-      if((p.isAI ? true : await UI.confirm('Spend 3 Solari for 3 troops?', p.idx))){
+      if(p.solari<3){win.UI.toast('Need 3 Solari.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Spend 3 Solari for 3 troops?', p.idx))){
         p.solari-=3;
         const before=p.garrison;
         await applyEffect(p,{kind:'troops',n:3},{source:'plot'});
@@ -1900,11 +1907,11 @@ async function resolveIntrigue(p,def,ctx){
     }
     case 'rapidMobilization': await deployGarrison(p,p.garrison,'Deploy any number of garrisoned troops'); break;
     case 'stagedIncident': {
-      if(p.troopsInConflict<3){UI.toast('Need 3 troops in the Conflict.');break;}
-      if((p.isAI ? true : await UI.confirm('Lose 3 troops in the Conflict for 1 VP?', p.idx))){p.troopsInConflict-=3;p.supplyTroops+=3;adjustStrength(p);p.vp+=1;log(`${p.name} gains 1 VP.`);}
+      if(p.troopsInConflict<3){win.UI.toast('Need 3 troops in the Conflict.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Lose 3 troops in the Conflict for 1 VP?', p.idx))){p.troopsInConflict-=3;p.supplyTroops+=3;adjustStrength(p);p.vp+=1;log(`${p.name} gains 1 VP.`);}
       break;
     }
-    case 'sleeper': { if(p.spice<4){UI.toast('Need 4 spice.');break;} if((p.isAI ? true : await UI.confirm('Spend 4 spice for 1 VP?', p.idx))){p.spice-=4;p.vp+=1;} break; }
+    case 'sleeper': { if(p.spice<4){win.UI.toast('Need 4 spice.');break;} if((p.isAI ? true : await win.UI.confirm('Spend 4 spice for 1 VP?', p.idx))){p.spice-=4;p.vp+=1;} break; }
     case 'tiebreaker': {
       if(state.phase==='combat'){p.combatSwords+=2;adjustStrength(p);log('+2 strength.');}
       else p.spice+=10;
@@ -1912,8 +1919,8 @@ async function resolveIntrigue(p,def,ctx){
     }
     case 'toTheVictor': if(ctx&&ctx.win){ await addSpice(p,3,{}); log(`${p.name} gains 3 spice from To The Victor…`,'intr'); } break;
     case 'waterOfLife': {
-      if(p.water<1||p.spice<1){UI.toast('Need 1 water and 1 spice.');break;}
-      if((p.isAI ? true : await UI.confirm('Spend 1 water and 1 spice to draw 3 cards?', p.idx))){p.water-=1;p.spice-=1;drawCards(p,3);} break;
+      if(p.water<1||p.spice<1){win.UI.toast('Need 1 water and 1 spice.');break;}
+      if((p.isAI ? true : await win.UI.confirm('Spend 1 water and 1 spice to draw 3 cards?', p.idx))){p.water-=1;p.spice-=1;drawCards(p,3);} break;
     }
     case 'urgentMission': await urgentMission(p); break;
   }
@@ -1929,7 +1936,7 @@ async function bypassProtocol(p){
     if(!state.imperiumRow.some(c=>(CARD_BY_ID[c.id].cost||0)<=3)) optA='b';
     else optA='a';
   } else {
-    optA=await UI.choose({title:'Bypass Protocol',options:[{label:'Acquire a card costing 3 Persuasion or less',value:'a'},{label:'Spend 2 spice: acquire a card costing 5 or less to the top',value:'b'},{label:'Cancel',value:null}]}, p.idx);
+    optA=await win.UI.choose({title:'Bypass Protocol',options:[{label:'Acquire a card costing 3 Persuasion or less',value:'a'},{label:'Spend 2 spice: acquire a card costing 5 or less to the top',value:'b'},{label:'Cancel',value:null}]}, p.idx);
   }
   if(optA==='a'){ await acquireFlow(p,3,false,'Acquire a card (cost 3 or less)'); }
   else if(optA==='b'&&p.spice>=2){ p.spice-=2; await acquireFlow(p,5,true,'Acquire a card (cost 5 or less) to the top'); }
@@ -1941,7 +1948,7 @@ async function pickOpponent(p, requireConflict){
   const list=state.players.filter(q=>q.idx!==p.idx&&(!requireConflict||q.troopsInConflict>0));
   if(!list.length) return null;
   if(p.isAI) return list[0];
-  const idx=await UI.choose({title:'Choose an opponent',options:list.map(q=>({label:q.name,value:q.idx}))}, p.idx);
+  const idx=await win.UI.choose({title:'Choose an opponent',options:list.map(q=>({label:q.name,value:q.idx}))}, p.idx);
   if(idx===null||idx===undefined) return null;
   return state.players[idx]||null;
 }
@@ -2001,7 +2008,7 @@ async function revealTurn(p){
     if(p.leader.id==='feyd-rautha-harkonnen' && !p.feydRevealUsedThisTurn && ownedPosts(p).length>0){
       const canUse=(p.troopsInConflict||0)+(p.sandwormsInConflict||0)>0;
       let yes=p.isAI?canUse:false;
-      if(!p.isAI && canUse) yes=await UI.confirm('Devious Strength: recall 1 Spy to gain 2 strength?',p.idx);
+      if(!p.isAI && canUse) yes=await win.UI.confirm('Devious Strength: recall 1 Spy to gain 2 strength?',p.idx);
       if(yes){
         p.feydRevealUsedThisTurn=true;
         const recalled=await recallSpy(p,1,'Devious Strength');
@@ -2010,7 +2017,7 @@ async function revealTurn(p){
     }
     if(p.leader.id==='lady-amber-metulli' && !p.amberRevealUsedThisTurn && (p.troopsInConflict||0)>0){
       let yes=p.isAI?false:false;
-      if(!p.isAI) yes=await UI.confirm('Desert Scouts: retreat 1 of your troops from the Conflict?',p.idx);
+      if(!p.isAI) yes=await win.UI.confirm('Desert Scouts: retreat 1 of your troops from the Conflict?',p.idx);
       if(yes){
         p.amberRevealUsedThisTurn=true;
         p.troopsInConflict-=1; p.garrison+=1; adjustStrength(p); log(`${p.name} retreats 1 troop (Desert Scouts).`);
@@ -2023,7 +2030,7 @@ async function revealTurn(p){
     while(guard++<20){
       const plots=(p.intrigue||[]).map(id=>INTRIGUE_BY_ID[id]).filter(d=>d&&(d.type==='plot'||(d.plot&&d.plot.length))&&d.special!=='binduSuspension');
       if(!plots.length)break;
-      const pick=await UI.choose({title:'Play a Plot Intrigue during your Reveal turn, or continue',options:[...plots.map(d=>({label:d.name,value:d.id})),{label:'Continue to Acquire',value:null}]},p.idx);
+      const pick=await win.UI.choose({title:'Play a Plot Intrigue during your Reveal turn, or continue',options:[...plots.map(d=>({label:d.name,value:d.id})),{label:'Continue to Acquire',value:null}]},p.idx);
       if(!pick) break;
       if(!p.intrigue.includes(pick))break;
       p.intrigue.splice(p.intrigue.indexOf(pick),1);
@@ -2058,7 +2065,7 @@ async function revealTurn(p){
 async function acquirePhase(p){
   while(true){
     if(p.isAI){ await aiAcquire(p); break; }
-    const choice=await UI.acquireChoice(p, p.idx);
+    const choice=await win.UI.acquireChoice(p, p.idx);
     if(choice==='done') break;
     if(choice==='row'||choice==null) break;
     if(choice.startsWith('row:')){ await acquireRow(p,parseInt(choice.slice(4)),false); }
@@ -2098,15 +2105,15 @@ function costOf(p,def){
 }
 async function acquireRow(p,idx,manip){
   if(manip){
-    if(!p.manipCard){UI.toast('No set-aside card.');return;}
+    if(!p.manipCard){win.UI.toast('No set-aside card.');return;}
     const def=CARD_BY_ID[p.manipCard];
-    if(!def){UI.toast('Unknown set-aside card.');return;}
-    if(p.persuasion<costOf(p,def)){UI.toast('Not enough persuasion.');return;}
+    if(!def){win.UI.toast('Unknown set-aside card.');return;}
+    if(p.persuasion<costOf(p,def)){win.UI.toast('Not enough persuasion.');return;}
     p.persuasion-=costOf(p,def); await acquireCard(p,def,false); p.manipCard=null; return;
   }
   const card=state.imperiumRow[idx]; if(!card)return;
   const def=CARD_BY_ID[card.id]; const cost=costOf(p,def);
-  if(cost>p.persuasion){UI.toast('Not enough persuasion.');return;}
+  if(cost>p.persuasion){win.UI.toast('Not enough persuasion.');return;}
   p.persuasion-=cost;
   state.imperiumRow.splice(idx,1);
   await acquireCard(p,def,false);
@@ -2121,7 +2128,7 @@ async function acquireCard(p,def,top,dest){
   let putTop=!!top;
   if(!putTop && p.acquiredTop && p.inReveal){
     if(p.isAI) putTop=true;
-    else putTop=await UI.confirm(`Recruitment Mission: put ${def.name} on top of your deck instead of into your discard pile?`,p.idx);
+    else putTop=await win.UI.confirm(`Recruitment Mission: put ${def.name} on top of your deck instead of into your discard pile?`,p.idx);
   }
   if(dest==='hand'){ p.hand.push(instc); log(`${p.name} acquires ${def.name} to hand.`); }
   else if(putTop){ p.deck.push(instc); log(`${p.name} acquires ${def.name} (to top of deck).`); }
@@ -2153,10 +2160,10 @@ async function acquireReserve(p,which){
   const idMap={ liaison:'liaison', monopoly:'monopoly', foldspace:'foldspace-card' };
   const id=idMap[which]||which;
   const def=CARD_BY_ID[id];
-  if(!def){ UI.toast('Unknown reserve card.'); return; }
-  if(state.reserve[which]!==undefined && state.reserve[which]<=0){ UI.toast('None of those remain.'); return; }
+  if(!def){ win.UI.toast('Unknown reserve card.'); return; }
+  if(state.reserve[which]!==undefined && state.reserve[which]<=0){ win.UI.toast('None of those remain.'); return; }
   const cost=costOf(p,def);
-  if(cost>p.persuasion){ UI.toast('Not enough persuasion.'); return; }
+  if(cost>p.persuasion){ win.UI.toast('Not enough persuasion.'); return; }
   p.persuasion-=cost;
   if(state.reserve[which]!==undefined) state.reserve[which]--;
   await acquireCard(p,def,false);
@@ -2166,10 +2173,10 @@ async function acquireFlow(p,maxCost,top,title){
   if((state.reserve.liaison||0)>0 && CARD_BY_ID.liaison && (CARD_BY_ID.liaison.cost||0)<=maxCost){
     options.push({label:`${CARD_BY_ID.liaison.name} (${CARD_BY_ID.liaison.cost}, Reserve)`,value:'res:liaison'});
   }
-  if(!options.length){UI.toast('No card available.');return;}
+  if(!options.length){win.UI.toast('No card available.');return;}
   let val;
   if(p.isAI) val=options[0].value;
-  else { val=await UI.choose({title,options:[...options,{label:'Cancel',value:null}]}, p.idx); if(val!==null&&val!==undefined&&typeof val==='object')val=val.value; }
+  else { val=await win.UI.choose({title,options:[...options,{label:'Cancel',value:null}]}, p.idx); if(val!==null&&val!==undefined&&typeof val==='object')val=val.value; }
   if(val===null||val===undefined)return;
   if(val==='res:liaison'){
     state.reserve.liaison=(state.reserve.liaison||1)-1;
@@ -2193,8 +2200,8 @@ async function signet(p){
       case 'gurney-halleck':
         await applyEffect(p,{kind:'troops',n:1},{source:'signet'}); log('Warmaster: recruit 1 troop.'); return;
       case 'lady-jessica': {
-        if(p.spice<1){ UI.toast('Need 1 spice.'); break; }
-        let yes=p.isAI?true:await UI.confirm('Spice Agony: pay 1 spice to draw 1 Intrigue and place 1 supply troop as a memory on the Bene Gesserit area?',p.idx);
+        if(p.spice<1){ win.UI.toast('Need 1 spice.'); break; }
+        let yes=p.isAI?true:await win.UI.confirm('Spice Agony: pay 1 spice to draw 1 Intrigue and place 1 supply troop as a memory on the Bene Gesserit area?',p.idx);
         if(!yes)break;
         p.spice-=1;
         await drawIntrigue(p,1);
@@ -2202,8 +2209,8 @@ async function signet(p){
         break;
       }
       case 'reverend-mother-jessica': {
-        if(p.spice<1){ UI.toast('Need 1 spice.'); break; }
-        let yes=p.isAI?true:await UI.confirm('Spice Agony: pay 1 spice to gain 1 water?',p.idx);
+        if(p.spice<1){ win.UI.toast('Need 1 spice.'); break; }
+        let yes=p.isAI?true:await win.UI.confirm('Spice Agony: pay 1 spice to gain 1 water?',p.idx);
         if(!yes)break;
         p.spice-=1; p.water+=1; log('Spice Agony: gain 1 water.'); return;
       }
@@ -2213,7 +2220,7 @@ async function signet(p){
         if(p.solari>=3) opts.push({label:'Pay 3 Solari to gain 1 Influence',value:'b'});
         let pick;
         if(p.isAI) pick=(p.solari>=6? 'b':'a');
-        else pick=await UI.choose({title:'Emperor of the Known Universe (no units may be deployed to the Conflict this turn)',options:opts},p.idx);
+        else pick=await win.UI.choose({title:'Emperor of the Known Universe (no units may be deployed to the Conflict this turn)',options:opts},p.idx);
         if(pick==='b' && p.solari>=3){ p.solari-=3; await gainInfluence(p,'?',1); }
         else { p.solari+=1; await applyEffect(p,{kind:'troops',n:1},{source:'signet'}); }
         log(`${p.name}'s Emperor of the Known Universe prevents any units from being deployed to the Conflict this turn.`,'hl');
@@ -2228,7 +2235,7 @@ async function signet(p){
         if(!opts.length)break;
         let pick;
         if(p.isAI) pick=canAcquire?'acq':'trash';
-        else pick=await UI.choose({title:"Chronicler's Insight",options:opts},p.idx);
+        else pick=await win.UI.choose({title:"Chronicler's Insight",options:opts},p.idx);
         if(pick==='acq'){
           const def=await acquireFree(p,1,{toHand:true,mandatory:true});
           if(def&&(def.cost||0)>=1){ await addSpice(p,2,{}); log(`Chronicler's Insight: gained 2 spice (cost ${def.cost} card).`); }
@@ -2236,7 +2243,7 @@ async function signet(p){
           let cu=null;
           if(p.isAI){ cu=[...p.hand].sort((a,b)=>(CARD_BY_ID[a.id]?.cost||0)-(CARD_BY_ID[b.id]?.cost||0))[0]; }
           else {
-            const uidPick=await UI.choose({title:'Trash which card from your hand?',options:p.hand.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},p.idx);
+            const uidPick=await win.UI.choose({title:'Trash which card from your hand?',options:p.hand.map(c=>({label:CARD_BY_ID[c.id].name,value:c.uid}))},p.idx);
             cu=p.hand.find(c=>c.uid===uidPick)||null;
           }
           if(cu){ const def=CARD_BY_ID[cu.id]; await trashCardEverywhere(p,cu); if(def&&(def.cost||0)>=1){ await addSpice(p,2,{}); log(`Chronicler's Insight: gained 2 spice (cost ${def.cost} card).`); } }
@@ -2254,7 +2261,7 @@ async function signet(p){
         if(pos===1){
           // Spend 1 Solari -> trash a card
           if(p.solari>=1 && (p.hand.length+p.discard.length+p.played.length)>0){
-            let doIt=p.isAI?true:await UI.confirm('Training reward: pay 1 Solari to trash a card?',p.idx);
+            let doIt=p.isAI?true:await win.UI.confirm('Training reward: pay 1 Solari to trash a card?',p.idx);
             if(doIt){ p.solari-=1; await trashFromHandOrPlay(p,1,{}); }
           }
         } else if(pos===2){
@@ -2267,7 +2274,7 @@ async function signet(p){
             const hasPost=(D.POSTS||[]).some(post=>!postOwners(post.id).length);
             pick=hasPost && (p.spies||0)>0 ? 'spy':'spice';
           } else {
-            pick=await UI.choose({title:'Training reward: choose one',options:[{label:'Place a Spy',value:'spy'},{label:'Gain 2 spice',value:'spice'}]},p.idx);
+            pick=await win.UI.choose({title:'Training reward: choose one',options:[{label:'Place a Spy',value:'spy'},{label:'Gain 2 spice',value:'spice'}]},p.idx);
           }
           if(pick==='spy') await placeSpy(p,1,'',{});
           else if(pick==='spice'){ await addSpice(p,2,{}); log(`${p.name} gains 2 spice.`); }
@@ -2290,10 +2297,10 @@ async function signet(p){
         const isLandsraad=post.spaces.some(sid=>{const sp=SPACE_BY_ID[sid];return sp&&(sp.area==='landsraad'||sp.icon==='landsraad');});
         const isFaction=post.spaces.some(sid=>{const sp=SPACE_BY_ID[sid];return sp&&!!sp.faction;});
         if(isLandsraad && p.spice>=1){
-          let yes=p.isAI?true:await UI.confirm('Spy on a Landsraad post: pay 1 spice to gain 3 Solari?',p.idx);
+          let yes=p.isAI?true:await win.UI.confirm('Spy on a Landsraad post: pay 1 spice to gain 3 Solari?',p.idx);
           if(yes){ p.spice-=1; p.solari+=3; log(`${p.name} pays 1 spice for 3 Solari.`); }
         } else if(isFaction && p.solari>=2){
-          let yes=p.isAI?true:await UI.confirm('Spy on a Faction post: pay 2 Solari to draw an Intrigue card?',p.idx);
+          let yes=p.isAI?true:await win.UI.confirm('Spy on a Faction post: pay 2 Solari to draw an Intrigue card?',p.idx);
           if(yes){ p.solari-=2; await drawIntrigue(p,1); log(`${p.name} pays 2 Solari for an Intrigue card.`); }
         }
         return;
@@ -2309,17 +2316,17 @@ async function signet(p){
     case 'helena': {
       const opts=state.imperiumRow.map((c,i)=>({label:CARD_BY_ID[c.id].name,value:i}));
       if(!opts.length)break;
-      let i; if(p.isAI)i=0; else i=await UI.choose({title:'Manipulate: remove which card?',options:opts}, p.idx);
+      let i; if(p.isAI)i=0; else i=await win.UI.choose({title:'Manipulate: remove which card?',options:opts}, p.idx);
       const card=state.imperiumRow.splice(i,1)[0]; if(card){p.manipCard=card.id; refillRow();
       log(`${p.name} sets aside ${CARD_BY_ID[card.id].name}.`);}
       break;
     }
     case 'rabban': { const n=hasAlliance(p)?2:1; await applyEffect(p,{kind:'troops',n},{source:'signet'}); log('Gained '+n+' troop(s).');break; }
     case 'leto': {
-      if(p.spice<1){UI.toast('Need 1 spice.');break;}
+      if(p.spice<1){win.UI.toast('Need 1 spice.');break;}
       const behind=FACTIONS.filter(f=>state.players.some(q=>q.idx!==p.idx&&q.influence[f]>p.influence[f])&&p.spice>=1);
-      if(!behind.length){UI.toast('No Faction where an opponent leads.');break;}
-      let f; if(p.isAI)f=behind[0]; else f=await UI.chooseFaction('Gain Influence where an opponent leads',behind, p.idx);
+      if(!behind.length){win.UI.toast('No Faction where an opponent leads.');break;}
+      let f; if(p.isAI)f=behind[0]; else f=await win.UI.chooseFaction('Gain Influence where an opponent leads',behind, p.idx);
       p.spice-=1; await gainInfluence(p,f,1); break;
     }
     default: if(L.signetFx && L.signetFx.length) await applyEffects(p,L.signetFx,{source:'signet'}); break;
@@ -2336,7 +2343,7 @@ async function playWinIntrigues(p){
     let pick;
     if(p.isAI) pick=ids[0];
     else {
-      const choice=await UI.choose({title:'You won the Conflict: play a winning Intrigue?',options:[...ids.map(id=>({label:INTRIGUE_BY_ID[id].name,value:id})),{label:'Done',value:null}]},p.idx);
+      const choice=await win.UI.choose({title:'You won the Conflict: play a winning Intrigue?',options:[...ids.map(id=>({label:INTRIGUE_BY_ID[id].name,value:id})),{label:'Done',value:null}]},p.idx);
       if(!choice)break;
       pick=choice;
     }
@@ -2368,7 +2375,7 @@ async function startCombat(){
         while(true){
           const cards=(p.intrigue||[]).map(id=>INTRIGUE_BY_ID[id]).filter(d=>d&&((d.type==='combat'||d.type==='combo')||(d.combat&&d.combat.length))&&d.special!=='demandRespect'&&d.special!=='toTheVictor');
           if(!cards.length)break;
-          const pick=await UI.choose({title:`${p.name}: play a Combat Intrigue, or pass`,options:[...cards.map(d=>({label:d.name,value:d.id})),{label:'Pass',value:null}]}, p.idx);
+          const pick=await win.UI.choose({title:`${p.name}: play a Combat Intrigue, or pass`,options:[...cards.map(d=>({label:d.name,value:d.id})),{label:'Pass',value:null}]}, p.idx);
           if(!pick)break;
           if(!p.intrigue.includes(pick))break;
           p.intrigue.splice(p.intrigue.indexOf(pick),1);
@@ -2481,10 +2488,10 @@ async function gainAnyInfluenceMult(p,total){
     await gainInfluence(p,f,total);
     return;
   }
-  const first=await UI.chooseFaction(`Gain Influence with which Faction? (${total} total)`,FACTIONS,p.idx);
+  const first=await win.UI.chooseFaction(`Gain Influence with which Faction? (${total} total)`,FACTIONS,p.idx);
   if(!first)return;
   if(total===1){ await gainInfluence(p,first,1); return; }
-  const second=await UI.chooseFaction(`Choose your second Influence (same Faction again for +2 ${D.FACTIONS[first].name}, or a different Faction)`,FACTIONS,p.idx);
+  const second=await win.UI.chooseFaction(`Choose your second Influence (same Faction again for +2 ${D.FACTIONS[first].name}, or a different Faction)`,FACTIONS,p.idx);
   if(!second||second===first) await gainInfluence(p,first,total);
   else { await gainInfluence(p,first,1); await gainInfluence(p,second,total-1); }
 }
@@ -2506,7 +2513,7 @@ async function applyReward(p,r,ctx){
       if(!canPay(p,r.cost)) break;
       let doIt;
       if(p.isAI) doIt=aiWantsPay(p,{cost:r.cost,then:r.then});
-      else doIt=await UI.confirm(`${t===0?'Pay ':'Pay again '}${costText(r.cost)} to ${summaryEffects(r.then)}?`,p.idx);
+      else doIt=await win.UI.confirm(`${t===0?'Pay ':'Pay again '}${costText(r.cost)} to ${summaryEffects(r.then)}?`,p.idx);
       if(!doIt) break;
       await payCosts(p,r.cost,Object.assign({},ctx,{fromReward:true}));
       await applyEffects(p,r.then||[],Object.assign({},ctx,{fromReward:true,mult:1}));
@@ -2525,14 +2532,14 @@ async function applyReward(p,r,ctx){
       const avail=FACTIONS.filter(f=>!picked.includes(f));
       let f;
       if(p.isAI) f=avail.slice().sort((a,b)=>p.influence[b]-p.influence[a])[0];
-      else f=await UI.chooseFaction(n===0?'Gain Influence with Faction 1 of 2':'Gain Influence with Faction 2 of 2',avail,p.idx);
+      else f=await win.UI.chooseFaction(n===0?'Gain Influence with Faction 1 of 2':'Gain Influence with Faction 2 of 2',avail,p.idx);
       if(f){ picked.push(f); await gainInfluence(p,f,(r.n||1)*mult); }
     }
     return;
   }
-  if(k==='influence2'){ let f; if(p.isAI)f=aiPickFaction(p); else f=await UI.chooseFaction('Gain 2 Influence with which Faction?',FACTIONS, p.idx); if(f) await gainInfluence(p,f,2*mult); return; }
+  if(k==='influence2'){ let f; if(p.isAI)f=aiPickFaction(p); else f=await win.UI.chooseFaction('Gain 2 Influence with which Faction?',FACTIONS, p.idx); if(f) await gainInfluence(p,f,2*mult); return; }
   if(k==='choice'){
-    let idx; if(p.isAI)idx=0; else idx=await UI.choose({title:'Choose one',options:(r.options||[]).map((o,i)=>({label:summaryEffects(o),value:i}))}, p.idx);
+    let idx; if(p.isAI)idx=0; else idx=await win.UI.choose({title:'Choose one',options:(r.options||[]).map((o,i)=>({label:summaryEffects(o),value:i}))}, p.idx);
     const opt=(r.options||[])[idx]||[];
     if(double) await applyEffects(p,opt,ctx); // option choice doubled for numeric resources below
     await applyEffects(p,opt,ctx);
@@ -2546,7 +2553,7 @@ async function applyReward(p,r,ctx){
       const opts=(r.options||[]).map((o,i)=>({label:summaryEffects(o),value:i}));
       for(let q=0;q<2;q++){
         const avail=opts.filter(o=>!picks.includes(o.value));
-        picks.push(await UI.choose({title:'Choose two rewards ('+(q+1)+'/2)',options:avail}, p.idx));
+        picks.push(await win.UI.choose({title:'Choose two rewards ('+(q+1)+'/2)',options:avail}, p.idx));
       }
     }
     for(const idx of picks){
@@ -2627,7 +2634,7 @@ async function awardConflictCard(p,card){
   if(matches.length){
     let pick=matches[0];
     if(!p.isAI && matches.length>1){
-      const ans=await UI.choose({title:`Battle icon match: flip which pair for 1 VP?`,options:matches.map((m,i)=>({label:m.label,value:i}))},p.idx);
+      const ans=await win.UI.choose({title:`Battle icon match: flip which pair for 1 VP?`,options:matches.map((m,i)=>({label:m.label,value:i}))},p.idx);
       if(typeof ans==='number'&&matches[ans]) pick=matches[ans];
     }
     flipBattleEntry(p,pick);
@@ -2690,7 +2697,7 @@ async function endgame(){
       const isEnd=def.type==='endgame'||def.type==='combo'||(def.endgame&&def.endgame.length);
       if(!isEnd)continue;
       // Combo Tiebreaker is only an Endgame card if played for spice; base other combos only endgame if type endgame.
-      if(!p.isAI && !(await UI.confirm(`Play endgame Intrigue ${def.name}?`, p.idx)))continue;
+      if(!p.isAI && !(await win.UI.confirm(`Play endgame Intrigue ${def.name}?`, p.idx)))continue;
       const idx=p.intrigue.indexOf(id); if(idx<0)continue;
       p.intrigue.splice(idx,1);
       log(`${p.name} plays ${def.name}.`,'intr');
@@ -2763,6 +2770,28 @@ G.intrigueDef=id=>INTRIGUE_BY_ID[id];
 G.spaceDef=id=>SPACE_BY_ID[id];
 G.shuffle=shuffle;
 G.sleep=sleep;
+G.exportState=()=>{
+  if(!state) return null;
+  return { state: JSON.parse(JSON.stringify(state)), uidCounter };
+};
+G.importState=(snapshot, variantName, rules)=>{
+  if(!snapshot || !snapshot.state) return false;
+  const st=JSON.parse(JSON.stringify(snapshot.state));
+  const v=variantName||st.variant||(st.cfg&&st.cfg.variant)||'imperium';
+  const r=rules||st.rules||(st.cfg&&st.cfg.rules)||{};
+  setupData(v, r);
+  state=st;
+  uidCounter=snapshot.uidCounter||1;
+  if(!snapshot.uidCounter){
+    try{
+      const raw=JSON.stringify(state);
+      const re=/"uid":"c(\d+)"/g; let m;
+      while((m=re.exec(raw))) uidCounter=Math.max(uidCounter, Number(m[1])+1);
+    }catch(_){/* ignore */}
+  }
+  if(G.hooks && typeof G.hooks.restoreState==='function') G.hooks.restoreState(state);
+  return true;
+};
 
 function effectText(e){
   if(!e)return '';
@@ -2822,4 +2851,8 @@ function condText(c){ if(!c)return ''; const p=String(c).split(':'); if(p[0]==='
 G.effectText=effectText;
 G.spaceCost=spaceCost;
 G.cardCost=(p,def)=>costOf(p,def);
-})();
+return G;
+}
+root.createDuneEngine = createDuneEngine;
+if (root.DATA) root.Game = createDuneEngine(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this);

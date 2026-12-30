@@ -2317,3 +2317,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .objbox,.contractbox{font-size:8px}
   #game[data-variant="uprising"] #victorycol{overflow:visible}
 }
+
+/* Online multiplayer invite modal */
+.invite-modal .acqinfo { margin: 0 0 14px; color: var(--muted, #b9ae96); line-height: 1.5; }
+.invite-modal .invite-row { border: 1px solid rgba(227, 184, 90, .24); border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: rgba(255, 255, 255, .025); }
+.invite-modal .invite-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.invite-modal .invite-top b { color: var(--gold, #e3b85a); font-size: .98rem; }
+.invite-modal .invite-top span { color: var(--muted, #b9ae96); font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; }
+.invite-modal .invite-link { display: flex; align-items: stretch; gap: 8px; }
+.invite-modal .invite-link input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(227, 184, 90, .25); background: rgba(0, 0, 0, .35); color: #f3ead7; font: .78rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.invite-modal .invite-link button { flex: 0 0 auto; padding: 8px 14px; }
+.invite-modal .fine { margin: 14px 0 0; color: var(--muted, #b9ae96); font-size: .82rem; line-height: 1.5; }
+@media (max-width: 560px) {
+  .invite-modal .invite-link { flex-direction: column; }
+  .invite-modal .invite-link button { width: 100%; }
+}

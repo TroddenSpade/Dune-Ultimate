@@ -34,11 +34,14 @@
   let bgSel = null;
   let choamEnabled = true;  // optional CHOAM module, chosen in the setup wizard
   let rowOpen = false;      // slide-down Imperium Row banner
+  const LOCAL_GAME = window.Game;
+  let online = null;        // active online room: { gameId, seat, token, view, seats, decidingId }
 
   /* ---------------- helpers ---------------- */
   function humanPlayer() {
     const S = window.Game.getState();
     if (!S) return null;
+    if (online) return S.players[online.seat] || null;
     return S.players.find((p) => !p.isAI) || S.players[0];
   }
   function isYourTurn() {
@@ -346,8 +349,15 @@
   function newGame() {
     if (busy || !modal.hidden) return;
     if (!confirmRestart()) return;
-    const S = window.Game.getState();
-    if (S) S.over = true;
+    if (online) {
+      online = null;
+      window.Game = LOCAL_GAME;
+      const inv = $('#drInvite'); if (inv) inv.hidden = true;
+      try { history.replaceState(null, '', location.pathname); } catch (_) { /* ignore */ }
+    } else {
+      const S = window.Game.getState();
+      if (S) S.over = true;
+    }
     busy = false;
     closeDrawer();
     $('#game').hidden = true;
@@ -360,6 +370,7 @@
     const close = $('#drawerClose'); if (close) close.onclick = closeDrawer;
     if (menuScrim) menuScrim.onclick = closeDrawer;
     const help = $('#drHelp'); if (help) help.onclick = () => { closeDrawer(); showHelp(); };
+    const inv = $('#drInvite'); if (inv) inv.onclick = () => { closeDrawer(); openInviteModal(); };
     const ng = $('#drNew'); if (ng) ng.onclick = newGame;
     document.querySelectorAll('#drawer [data-drawer-link]').forEach((a) => {
       a.addEventListener('click', closeDrawer);
@@ -621,7 +632,8 @@
 
   function renderTopbar(S) {
     let extra = '';
-    if (S.over && S.winner) extra = `<span class="pill win">Winner: <b>${esc(S.winner.name)}</b></span>`;
+    if (S.over && S.winner) extra += `<span class="pill win">Winner: <b>${esc(S.winner.name)}</b></span>`;
+    if (online) extra += `<span class="pill">Online · Seat ${online.seat + 1}</span>`;
     const modeLabel = D.VARIANT === 'uprising' ? 'Uprising' : D.VARIANT === 'ultimate' ? 'Ultimate' : 'Imperium';
     const gameEl = $('#game');
     if (gameEl) gameEl.dataset.variant = D.VARIANT || 'imperium';
@@ -642,6 +654,7 @@
       </span>
       <span class="tb-phases">${phaseList(S)}</span>
       <span class="spacer"></span>
+      ${online ? '<button type="button" class="tb-roster" id="inviteBtn" aria-label="Invite players" title="Invite players"><span class="tb-roster-cap">Invite</span></button>' : ''}
       <button type="button" class="tb-roster" id="rosterBtn" aria-label="View all players and houses" title="View all players">
         <span class="tb-roster-cap">Players</span>
         <span class="tb-faces">${playerFacesHTML(S)}</span>
@@ -658,6 +671,8 @@
     if (menuBtn) menuBtn.onclick = toggleDrawer;
     const rosterBtn = $('#rosterBtn');
     if (rosterBtn) rosterBtn.onclick = () => openRosterModal(S);
+    const inviteBtn = $('#inviteBtn');
+    if (inviteBtn) inviteBtn.onclick = () => openInviteModal();
     const rb = $('#drRulebook');
     if (rb) rb.hidden = (D.VARIANT !== 'ultimate');
   }
@@ -722,9 +737,9 @@
         <span class="st">⚔ <b>${p.troopsInConflict}</b> conflict</span>
         <span class="st">Garrison <b>${p.garrison}</b></span>
         <span class="st">Agents <b>${p.agentsAvail}/${p.agentsTotal}</b></span>
-        <span class="st">Deck <b>${p.deck.length}</b></span>
-        <span class="st">Hand <b>${p.hand.length}</b></span>
-        <span class="st">Intrigue <b>${p.intrigue.length}</b></span>
+        <span class="st">Deck <b>${p.deckCount != null ? p.deckCount : (p.deck ? p.deck.length : 0)}</b></span>
+        <span class="st">Hand <b>${p.handCount != null ? p.handCount : (p.hand ? p.hand.length : 0)}</b></span>
+        <span class="st">Intrigue <b>${p.intrigueCount != null ? p.intrigueCount : (p.intrigue ? p.intrigue.length : 0)}</b></span>
         ${D.VARIANT === 'uprising' ? `<span class="st">Spies <b>${p.spies}</b></span><span class="st">Contracts <b>${p.completedContracts || 0}</b></span>` : ''}
       </div>
       ${D.VARIANT === 'uprising' && p.objective ? `<div class="pc-obj"><b>Objective:</b> ${esc(p.objective.name)}${p.objectiveFlipped ? ' (flipped)' : ''}${p.objective.firstPlayer ? ' ★ First' : ''}</div>` : ''}
@@ -1750,7 +1765,7 @@
       ['Phase', PHASE_NAMES[S.phase] || S.phase],
       ['First player', first ? first.name : '—'],
       ['Current turn', active ? active.name : '—'],
-      ['Conflicts left', S.conflictDeck.length],
+      ['Conflicts left', S.conflictDeckCount != null ? S.conflictDeckCount : (S.conflictDeck ? S.conflictDeck.length : 0)],
       ['VP to win', (S.rules && S.rules.vpTarget) || 10],
     ];
     return `<div class="guide-kicker">Now on the table</div>
@@ -1772,6 +1787,353 @@
       <p><b>Control spaces:</b> win a Conflict that grants control of Arrakeen, Carthag or the Imperial Basin. While you control one, gain its bonus whenever any player sends an Agent there.</p>
       <p><b>Intrigue:</b> Plot cards can be played during your turn; Combat cards during Combat; Endgame cards at the end.</p>
       </div>`, { closable: true });
+  }
+
+  /* ---------------- online multiplayer (Worker API) ---------------- */
+  function checkJoinUrl() {
+    const q = new URLSearchParams(location.search);
+    if (!q.get('join') || q.get('seat') === null || !q.get('token')) return false;
+    joinOnlineGame(q.get('join'), q.get('seat'), q.get('token'));
+    return true;
+  }
+
+  async function onlineApi(path, opts) {
+    const res = await fetch(path, opts);
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (_) { data = { message: text }; }
+    if (!res.ok) {
+      const msg = data && (data.message || data.error) ? (data.message || data.error) : ('HTTP ' + res.status);
+      const err = new Error(msg);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function inviteUrlFor(gameId, seat, token) {
+    return `${location.origin}${location.pathname}?join=${encodeURIComponent(gameId)}&seat=${encodeURIComponent(seat)}&token=${encodeURIComponent(token)}`;
+  }
+
+  function storeOnlineSeats(gameId, seats) {
+    try { if (seats) localStorage.setItem('dune-online-' + gameId, JSON.stringify(seats)); } catch (_) { /* ignore */ }
+  }
+
+  function loadOnlineSeats(gameId) {
+    try {
+      const raw = localStorage.getItem('dune-online-' + gameId);
+      const seats = raw ? JSON.parse(raw) : null;
+      return Array.isArray(seats) ? seats : null;
+    } catch (_) { return null; }
+  }
+
+  function onlineActionUrl() {
+    return `/api/games/${encodeURIComponent(online.gameId)}/actions?seat=${online.seat}&token=${encodeURIComponent(online.token)}`;
+  }
+  function onlineDecisionUrl() {
+    return `/api/games/${encodeURIComponent(online.gameId)}/decisions?seat=${online.seat}&token=${encodeURIComponent(online.token)}`;
+  }
+  function onlineStateUrl() {
+    return `/api/games/${encodeURIComponent(online.gameId)}/state?seat=${online.seat}&token=${encodeURIComponent(online.token)}`;
+  }
+
+  async function onlineAction(payload) {
+    if (!online) throw new Error('Not in an online game');
+    const view = await onlineApi(onlineActionUrl(), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (online) setOnlineView(view);
+    return view;
+  }
+
+  function onlineLookup(kind, id) {
+    const S = online && online.view ? online.view.state : null;
+    const dat = (S && window.DATA_VARIANTS && window.DATA_VARIANTS[S.variant]) || D;
+    const key = { card: 'CARDS', space: 'SPACES', intrigue: 'INTRIGUES' }[kind];
+    return dat && Array.isArray(dat[key]) ? (dat[key].find((x) => x.id === id) || null) : null;
+  }
+
+  function makeOnlineGame() {
+    return {
+      getState: () => (online && online.view ? online.view.state : null),
+      cardById: (id) => onlineLookup('card', id),
+      spaceById: (id) => onlineLookup('space', id),
+      intrigueById: (id) => onlineLookup('intrigue', id),
+      cardCost: (p, def) => (def ? def.cost : 0),
+      canPlace: (p, def, spaceId) => {
+        if (!online || !online.view || !online.view.legalActions || !def) return false;
+        return online.view.legalActions.some((a) => a.type === 'playAgent' && a.cardId === def.id && a.spaceId === spaceId);
+      },
+      shieldWallLocation: (card) => (LOCAL_GAME && LOCAL_GAME.shieldWallLocation ? LOCAL_GAME.shieldWallLocation(card) : null),
+      shieldWallProtectedSpace: (id) => (LOCAL_GAME && LOCAL_GAME.shieldWallProtectedSpace ? LOCAL_GAME.shieldWallProtectedSpace(id) : false),
+      bgLegalActions: () => (online && online.view ? (online.view.legalActions || []).filter((a) => a.type === 'battleground') : []),
+      playAgent: async (cardUid, spaceId) => { await onlineAction({ type: 'playAgent', cardUid, spaceId }); },
+      takeReveal: async () => { await onlineAction({ type: 'takeReveal' }); },
+      playIntrigue: async (cardId) => { await onlineAction({ type: 'playIntrigue', cardId }); },
+      bgAction: async (payload) => { await onlineAction(Object.assign({}, payload, { type: 'battleground' })); return true; },
+    };
+  }
+
+  function setOnlineView(view) {
+    if (!online) return;
+    online.view = view;
+    online.version = view.version || 0;
+    const S = view.state;
+    if (S) {
+      const dat = window.DATA_VARIANTS && window.DATA_VARIANTS[S.variant];
+      if (dat) D = dat;
+      choamEnabled = !(S.rules && S.rules.noChoam);
+    }
+    if (view.prompt) promptText = view.prompt;
+    else if (view.pending && !view.pending.mine) {
+      const who = S && S.players && S.players[view.pending.seat] ? S.players[view.pending.seat].name : 'another player';
+      promptText = `Waiting for ${who} to decide…`;
+    } else if (S && S.phase === 'playerTurns' && S.current !== online.seat) promptText = '';
+    const inv = $('#drInvite'); if (inv) inv.hidden = false;
+    render();
+    if (view.pending && view.pending.mine) queueOnlineDecision(view.pending);
+  }
+
+  function onlineOptionModal(title, options, optional) {
+    return new Promise((resolve) => {
+      let html = `<h3>${esc(title)}</h3>`;
+      options.forEach((o, i) => {
+        html += `<button class="opt" data-idx="${i}">${o.label}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`;
+      });
+      if (optional) html += '<button class="opt" data-idx="cancel"><small>Cancel</small></button>';
+      openModal(html);
+      modalbox.querySelectorAll('button[data-idx]').forEach((b) => {
+        b.onclick = () => {
+          const v = b.dataset.idx;
+          closeModal();
+          resolve(v === 'cancel' ? 'cancel' : options[+v].value);
+        };
+      });
+    });
+  }
+
+  function onlineAcquireModal(pending) {
+    return new Promise((resolve) => {
+      const acq = pending.acquire || { persuasion: 0, options: [] };
+      let html = `<h3>Acquire Cards</h3>
+        <p class="acqinfo">You have <b>${acq.persuasion}</b> Persuasion to spend.</p><div class="acqlist">`;
+      let doneIndex = null;
+      for (const o of acq.options || []) {
+        if (o.kind === 'done') { doneIndex = o.index; continue; }
+        const def = o.cardId ? cardDef(o.cardId) : null;
+        const can = o.affordable !== false;
+        const tag = o.kind === 'reserve' ? ' <span class="tag">Reserve</span>'
+          : o.kind === 'manip' ? ' <span class="tag">Set aside</span>' : '';
+        const img = def ? imgTag(cardImage(def), o.name || def.name, 'acq-img') : '';
+        const small = def ? `${icons(def.icons)}${def.agent && def.agent.length ? ' · Agent: ' + effList(def.agent) : ''}${def.reveal && def.reveal.length ? ' · Reveal: ' + effList(def.reveal) : ''}` : '';
+        html += `<button class="opt acq${can ? '' : ' off'}" data-idx="${o.index}" ${can ? '' : 'disabled'}>
+          ${img}<div class="acq-info">
+            <span class="cn">${esc(o.name || (def ? def.name : o.cardId))}${tag}</span>
+            <span class="cost">${o.cost} Persuasion</span>
+            <small>${small}</small>
+          </div></button>`;
+      }
+      if (doneIndex !== null) html += `<button class="opt done" data-idx="${doneIndex}">Done acquiring</button>`;
+      html += '</div>';
+      openModal(html);
+      modalbox.querySelectorAll('button[data-idx]').forEach((b) => {
+        if (b.disabled) return;
+        b.onclick = () => { closeModal(); resolve({ index: +b.dataset.idx }); };
+      });
+    });
+  }
+
+  async function askOnlineDecision(pending) {
+    if (pending.type === 'confirm') {
+      const yes = await uiConfirm(pending.title);
+      return { value: !!yes };
+    }
+    if (pending.type === 'chooseNumber') {
+      const v = await uiChooseNumber(pending.title, pending.min, pending.max, pending.default);
+      return { value: v };
+    }
+    if (pending.type === 'choose') {
+      const opts = (pending.options || []).map((o) => ({ label: o.label, value: o.index }));
+      const pick = await onlineOptionModal(pending.title, opts, !!pending.optional);
+      if (pick === 'cancel') return { cancel: true };
+      return { index: pick };
+    }
+    if (pending.type === 'chooseFaction') {
+      const opts = (pending.options || []).map((o) => ({ label: esc(o.name || o.value), value: o.index }));
+      const pick = await onlineOptionModal(pending.title, opts, false);
+      return { index: pick };
+    }
+    if (pending.type === 'acquire') return await onlineAcquireModal(pending);
+    throw new Error('Unknown decision type: ' + pending.type);
+  }
+
+  async function refreshOnlineView() {
+    if (!online) return;
+    try {
+      const view = await onlineApi(onlineStateUrl());
+      if (online) setOnlineView(view);
+    } catch (_) { /* ignore */ }
+  }
+
+  function queueOnlineDecision(pending) {
+    if (!online || !pending || online.decidingId === pending.id) return;
+    online.decidingId = pending.id;
+    (async () => {
+      try {
+        const body = await askOnlineDecision(pending);
+        if (!online || online.decidingId !== pending.id) return;
+        const view = await onlineApi(onlineDecisionUrl(), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(Object.assign({ decisionId: pending.id }, body)),
+        });
+        if (!online) return;
+        online.decidingId = null;
+        setOnlineView(view);
+      } catch (err) {
+        console.error(err);
+        if (online) online.decidingId = null;
+        window.UI.toast('Decision error: ' + err.message);
+        setTimeout(() => { if (online) refreshOnlineView(); }, 900);
+      }
+    })();
+  }
+
+  async function onlinePollLoop(gameId, token) {
+    while (online && online.gameId === gameId && online.token === token) {
+      if (online.decidingId || (online.view && online.view.pending && online.view.pending.mine)) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      let view;
+      try {
+        const since = online.view ? online.view.version : 0;
+        view = await onlineApi(`/api/games/${encodeURIComponent(gameId)}/wait?seat=${online.seat}&token=${encodeURIComponent(token)}&since=${since}&timeout=20000`);
+      } catch (err) {
+        if (!online || online.gameId !== gameId || online.token !== token) return;
+        if (err.status === 404 || err.status === 410) {
+          window.UI.toast('This online room is no longer available. Start a new game or reopen your invite link.');
+          return;
+        }
+        if (err.status === 401 || err.status === 403) {
+          window.UI.toast('Your online seat link is no longer valid. Reopen your invite link.');
+          return;
+        }
+        console.warn('Online wait failed', err);
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      if (!online || online.gameId !== gameId || online.token !== token) return;
+      setOnlineView(view);
+      if (view.over) return;
+    }
+  }
+
+  async function enterOnlineGame(gameId, seat, token, seats) {
+    online = { gameId, seat: Number(seat), token, seats: seats || null, view: null, version: 0, decidingId: null };
+    storeOnlineSeats(gameId, seats || loadOnlineSeats(gameId));
+    window.Game = makeOnlineGame();
+    $('#start').hidden = true;
+    $('#game').hidden = false;
+    selectedUid = null; inspect = null; busy = false; promptText = '';
+    const inv = $('#drInvite'); if (inv) inv.hidden = false;
+    try {
+      const view = await onlineApi(onlineStateUrl());
+      if (!online || online.gameId !== gameId) return;
+      setOnlineView(view);
+      setTimeout(() => {
+        if (!online || online.gameId !== gameId) return;
+        if (online.seat === 0 && !online.decidingId && !(online.view && online.view.pending)) openInviteModal();
+      }, 500);
+      onlinePollLoop(gameId, token);
+    } catch (err) {
+      console.error(err);
+      online = null;
+      window.Game = LOCAL_GAME;
+      $('#game').hidden = true;
+      $('#start').hidden = false;
+      const inv2 = $('#drInvite'); if (inv2) inv2.hidden = true;
+      window.UI.toast('Could not open online game: ' + err.message);
+    }
+  }
+
+  async function startOnlineGame(info) {
+    const rules = info.playVariant === 'ultimate' ? ultimateRules() : {};
+    rules.noChoam = !choamEnabled;
+    const seats = Array.from({ length: info.count }, (_, i) => ({
+      type: 'external',
+      name: 'Player ' + (i + 1),
+      leader: i === 0 ? info.chosen : undefined,
+    }));
+    let created;
+    try {
+      created = await onlineApi('/api/games', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          variant: info.playVariant,
+          playerCount: info.count,
+          seats,
+          baronChoices: info.baronChoices,
+          rules,
+        }),
+      });
+    } catch (err) {
+      console.error(err);
+      window.UI.toast('Online startup error: ' + err.message);
+      return;
+    }
+    storeOnlineSeats(created.gameId, created.seats);
+    await enterOnlineGame(created.gameId, 0, created.seats[0].token, created.seats);
+  }
+
+  async function joinOnlineGame(gameId, seat, token) {
+    const seats = loadOnlineSeats(gameId);
+    await enterOnlineGame(gameId, seat, token, seats);
+  }
+
+  function openInviteModal() {
+    if (!online) return;
+    const seats = (online.seats && online.seats.length) ? online.seats : loadOnlineSeats(online.gameId);
+    let list;
+    if (Array.isArray(seats) && seats.length) {
+      list = seats.map((s) => ({
+        seat: s.index,
+        name: s.name || ('Seat ' + (s.index + 1)),
+        url: inviteUrlFor(online.gameId, s.index, s.token),
+      }));
+    } else {
+      list = [{ seat: online.seat, name: 'Your seat', url: inviteUrlFor(online.gameId, online.seat, online.token) }];
+    }
+    const html = `<div class="invite-modal">
+      <h3>Invite Players</h3>
+      <p class="acqinfo">Room <b>${esc(online.gameId)}</b> · Send each friend their private seat link. Opening it joins that seat automatically.</p>
+      ${list.map((s) => `<div class="invite-row">
+        <div class="invite-top"><b>${esc(s.name)}</b><span>${s.seat === online.seat ? 'You' : 'Seat ' + (s.seat + 1)}</span></div>
+        <div class="invite-link"><input type="text" readonly value="${esc(s.url)}" data-invite-input="${s.seat}"><button type="button" class="btn-primary" data-copy-seat="${s.seat}">Copy</button></div>
+      </div>`).join('')}
+      <p class="fine">Keep this tab open or return to your link later. Each seat has its own private token.</p>
+    </div>`;
+    openModal(html, { closable: true });
+    modalbox.querySelectorAll('[data-copy-seat]').forEach((btn) => {
+      btn.onclick = async () => {
+        const seat = btn.dataset.copySeat;
+        const input = modalbox.querySelector(`[data-invite-input="${seat}"]`);
+        const text = input ? input.value : '';
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+          else { if (input) { input.select(); document.execCommand('copy'); } }
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+        } catch (_) {
+          if (input) { input.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } }
+          window.UI.toast('Select the link and copy it.');
+        }
+      };
+    });
   }
 
   /* ---------------- start screen ---------------- */
@@ -1959,11 +2321,19 @@
     if (startBtn) startBtn.onclick = startGame;
     const optChoam = $('#optChoam');
     if (optChoam) optChoam.addEventListener('change', () => { if (chosenVariant === 'uprising') renderLeaders(); });
-
+    const optOnline = $('#optOnline');
+    if (optOnline) optOnline.addEventListener('change', updatePlayerNote);
+    fetch('/api/health').then((r) => { if (!r.ok) throw new Error('offline'); }).catch(() => {
+      if (!optOnline) return;
+      optOnline.disabled = true;
+      const note = $('#onlineNote');
+      if (note) note.textContent = 'Online play needs the Worker API. Open the deployed site or run server.js.';
+    });
     initZoneTips();
     initDrawer();
     initRowBanner();
     goStep(0);
+    checkJoinUrl();
   }
 
   function goStep(n) {
@@ -2044,9 +2414,13 @@
   function updatePlayerNote() {
     const note = $('#playerNote');
     if (!note) return;
-    const ai = chosenCount - 1;
-    const word = ai === 1 ? 'one' : ai === 2 ? 'two' : 'three';
-    note.textContent = `You and ${word} AI opponent${ai > 1 ? 's' : ''}.`;
+    const optOnline = $('#optOnline');
+    const isOnline = optOnline && optOnline.checked;
+    const n = chosenCount - 1;
+    const word = n === 1 ? 'one' : n === 2 ? 'two' : 'three';
+    note.textContent = isOnline
+      ? `You and ${word} other human player${n > 1 ? 's' : ''} online.`
+      : `You and ${word} AI opponent${n > 1 ? 's' : ''}.`;
   }
 
   function renderExpansions() {
@@ -2219,6 +2593,13 @@
         factionOpts.filter((o) => o.value !== first));
       baronChoices = [first, second];
     }
+    const optOnline = $('#optOnline');
+    if (optOnline && optOnline.checked) {
+      await startOnlineGame({ count, chosen, playVariant, baronChoices });
+      return;
+    }
+    window.Game = LOCAL_GAME;
+    online = null;
     const leaders = [chosen];
     const pool = D.LEADERS.filter((l) => l.id !== chosen).map((l) => l.id);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }

@@ -13,12 +13,14 @@
  *  - The engine exposes G.bgLegalActions(seat) so agents get a complete list of
  *    legal military moves, including troop counts.
  */
-(function () {
+(function (root) {
   'use strict';
-  var G = window.Game;
+  function createUltimateOverlay(win) {
+  win = win || root;
+  var G = win.Game;
   if (!G || !G.hooks) return;
 
-  var BG = window.DATA_ULTIMATE_BATTLEGROUND || null;
+  var BG = win.DATA_ULTIMATE_BATTLEGROUND || null;
   if (!BG) return;
 
   var active = false;
@@ -248,10 +250,10 @@
     state.rules = RULES; // expose merged defaults (e.g. vpTarget) to the base engine
     // Extend the conflict clock with unused level-II cards so the VP race has
     // runway (rules.conflictExtra). Added at the front: popped last.
-    if (RULES.conflictExtra > 0 && state.conflictDeck && window.DATA && window.DATA.CONFLICTS) {
+    if (RULES.conflictExtra > 0 && state.conflictDeck && win.DATA && win.DATA.CONFLICTS) {
       var have = {};
       state.conflictDeck.forEach(function (c) { have[c.id] = 1; });
-      var pool = window.DATA.CONFLICTS.filter(function (c) { return c.level === 2 && !have[c.id]; });
+      var pool = win.DATA.CONFLICTS.filter(function (c) { return c.level === 2 && !have[c.id]; });
       G.shuffle(pool).slice(0, RULES.conflictExtra).forEach(function (c) { state.conflictDeck.unshift(c); });
     }
     var key = mapKey(state.players.length);
@@ -325,7 +327,7 @@
   function reverseTurnOrder(state) { return turnOrder(state).slice().reverse(); }
   function facLabel(bloc) {
     var key = infKey(bloc);
-    var fd = (window.DATA && window.DATA.FACTIONS && window.DATA.FACTIONS[key]) || {};
+    var fd = (win.DATA && win.DATA.FACTIONS && win.DATA.FACTIONS[key]) || {};
     return fd.name || bloc;
   }
   function baseOption(slot) { return MAP.homeBases[slot]; }
@@ -363,8 +365,8 @@
                         (hb.primary_faction ? ' (' + facLabel(hb.primary_faction) + ')' : '') };
       });
       var pick = null;
-      if (p.isAI || !window.UI || !window.UI.choose) pick = aiPickBase(p, opts);
-      else pick = await window.UI.choose({ title: p.name + ': choose your home base', options: opts }, p.idx);
+      if (p.isAI || !win.UI || !win.UI.choose) pick = aiPickBase(p, opts);
+      else pick = await win.UI.choose({ title: p.name + ': choose your home base', options: opts }, p.idx);
       if (remaining.indexOf(pick) < 0) pick = opts[0].slot;
       remaining.splice(remaining.indexOf(pick), 1);
       assignBase(p, pick);
@@ -445,12 +447,12 @@
         var cands = presenceCandidates(state, p, fac);
         if (!cands.length) continue;
         var rid = null;
-        if (p.isAI || !window.UI || !window.UI.choose) rid = aiPickPresence(state, p, cands, hb);
+        if (p.isAI || !win.UI || !win.UI.choose) rid = aiPickPresence(state, p, cands, hb);
         else {
           var opts = cands.map(function (id) {
             return { value: id, label: bg.regions[id].name + ' (' + bg.regions[id].type + ')' };
           });
-          rid = await window.UI.choose({ title: p.name + ': place a starting troop in a ' + facLabel(fac) + ' region', options: opts }, p.idx);
+          rid = await win.UI.choose({ title: p.name + ': place a starting troop in a ' + facLabel(fac) + ' region', options: opts }, p.idx);
           if (cands.indexOf(rid) < 0) rid = cands[0];
         }
         setOwn(rid, p.idx, own(rid, p.idx) + 1);
@@ -489,6 +491,20 @@
     }
     G.render();
   }
+
+  /* Restore an exported snapshot after a Durable Object eviction. */
+  G.hooks.restoreState = function (state) {
+    if (!state || !state.cfg || state.cfg.variant !== 'ultimate' || !state.bg) {
+      active = false; RULES = null; MAP = null; bg = null;
+      return;
+    }
+    active = true;
+    RULES = state.rules || rulesFor(state.cfg);
+    MAP = BG.MAPS[state.bg.mapKey] || BG.MAPS[mapKey(state.players.length)] || BG.MAPS['standard'] || Object.values(BG.MAPS)[0];
+    bg = state.bg;
+    if (!bg.lastBattles) bg.lastBattles = [];
+    if (!bg.p) bg.p = {};
+  };
 
   /* ---------- start of round ---------- */
   G.hooks.startRound = async function (state) {
@@ -648,7 +664,7 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
       return;
     }
     var opts = describeOptions(p);
-    window.UI.setPrompt(p.name + ': ' + opts, p.idx);
+    win.UI.setPrompt(p.name + ': ' + opts, p.idx);
     G.render();
   };
 
@@ -790,21 +806,21 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
 
     if (action === 'reveal') return false; // handled by takeReveal
     if (action === 'pass') {
-      if (!p.bgRevealed) { window.UI.toast('You must take your Reveal turn before passing.'); return false; }
+      if (!p.bgRevealed) { win.UI.toast('You must take your Reveal turn before passing.'); return false; }
       p.done = true;
       G.logMsg(p.name + ' passes.');
       G.advancePlayer();
       return true;
     }
-    if (!apron(p) || apron(p).ap <= 0) { window.UI.toast('No military actions left.'); return false; }
+    if (!apron(p) || apron(p).ap <= 0) { win.UI.toast('No military actions left.'); return false; }
 
     if (action === 'deploy') {
       var to = payload.to, n = Math.max(1, Math.min(8, parseInt(payload.n, 10) || 1));
       var r = bg.regions[to];
-      if (!isHome(to) || r.control !== p.idx || to === homeOf(p.idx)) { window.UI.toast('Deploy must target a captured base.'); return false; }
-      if (!canEnterRegion(to, p.idx)) { window.UI.toast('That base already holds too many forces.'); return false; }
+      if (!isHome(to) || r.control !== p.idx || to === homeOf(p.idx)) { win.UI.toast('Deploy must target a captured base.'); return false; }
+      if (!canEnterRegion(to, p.idx)) { win.UI.toast('That base already holds too many forces.'); return false; }
       var cost = n * m.deploySolariPerTroop;
-      if (p.garrison < n || p.solari < cost || roomFor(to, p.idx) < n) { window.UI.toast('Cannot deploy that many.'); return false; }
+      if (p.garrison < n || p.solari < cost || roomFor(to, p.idx) < n) { win.UI.toast('Cannot deploy that many.'); return false; }
       p.garrison -= n; p.solari -= cost; setOwn(to, p.idx, own(to, p.idx) + n);
       G.logMsg(p.name + ' deploys ' + n + ' troop(s) to ' + r.name + ' (' + cost + ' Solari).');
       afterMilitary(p, 'deploy'); return true;
@@ -814,7 +830,7 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
       var oc = m.orbitalSpicePerTroop;
       if (bg.regions['spaceport'] && bg.regions['spaceport'].control === p.idx) oc = Math.max(m.orbitalMinSpice, oc - m.spaceportOrbitalDiscount);
       oc = Math.max(m.orbitalMinSpice, oc);
-      if (p.garrison < no || p.spice < no * oc || roomFor(bg.conflictRegion, p.idx) < no || !canEnterRegion(bg.conflictRegion, p.idx)) { window.UI.toast('Cannot orbital-deploy that many.'); return false; }
+      if (p.garrison < no || p.spice < no * oc || roomFor(bg.conflictRegion, p.idx) < no || !canEnterRegion(bg.conflictRegion, p.idx)) { win.UI.toast('Cannot orbital-deploy that many.'); return false; }
       p.garrison -= no; p.spice -= no * oc; setOwn(bg.conflictRegion, p.idx, own(bg.conflictRegion, p.idx) + no);
       G.logMsg(p.name + ' orbital-deploys ' + no + ' troop(s) to the conflict region (' + (no * oc) + ' Spice).');
       afterMilitary(p, 'orbital'); return true;
@@ -822,17 +838,17 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
     if (action === 'march') {
       var from = payload.from, tox = payload.to, nm = Math.max(1, Math.min(m.marchTroops, parseInt(payload.n, 10) || 1));
       var adj = (def(from) ? def(from).adjacent || [] : []);
-      if (adj.indexOf(tox) < 0 || !bg.regions[tox]) { window.UI.toast('Not adjacent.'); return false; }
-      if (!canEnterRegion(tox, p.idx)) { window.UI.toast('That region already holds too many forces.'); return false; }
-      if (isProtectedHome(tox) && tox !== homeOf(p.idx)) { window.UI.toast('You cannot enter another home base.'); return false; }
+      if (adj.indexOf(tox) < 0 || !bg.regions[tox]) { win.UI.toast('Not adjacent.'); return false; }
+      if (!canEnterRegion(tox, p.idx)) { win.UI.toast('That region already holds too many forces.'); return false; }
+      if (isProtectedHome(tox) && tox !== homeOf(p.idx)) { win.UI.toast('You cannot enter another home base.'); return false; }
       var isOwnHome = (tox === homeOf(p.idx));
       var avail = (from === homeOf(p.idx)) ? p.garrison : own(from, p.idx);
       var room = isOwnHome ? 99 : roomFor(tox, p.idx);
-      if (avail < nm || room < nm) { window.UI.toast('Not enough troops.'); return false; }
+      if (avail < nm || room < nm) { win.UI.toast('Not enough troops.'); return false; }
       // Extra marches cost spice; the first free march of the round is free.
       var spice = 0;
       if (apron(p).freeMarch > 0) apron(p).freeMarch--; else spice = m.extraMarchSpice;
-      if (p.spice < spice) { window.UI.toast('Need ' + spice + ' Spice for an extra march.'); return false; }
+      if (p.spice < spice) { win.UI.toast('Need ' + spice + ' Spice for an extra march.'); return false; }
       p.spice -= spice;
       if (from === homeOf(p.idx)) p.garrison -= nm; else setOwn(from, p.idx, own(from, p.idx) - nm);
       if (isOwnHome) p.garrison += nm; else setOwn(tox, p.idx, own(tox, p.idx) + nm);
@@ -841,10 +857,10 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
     }
     if (action === 'claim') {
       var region = payload.region;
-      if (!canClaim(p, region)) { window.UI.toast('You cannot claim there.'); return false; }
+      if (!canClaim(p, region)) { win.UI.toast('You cannot claim there.'); return false; }
       var fee = 0;
       if (apron(p).freeClaim > 0) apron(p).freeClaim--; else fee = m.claimSolariAfter;
-      if (p.solari < fee) { window.UI.toast('Need ' + fee + ' Solari to claim.'); return false; }
+      if (p.solari < fee) { win.UI.toast('Need ' + fee + ' Solari to claim.'); return false; }
       p.solari -= fee;
       setControl(region, p.idx); bg.regions[region].outpost = false;
       G.logMsg(p.name + ' claims ' + bg.regions[region].name + '.', 'hl');
@@ -852,7 +868,7 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
     }
     if (action === 'fortify') {
       var fr = payload.region;
-      if (!canFortify(p, fr)) { window.UI.toast('You cannot fortify there.'); return false; }
+      if (!canFortify(p, fr)) { win.UI.toast('You cannot fortify there.'); return false; }
       p.solari -= m.fortifySolari; bg.regions[fr].fortify[p.idx] = true;
       G.logMsg(p.name + ' fortifies ' + bg.regions[fr].name + '.');
       afterMilitary(p, 'fortify'); return true;
@@ -874,7 +890,7 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
     // 1. Place an agent if useful.
     if (!p.bgRevealed && p.agentsAvail > 0) {
       var canAgent = false;
-      var spaces = (window.DATA.SPACES || []);
+      var spaces = (win.DATA.SPACES || []);
       for (var i = 0; i < p.hand.length && !canAgent; i++) {
         var d = G.cardDef(p.hand[i].id);
         if (!d || !d.icons || !d.icons.length) continue;
@@ -935,7 +951,7 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
         } else if (RULES.secret && RULES.secret.enabled !== false) {
           var options = mine.map(function (id) { return { label: 'Attack ' + bg.regions[id].name + ' (' + own(id, p.idx) + ' vs ' + (enemyTroopsHere(id, p.idx) + (bg.regions[id].neutral || 0)) + ')', value: id }; });
           options.push({ label: 'Hold', value: null });
-          var pick = await window.UI.choose({ title: 'Secret Battleground order', options: options }, p.idx);
+          var pick = await win.UI.choose({ title: 'Secret Battleground order', options: options }, p.idx);
           order = pick ? { attack: pick } : { hold: true };
         }
       }
@@ -944,7 +960,7 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
       if (here > 0) {
         if (p.isAI) commit = here;
         else if (RULES.secret && RULES.secret.enabled !== false) {
-          commit = await window.UI.chooseNumber('Commit troops to the conflict zone (the rest stay in your policy base)', 0, here, Math.ceil(here / 2), p.idx);
+          commit = await win.UI.chooseNumber('Commit troops to the conflict zone (the rest stay in your policy base)', 0, here, Math.ceil(here / 2), p.idx);
         } else commit = here;
       }
       order.commit = Math.max(0, Math.min(here, commit || 0));
@@ -1325,4 +1341,8 @@ if (pcr.control !== null && pcr.control !== undefined && pcr.neutral === 0 && st
   G.bgDealBoard = function (map) { return dealBoard(map || MAP); };
   G.bgShapes = function () { return (BG.SHAPES || []).slice(); };
   G.bgMapKey = function () { return bg ? bg.mapKey : null; };
-})();
+  return G;
+  }
+  root.createUltimateOverlay = createUltimateOverlay;
+  if (root.Game) createUltimateOverlay(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -366,6 +366,19 @@ function bootEngine(game) {
   game.engine = sandbox.window.Game;
 }
 
+function trackEngine(game, p) {
+  if (!p || typeof p.then !== 'function') return p;
+  game.engineBusy = (game.engineBusy || 0) + 1;
+  p.then(() => {}, (err) => {
+    game.lastError = err && err.stack ? err.stack : String(err);
+  }).then(() => {
+    game.engineBusy = Math.max(0, (game.engineBusy || 1) - 1);
+    game.activity = Date.now();
+    if (game.notifyChange) game.notifyChange();
+  });
+  return p;
+}
+
 function startEngine(game) {
   const cfg = {
     playerCount: game.playerCount,
@@ -384,11 +397,7 @@ function startEngine(game) {
     game.lastError = err && err.message ? err.message : String(err);
     return;
   }
-  if (started && typeof started.catch === 'function') {
-    started.catch((err) => {
-      game.lastError = err && err.stack ? err.stack : String(err);
-    });
-  }
+  if (started && typeof started.then === 'function') trackEngine(game, started);
 }
 
 /* ------------------------------------------------------------------ */
@@ -405,6 +414,12 @@ async function settle(game, timeoutMs) {
     if (S.over) { game.over = true; return; }
     if (game.lastError) return;
     if (game.pending) return;
+    if ((game.engineBusy || 0) > 0) {
+      await sleep(30);
+      last = game.activity;
+      idle = 0;
+      continue;
+    }
     if (S.phase === 'playerTurns' && game.waitingFor !== null &&
         S.current === game.waitingFor &&
         S.players[game.waitingFor] && !S.players[game.waitingFor].isAI) {
@@ -608,11 +623,15 @@ function pendingLegalActions(game, dec) {
     ];
   }
   if (dec.type === 'choose' || dec.type === 'chooseFaction') {
-    return (dec.options || []).map((o, i) => ({
+    const out = (dec.options || []).map((o, i) => ({
       type: 'decision', decisionId: dec.id, index: i,
       value: dec.type === 'choose' ? o.value : o,
       label: dec.type === 'choose' ? o.label : (DATA.FACTIONS[o] ? DATA.FACTIONS[o].name : o),
     }));
+    if (dec.type === 'choose' && dec.optional) {
+      out.push({ type: 'decision', decisionId: dec.id, cancel: true, label: 'Cancel' });
+    }
+    return out;
   }
   if (dec.type === 'chooseNumber') {
     return [{
@@ -767,6 +786,10 @@ function resolveDecisionValue(dec, body) {
     throw httpError(400, 'confirm decisions need value: true or false');
   }
   if (dec.type === 'choose') {
+    if (body.cancel === true || body.value === '__cancel__') {
+      if (!dec.optional) throw httpError(400, 'this choose decision is not optional');
+      return undefined;
+    }
     let opt = null;
     if (Number.isInteger(body.index)) opt = (dec.options || [])[body.index];
     else opt = (dec.options || []).find((o) => deepEqual(o.value, body.value));
@@ -1036,11 +1059,8 @@ function runEngine(game, fn) {
     game.lastError = err && err.stack ? err.stack : String(err);
     throw httpError(500, 'engine error: ' + (err && err.message ? err.message : err));
   }
-  if (p && typeof p.catch === 'function') {
-    p.catch((err) => {
-      game.lastError = err && err.stack ? err.stack : String(err);
-    });
-  }
+  if (p && typeof p.then === 'function') trackEngine(game, p);
+  return p;
 }
 
 async function waitForChange(game, seat, since, timeoutMs) {

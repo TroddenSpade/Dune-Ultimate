@@ -7,6 +7,25 @@ A fully playable web implementation of the **Dune: Imperium base game** (no expa
 - **Rules engine:** `engine.js` is the single implementation of the rules, shared by the UI and the API.
 - **Game data:** `data.js` holds the base-game spaces, cards, leaders, Intrigues, conflicts, and factions.
 
+## Play online / Deploy to Cloudflare
+
+The app is deployed as a Cloudflare Worker with Durable Objects and static
+Workers Assets. Every push to `main` automatically redeploys it through
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml); the workflow
+uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
+```bash
+# Manual deploy (after `wrangler login` or with CLOUDFLARE_API_TOKEN set)
+wrangler deploy
+```
+
+Open the deployed site and tick **Play online with friends** during setup to
+create a private room. You can then copy a private invite link for each seat from
+the **Invite** button; friends open their link to join and play from their own
+browser. Games are kept in per-game Durable Objects with periodic snapshots so a
+room survives Worker restarts. The same online rooms and bot API work locally
+with `node server.js` or `wrangler dev`.
+
 ## Run it
 
 No build step and no npm dependencies.
