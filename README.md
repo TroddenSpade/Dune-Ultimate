@@ -10,7 +10,12 @@ A fully playable web implementation of the **Dune: Imperium base game** (no expa
 ## Play online / Deploy to Cloudflare
 
 The app is deployed as a Cloudflare Worker with Durable Objects and static
-Workers Assets. Every push to `main` automatically redeploys it through
+Workers Assets:
+
+- **Game site:** https://dune.parsasam.ir (GitHub Pages; talks to the API below)
+- **Worker / API:** https://dune-api.parsasam.ir (`/api/...`, plus the app itself)
+
+Every push to `main` automatically redeploys the Worker through
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml); the workflow
 uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
@@ -19,8 +24,9 @@ uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 wrangler deploy
 ```
 
-Open the deployed site and tick **Play online with friends** during setup to
-create a private room. You can then copy a private invite link for each seat from
+Open https://dune.parsasam.ir and tick **Play online with friends** during setup to
+create a private room (the browser on that domain automatically calls the API at
+`https://dune-api.parsasam.ir`). You can then copy a private invite link for each seat from
 the **Invite** button; friends open their link to join and play from their own
 browser. Games are kept in per-game Durable Objects with periodic snapshots so a
 room survives Worker restarts. The same online rooms and bot API work locally

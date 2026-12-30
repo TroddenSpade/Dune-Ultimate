@@ -36,6 +36,16 @@
   let rowOpen = false;      // slide-down Imperium Row banner
   const LOCAL_GAME = window.Game;
   let online = null;        // active online room: { gameId, seat, token, view, seats, decidingId }
+  const ONLINE_API_BASE = (function () {
+    if (window.DUNE_API_BASE) return String(window.DUNE_API_BASE).replace(/\/+$/, '');
+    const meta = document.querySelector('meta[name="dune-api-base"]');
+    if (meta && meta.content) return meta.content.replace(/\/+$/, '');
+    if (location.hostname === 'dune.parsasam.ir') return 'https://dune-api.parsasam.ir';
+    return '';
+  })();
+  function apiPath(path) {
+    return (ONLINE_API_BASE && String(path).startsWith('/api/')) ? ONLINE_API_BASE + path : path;
+  }
 
   /* ---------------- helpers ---------------- */
   function humanPlayer() {
@@ -1798,7 +1808,7 @@
   }
 
   async function onlineApi(path, opts) {
-    const res = await fetch(path, opts);
+    const res = await fetch(apiPath(path), opts);
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (_) { data = { message: text }; }
@@ -2323,7 +2333,7 @@
     if (optChoam) optChoam.addEventListener('change', () => { if (chosenVariant === 'uprising') renderLeaders(); });
     const optOnline = $('#optOnline');
     if (optOnline) optOnline.addEventListener('change', updatePlayerNote);
-    fetch('/api/health').then((r) => { if (!r.ok) throw new Error('offline'); }).catch(() => {
+    fetch(apiPath('/api/health')).then((r) => { if (!r.ok) throw new Error('offline'); }).catch(() => {
       if (!optOnline) return;
       optOnline.disabled = true;
       const note = $('#onlineNote');
